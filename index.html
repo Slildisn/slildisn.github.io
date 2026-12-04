@@ -2691,6 +2691,38 @@ html.theme-neon ::selection{background:rgba(77,255,158,.35);color:#04120a}
   .bgm-orb.is-playing .bgm-icon,
   .bgm-orb.is-playing .bgm-ring{animation:none}
 }
+
+
+/* ---------- UI 修复：版权可读性 + 卡片等高 ---------- */
+body{
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 46px);
+}
+#official-copyright{
+  bottom:0;
+  padding:10px 86px calc(env(safe-area-inset-bottom,0px) + 10px) 12px;
+  font:500 .55rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.045em;
+  color:var(--fg);
+  text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 9px color-mix(in srgb,var(--rose) 32%,transparent);
+  background:linear-gradient(180deg,transparent,rgba(4,6,13,.82) 42%);
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--ink) 82%,transparent) 42%,color-mix(in srgb,var(--ink) 94%,transparent));
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  white-space:normal;overflow:visible;text-overflow:clip;
+}
+.cards,.roads,.people{align-items:stretch;grid-auto-rows:1fr}
+.card,.road,.person{height:100%}
+.card,.person{display:flex;flex-direction:column}
+.card p,.person p:last-child,.road p{flex:1}
+.road-go{margin-top:auto}
+.char-card{height:40px;align-items:center;line-height:1.2}
+@media (max-width:640px){
+  body{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 54px)}
+  #official-copyright{
+    padding:8px 62px calc(env(safe-area-inset-bottom,0px) + 9px) 8px;
+    font-size:.5rem;line-height:1.5;
+  }
+  .char-card{height:34px}
+}
 </style>
 </head>
 <body>
