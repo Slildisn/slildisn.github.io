@@ -2871,20 +2871,6 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
   color:#ffd6ef;font:inherit;font-size:.7rem;letter-spacing:.12em;
 }
 .nbo-skip:hover{background:rgba(255,62,200,.2);border-color:rgba(255,62,200,.8)}
-.nbo-switch{
-  position:absolute;left:20px;bottom:20px;z-index:3;
-  padding:8px 16px;border-radius:999px;cursor:pointer;
-  border:1px solid rgba(85,231,255,.42);background:rgba(85,231,255,.09);
-  color:#cdeeff;font:inherit;font-size:.7rem;letter-spacing:.12em;
-}
-.nbo-switch:hover{background:rgba(85,231,255,.2);border-color:rgba(85,231,255,.8)}
-.boot-switch{
-  position:absolute;left:22px;bottom:22px;z-index:4;
-  padding:8px 16px;border-radius:999px;cursor:pointer;
-  border:1px solid rgba(90,220,255,.45);background:rgba(90,220,255,.08);
-  color:#bfeaff;font:inherit;font-size:.72rem;letter-spacing:.12em;
-}
-.boot-switch:hover{background:rgba(90,220,255,.18);border-color:rgba(90,220,255,.8)}
 @media (prefers-reduced-motion:reduce){
   .nbo-glow,.nbo-beam,.nbo-cards i{animation:none}
   .nbo-cards i{opacity:1;transform:none}
@@ -2926,7 +2912,6 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
     <div class="boot-log" id="boot-log"></div>
   </div>
   <div class="boot-credit">Designed &amp; Directed by <b>CYRENE</b> · © 2024 CYRENE Studio</div>
-  <button class="boot-switch" id="boot-switch" type="button">⇄ 换一套开场</button>
   <div class="boot-flash" aria-hidden="true"></div>
 </div>
 
@@ -2943,7 +2928,6 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
     <div class="nbo-bar"><i id="nbo-fill"></i></div>
     <div class="nbo-log" id="nbo-log"></div>
   </div>
-  <button class="nbo-switch" id="nbo-switch" type="button">⇄ 换一套开场</button>
   <button class="nbo-skip" id="nbo-skip" type="button">跳过 SKIP</button>
 </div>
 
@@ -4821,16 +4805,6 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
   var seen = false
   try { seen = sessionStorage.getItem('cyrene.booted') === '1' } catch (e) {}
 
-  /* 「换一套开场」按钮会写这个键并刷新页面 */
-  var forced = null
-  try {
-    forced = sessionStorage.getItem('cyrene.bootForce')
-    if (forced) {
-      sessionStorage.removeItem('cyrene.bootForce')
-      seen = false
-    }
-  } catch (e) {}
-
   if (seen || reduce) {
     boot.hidden = true
     return
@@ -4839,13 +4813,9 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
   /* 两套开场动画轮流出现：iron = 铁墓记忆终端，neon = 霓虹残响 */
   var bootPick = 'iron'
   try {
-    if (forced === 'neon' || forced === 'iron') {
-      bootPick = forced
-    } else {
-      var lastPick = sessionStorage.getItem('cyrene.bootPick')
-      var idx = lastPick === 'neon' ? 0 : (lastPick === 'iron' ? 1 : (Math.random() < .5 ? 0 : 1))
-      bootPick = idx === 1 ? 'neon' : 'iron'
-    }
+    var lastPick = sessionStorage.getItem('cyrene.bootPick')
+    var idx = lastPick === 'neon' ? 0 : (lastPick === 'iron' ? 1 : (Math.random() < .5 ? 0 : 1))
+    bootPick = idx === 1 ? 'neon' : 'iron'
     sessionStorage.setItem('cyrene.bootPick', bootPick)
   } catch (e) {}
 
@@ -4856,12 +4826,6 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
   }
 
   document.body.style.overflow = 'hidden'
-
-  var bootSwitch = document.getElementById('boot-switch')
-  if (bootSwitch) bootSwitch.addEventListener('click', function () {
-    try { sessionStorage.setItem('cyrene.bootForce', 'neon') } catch (e) {}
-    window.location.reload()
-  })
 
   /* ---- 六边形数据网格 ---- */
   function hexPath(ctx, cx, cy, r) {
@@ -5448,11 +5412,6 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
   }
 
   if (skip) skip.addEventListener('click', finish)
-  var nboSwitch = document.getElementById('nbo-switch')
-  if (nboSwitch) nboSwitch.addEventListener('click', function () {
-    try { sessionStorage.setItem('cyrene.bootForce', 'iron') } catch (e) {}
-    window.location.reload()
-  })
 
   var t0 = 0
   function tick(ts) {
