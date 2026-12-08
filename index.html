@@ -2885,20 +2885,6 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
   color:#bfeaff;font:inherit;font-size:.72rem;letter-spacing:.12em;
 }
 .boot-switch:hover{background:rgba(90,220,255,.18);border-color:rgba(90,220,255,.8)}
-
-/* 首页的「开场动画」切换键 */
-.hero-links > button.boot-pref{
-  font-family:inherit;cursor:pointer;line-height:1.5;
-  border-color:rgba(143,107,255,.42);
-  background:rgba(143,107,255,.09);
-  color:#e3d9ff;
-}
-.hero-links > button.boot-pref:hover{
-  background:rgba(143,107,255,.2);
-  border-color:rgba(143,107,255,.8);
-  color:#fff;
-}
-.hero-links > button.boot-pref:focus-visible{outline:1px solid #b9a3ff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){
   .nbo-glow,.nbo-beam,.nbo-cards i{animation:none}
   .nbo-cards i{opacity:1;transform:none}
@@ -3018,7 +3004,6 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
       <div class="hero-links">
         <a class="foot-gh" href="https://github.com/Slildisn/slildisn.github.io" target="_blank" rel="noopener noreferrer">在 GitHub 上看这个页面 ↗</a>
         <a class="foot-gh foot-music" href="https://slildisn.github.io/selfmade-music-download/" title="两首 BGM 在线试听">🎵 音乐试听 ↗</a>
-        <button type="button" class="foot-gh boot-pref" id="boot-pref" title="选择下次进入时播放哪套开场动画">🎬 开场：自动</button>
         <a class="foot-link foot-virus" href="https://mxdfghsh.github.io/yuexisulen/" target="_blank" rel="noopener noreferrer" title="病毒"><span class="virus-dot"></span>病毒</a>
         <button type="button" class="foot-link theme-btn" id="theme-btn" aria-pressed="false"><span class="theme-dot"></span><span id="theme-label">变坏主题</span></button>
                 <button type="button" class="foot-link panel-btn" data-open="chat"><span class="panel-dot"></span>窗户型号</button>
@@ -4854,12 +4839,8 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
   /* 两套开场动画轮流出现：iron = 铁墓记忆终端，neon = 霓虹残响 */
   var bootPick = 'iron'
   try {
-    var pref = 'auto'
-    try { pref = localStorage.getItem('cyrene.bootPref') || 'auto' } catch (e) {}
     if (forced === 'neon' || forced === 'iron') {
       bootPick = forced
-    } else if (pref === 'neon' || pref === 'iron') {
-      bootPick = pref
     } else {
       var lastPick = sessionStorage.getItem('cyrene.bootPick')
       var idx = lastPick === 'neon' ? 0 : (lastPick === 'iron' ? 1 : (Math.random() < .5 ? 0 : 1))
@@ -5483,47 +5464,6 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
     else timers.push(setTimeout(finish, 120))
   }
   raf = window.requestAnimationFrame(tick)
-})()
-</script>
-
-<script>
-/* 首页开场动画切换键：自动 → 铁墓 → 霓虹 → 自动 */
-;(function () {
-  'use strict'
-  var btn = document.getElementById('boot-pref')
-  if (!btn) return
-  var ORDER = ['auto', 'iron', 'neon']
-  var LABEL = { auto: '🎬 开场：自动', iron: '🎬 开场：铁墓', neon: '🎬 开场：霓虹' }
-  var TITLE = {
-    auto: '每次进入轮流播放两套开场动画',
-    iron: '固定播放「铁墓 · 记忆终端」开场',
-    neon: '固定播放「霓虹残响」开场'
-  }
-  function readPref() {
-    try { return localStorage.getItem('cyrene.bootPref') || 'auto' } catch (e) { return 'auto' }
-  }
-  function paint() {
-    var p = readPref()
-    btn.textContent = LABEL[p] || LABEL.auto
-    btn.title = (TITLE[p] || TITLE.auto) + '（点击切换）'
-    btn.setAttribute('aria-label', '开场动画：' + (p === 'auto' ? '自动' : p === 'iron' ? '铁墓' : '霓虹') + '，点击切换')
-  }
-  btn.addEventListener('click', function () {
-    var cur = readPref()
-    var next = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length]
-    try { localStorage.setItem('cyrene.bootPref', next) } catch (e) {}
-    if (next !== 'auto') {
-      try { sessionStorage.setItem('cyrene.bootForce', next) } catch (e) {}
-    } else {
-      try {
-        sessionStorage.removeItem('cyrene.booted')
-        sessionStorage.removeItem('cyrene.bootForce')
-      } catch (e) {}
-    }
-    paint()
-    window.location.reload()
-  })
-  paint()
 })()
 </script>
 </body>
