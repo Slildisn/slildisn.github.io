@@ -1,27 +1,33 @@
 name: deploy-hud-z
+run-name: deploy-hud-z
 on:
   push:
     branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: download game html
+        with:
+          fetch-depth: 1
+      - name: Download game.html
         run: |
-          curl -fsSL "https://aka.doubaocdn.com/s/V5Q23n2KUW" -o dead-defense/game.html
+          curl -sL "https://aka.doubaocdn.com/s/V5Q23n2KUW" -o dead-defense/game.html
           SIZE=$(wc -c < dead-defense/game.html)
           echo "downloaded bytes=$SIZE"
           [ "$SIZE" -ge 80000 ] || { echo "download too small, abort"; exit 1; }
-      - name: commit game
+      - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add dead-defense/game.html
-          git commit -m "右侧功能键 Z 字错位：手电/跳跃贴右、装填偏左，压缩波次面板避让弹药" || echo "nothing to commit"
+          git commit -m "右侧功能键 Z 字错位：手电/跳跃贴右、装填偏左，压缩波次面板避让弹药" || echo "no change"
           git push
-      - name: self-delete workflow
+      - name: Remove this workflow
         run: |
           git rm -f .github/workflows/deploy-hud-z.yml
-          git commit -m "自删部署 workflow" || echo "nothing"
+          git commit -m "chore: remove one-off deploy workflow" || echo "no change"
           git push
