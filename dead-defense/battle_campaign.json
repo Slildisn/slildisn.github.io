@@ -1,1 +1,248 @@
-/home/user/Doubao/chats/38426667342703106/battle_campaign.json
+{
+  "meta": {
+    "title": "像素余烬：死寂防线 · 求生致敬战役",
+    "version": "2.0.0",
+    "note": "改文案/数值只动本文件；HTML 内联副本需与本文件保持一致。"
+  },
+
+  "squad": [
+    {
+      "id": "leader",
+      "name": "秦野",
+      "role": "突击队长",
+      "tag": "输出",
+      "color": "#e05a5a",
+      "accent": "#ffd76a",
+      "catchphrase": "跟紧我，别落单。",
+      "safehouseLine": "先喘口气，下一段路我来开路。",
+      "desc": "队伍的主心骨，正面顶住尸潮，是全队的火力输出核心。"
+    },
+    {
+      "id": "healer",
+      "name": "阿琳",
+      "role": "战地护士",
+      "tag": "医疗",
+      "color": "#5ad6a0",
+      "accent": "#b8f5d8",
+      "catchphrase": "受伤的先退到我身后。",
+      "safehouseLine": "急救包我都备着，先处理伤口。",
+      "desc": "医疗队的护士，自身可缓慢自愈，并优先给残血队友丢血包。"
+    },
+    {
+      "id": "tank",
+      "name": "老陈",
+      "role": "重装老兵",
+      "tag": "肉盾",
+      "color": "#c98a4a",
+      "accent": "#ffd0a0",
+      "catchphrase": "你们躲我后面。",
+      "safehouseLine": "防线我来顶，你们只管输出。",
+      "desc": "退伍老兵，护甲厚重、血量最高，习惯顶在队伍最前方吸引火力。"
+    },
+    {
+      "id": "support",
+      "name": "小凯",
+      "role": "极客黑客",
+      "tag": "辅助",
+      "color": "#5aa6d9",
+      "accent": "#b8e0f5",
+      "catchphrase": "门和系统我来破解。",
+      "safehouseLine": "安全门我黑开了，快走。",
+      "desc": "退役黑客，输出中等；肃清一波后会黑入安全门、加快全队技能冷却。"
+    },
+    {
+      "id": "radio",
+      "name": "林晚",
+      "role": "无线电联络员",
+      "tag": "联络",
+      "color": "#7fd6a0",
+      "accent": "#c0f0d8",
+      "catchphrase": "收到，坐标已标记。",
+      "safehouseLine": "安全屋坐标发你们了，快进去。",
+      "desc": "后方联络员，通过无线电通报路线与尸潮。"
+    }
+  ],
+
+  "specials": [
+    {
+      "id": "spitter",
+      "name": "喷吐者",
+      "ability": "spit",
+      "skin": "#7a8a4a",
+      "cloth": "#3e4a2a",
+      "sx": 0.95,
+      "sy": 1.0,
+      "hpMul": 0.9,
+      "speedMul": 1.0,
+      "dmg": 6,
+      "dmgAlly": 8,
+      "triggerWave": 2,
+      "desc": "远距离喷吐酸液，在地面留下灼烧区域，踩上去持续掉血。"
+    },
+    {
+      "id": "drafter",
+      "name": "拖拽者",
+      "ability": "drag",
+      "skin": "#6a5a6a",
+      "cloth": "#3a2f3a",
+      "sx": 1.1,
+      "sy": 1.0,
+      "hpMul": 1.1,
+      "speedMul": 0.8,
+      "dmg": 10,
+      "dmgAlly": 12,
+      "triggerWave": 3,
+      "desc": "近身扑抱拖拽，缠住目标并拖慢移动，需要尽快挣脱。"
+    },
+    {
+      "id": "pouncer",
+      "name": "扑跃者",
+      "ability": "pounce",
+      "skin": "#8a7a5a",
+      "cloth": "#4a3a2a",
+      "sx": 0.85,
+      "sy": 1.05,
+      "hpMul": 0.8,
+      "speedMul": 1.5,
+      "dmg": 8,
+      "dmgAlly": 9,
+      "triggerWave": 2,
+      "desc": "助跑后远距离扑跃，直接扑到目标身上造成重击。"
+    },
+    {
+      "id": "quiet",
+      "name": "静默者",
+      "ability": "stealth",
+      "skin": "#5a6a6a",
+      "cloth": "#2a3030",
+      "sx": 0.9,
+      "sy": 1.05,
+      "hpMul": 0.9,
+      "speedMul": 1.2,
+      "dmg": 9,
+      "dmgAlly": 10,
+      "triggerWave": 3,
+      "desc": "半透明隐身悄悄逼近，贴身时才显形突袭。"
+    },
+    {
+      "id": "giant",
+      "name": "重装巨怪",
+      "ability": "tank",
+      "skin": "#4a5a3a",
+      "cloth": "#26221e",
+      "sx": 1.5,
+      "sy": 1.25,
+      "hpMul": 3.2,
+      "speedMul": 0.6,
+      "dmg": 18,
+      "dmgAlly": 20,
+      "triggerWave": 4,
+      "desc": "血厚皮糙的巨型感染者，近战重击毁灭性高，优先集火。"
+    }
+  ],
+
+  "chapters": [
+    {
+      "id": "ch1",
+      "name": "第一章 · 城郊突围",
+      "subtitle": "封锁线外的废弃街区",
+      "color": "#ffd76a",
+      "brief": "疫情爆发后的第七天。你们顺着废弃街区一路后撤，身后是源源不断的尸潮。前方南端有一间接应的安全屋，穿过去，活着进去。",
+      "objective": "挺过尸潮，抵达南端安全屋",
+      "wavesToClear": 3,
+      "safehouse": {
+        "x": 0,
+        "z": -23,
+        "radius": 3.0,
+        "label": "安全屋",
+        "lines": [
+          { "who": "radio", "text": "安全屋就在你们正前方，进门就算脱离接触。" },
+          { "who": "healer", "text": "门我来守，你们先进去！" }
+        ]
+      },
+      "specials": ["spitter", "pouncer"],
+      "introLines": [
+        { "who": "leader", "text": "都检查好武器，跟紧我。" },
+        { "who": "tank", "text": "后路我看着，前面交给你。" }
+      ],
+      "endLines": [
+        { "who": "radio", "text": "收到，全员进入安全屋，第一章安全。" }
+      ]
+    },
+    {
+      "id": "ch2",
+      "name": "第二章 · 商业街废墟",
+      "subtitle": "翻倒的店铺与翻覆的车辆",
+      "color": "#9fd0ff",
+      "brief": "穿过街区是一条商业街，商铺残破、车辆横陈。巷子里藏着更难缠的感染者，小心别被拖进死角。",
+      "objective": "清出商业街，找到下一处撤离点",
+      "wavesToClear": 4,
+      "safehouse": {
+        "x": 0,
+        "z": -23,
+        "radius": 3.0,
+        "label": "撤离点",
+        "lines": [
+          { "who": "radio", "text": "撤离点标记好了，注意两侧店铺里的东西。" }
+        ]
+      },
+      "specials": ["spitter", "pouncer", "drafter", "quiet"],
+      "introLines": [
+        { "who": "leader", "text": "商业街地形乱，互相照应。" }
+      ],
+      "endLines": [
+        { "who": "radio", "text": "全员抵达撤离点，继续下一段。" }
+      ]
+    },
+    {
+      "id": "ch3",
+      "name": "第三章 · 大桥封锁线",
+      "subtitle": "断桥之上的最后防线",
+      "color": "#c0f0d8",
+      "brief": "通往城外的大桥被路障封死，风很大，视野很糟。有巨型感染者在桥上游荡，保持距离，集火击破。",
+      "objective": "突破大桥封锁线",
+      "wavesToClear": 4,
+      "safehouse": {
+        "x": 0,
+        "z": -23,
+        "radius": 3.0,
+        "label": "桥头避难所",
+        "lines": [
+          { "who": "radio", "text": "桥头避难所到了，巨怪别硬拼，拉开距离打。" }
+        ]
+      },
+      "specials": ["drafter", "quiet", "pouncer", "giant"],
+      "introLines": [
+        { "who": "tank", "text": "桥上风大，听我口令再推进。" }
+      ],
+      "endLines": [
+        { "who": "radio", "text": "通过封锁线，离城外不远了。" }
+      ]
+    },
+    {
+      "id": "ch4",
+      "name": "第四章 · 终局撤离",
+      "subtitle": "最后的接应点",
+      "color": "#ff9a9a",
+      "brief": "最后一段路。尸潮会比之前任何一波都密，特感也会倾巢而出。撑到接应点，活着撤离。",
+      "objective": "死守到接应点撤离",
+      "wavesToClear": 5,
+      "safehouse": {
+        "x": 0,
+        "z": -23,
+        "radius": 3.0,
+        "label": "接应点",
+        "lines": [
+          { "who": "radio", "text": "接应点就在前方，坚持住！" }
+        ]
+      },
+      "specials": ["spitter", "drafter", "pouncer", "quiet", "giant"],
+      "introLines": [
+        { "who": "leader", "text": "最后一程，谁都别倒下。" }
+      ],
+      "endLines": [
+        { "who": "radio", "text": "全员登船，撤离成功——你们撑到了最后。" }
+      ]
+    }
+  ]
+}

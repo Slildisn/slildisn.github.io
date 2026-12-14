@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>像素余烬：死寂防线</title>
+<style>
+  :root{ --hp:#57e389; --bg:#0a0a12; --panel:rgba(16,18,30,.82); --line:#2b2f45; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{ width:100%; height:100%; overflow:hidden; background:var(--bg);
+    font-family:"Courier New", ui-monospace, monospace; color:#e8ecf5; user-select:none; }
+  #game{ position:fixed; inset:0; }
+  #game canvas{ display:block; image-rendering:pixelated; width:100%; height:100%; }
+
+  /* ===== HUD ===== */
+  #hud{ position:fixed; inset:0; pointer-events:none; z-index:10; }
+  #crosshair{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    width:22px; height:22px; }
+  #crosshair::before,#crosshair::after{ content:""; position:absolute; background:#e8ecf5; }
+  #crosshair::before{ left:50%; top:0; width:2px; height:100%; transform:translateX(-50%); }
+  #crosshair::after{ top:50%; left:0; height:2px; width:100%; transform:translateY(-50%); }
+
+  .panel{ position:absolute; background:var(--panel); border:1px solid var(--line);
+    border-radius:8px; padding:10px 12px; max-width:46vw; box-sizing:border-box; }
+  /* 左上：主角 + 三名队友，四行独立血条 */
+  #status{ left:calc(env(safe-area-inset-left,0px) + 16px);
+    top:calc(env(safe-area-inset-top,0px) + 16px); min-width:232px;
+    display:flex; flex-direction:column; gap:8px; }
+  .hp-row{ display:flex; align-items:center; gap:7px; }
+  .hp-ava{ flex:0 0 22px; width:22px; height:22px; border-radius:5px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:bold; color:#111; border:1px solid rgba(255,255,255,.25); }
+  .hp-label{ font-size:13px; color:#e8ecf5; width:44px; flex:0 0 44px;
+    text-shadow:0 1px 2px #000; }
+  .hpbar{ flex:1; height:11px; background:#222638; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+  .hpfill{ height:100%; width:100%; background:var(--hp); transition:width .15s; }
+  .hpfill.mate{ background:#7fd6a0; }
+  .hp-num{ font-size:14px; width:34px; text-align:right; flex:0 0 34px; color:#fff;
+    text-shadow:0 1px 2px #000; }
+  #top{ right:calc(env(safe-area-inset-right,0px) + 16px);
+    top:calc(env(safe-area-inset-top,0px) + 16px); text-align:right; font-size:15px; line-height:1.7; }
+  #ammo{ right:calc(env(safe-area-inset-right,0px) + 150px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 150px); text-align:right; font-size:18px; }
+  #ammo b{ font-size:26px; }
+  /* 清场中央横幅 */
+  #clearNotice{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.9);
+    opacity:0; pointer-events:none; z-index:17; font-size:32px; letter-spacing:4px; color:#ffd76a;
+    text-shadow:0 2px 10px #000; white-space:nowrap; transition:opacity .3s, transform .3s; }
+
+  /* ===== 开始 / 结束遮罩 ===== */
+  #overlay{ position:fixed; inset:0; z-index:20; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:18px; background:rgba(6,7,14,.92); text-align:center; padding:24px; }
+  #overlay h1{ font-size:34px; letter-spacing:4px; color:#ffd76a; }
+  /* 像素风主标题：轻微发光 + 描边 */
+  .game-title{
+    font-family:"Courier New", ui-monospace, monospace;
+    font-weight:bold; color:#ffd76a; letter-spacing:5px; line-height:1.25;
+    text-shadow:0 0 6px rgba(255,215,106,.55), 0 0 16px rgba(255,180,60,.35),
+      2px 2px 0 #3a2a10, -1px -1px 0 #3a2a10;
+    filter:drop-shadow(0 0 8px rgba(255,215,106,.25));
+  }
+  .game-title .en{ display:block; font-size:15px; letter-spacing:3px; color:#9fd0ff;
+    text-shadow:0 0 8px rgba(159,208,255,.4); margin-top:6px; }
+  .intro-chars{ max-width:560px; font-size:13px; line-height:1.8; color:#c6d0e6; }
+  .intro-chars .row{ margin:4px 0; }
+  .intro-chars .nm{ color:#ffd76a; font-weight:bold; }
+  #overlay p{ font-size:15px; color:#b9c0d4; max-width:520px; line-height:1.8; }
+  #overlay .keys{ font-size:13px; color:#8b93ad; line-height:1.9; }
+  #startBtn{ pointer-events:auto; cursor:pointer; border:1px solid #ffd76a; background:transparent;
+    color:#ffd76a; font-family:inherit; font-size:18px; letter-spacing:2px; padding:12px 34px; border-radius:8px; }
+  #startBtn:hover{ background:#ffd76a; color:#111; }
+  #result{ font-size:22px; color:#ff8a8a; display:none; }
+  .hidden{ display:none !important; }
+
+  /* ===== 移动端触控 ===== */
+  #touchControls{ position:fixed; inset:0; z-index:15; pointer-events:auto; display:none; }
+  body.touch #touchControls{ display:block; }
+  #lookZone{ position:absolute; right:0; top:0; width:55%; height:100%; pointer-events:auto; }
+  #stickZone{ position:absolute; left:calc(env(safe-area-inset-left,0px) + 22px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 20px); width:132px; height:132px; pointer-events:auto; }
+  #stickBase{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:110px; height:110px;
+    border-radius:50%; border:2px solid rgba(232,236,245,.35); background:rgba(20,22,34,.35); }
+  #stickKnob{ position:absolute; left:50%; top:50%; width:52px; height:52px; border-radius:50%;
+    background:rgba(232,236,245,.75); }
+  .touchbtn{ position:absolute; pointer-events:auto; border-radius:50%; border:2px solid rgba(255,215,106,.6);
+    background:rgba(30,28,20,.45); color:#ffd76a; font-family:inherit; display:flex; align-items:center;
+    justify-content:center; touch-action:none; }
+  #btnFire{ right:calc(env(safe-area-inset-right,0px) + 22px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 20px); width:90px; height:90px; font-size:16px; }
+  #btnReload{ right:calc(env(safe-area-inset-right,0px) + 124px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 76px); width:54px; height:54px; font-size:13px; }
+  #btnFlash{ right:calc(env(safe-area-inset-right,0px) + 124px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 140px); width:54px; height:54px; font-size:13px; }
+  #btnFire.pressed{ background:rgba(255,215,106,.85); color:#111; }
+  #btnFlash.on{ background:rgba(255,215,106,.85); color:#111; }
+
+  /* 竖屏旋转提示 */
+  #rotateHint{ position:fixed; inset:0; z-index:30; display:none; flex-direction:column;
+    align-items:center; justify-content:center; gap:16px; background:rgba(6,7,14,.96); text-align:center; padding:24px; }
+  #rotateHint.show{ display:flex; }
+  #rotateHint .icon{ font-size:46px; animation:rot 2s ease-in-out infinite; }
+  @keyframes rot{ 0%,100%{transform:rotate(0)} 50%{transform:rotate(90deg)} }
+  #rotateHint p{ color:#b9c0d4; font-size:15px; line-height:1.8; }
+
+  /* 暗角 / 受伤红屏 / 命中标记 */
+  #vignette{ position:fixed; inset:0; z-index:8; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.6) 100%); }
+  #dmgFlash{ position:fixed; inset:0; z-index:9; pointer-events:none; opacity:0;
+    background:radial-gradient(ellipse at center, transparent 42%, rgba(180,20,20,.6) 100%); }
+  #hitmark{ position:absolute; left:50%; top:50%; width:30px; height:30px; opacity:0; transform:translate(-50%,-50%); }
+  #hitmark::before,#hitmark::after{ content:""; position:absolute; background:#ff5a5a; left:50%; top:50%; }
+  #hitmark::before{ width:2px; height:100%; transform:translate(-50%,-50%); }
+  #hitmark::after{ height:2px; width:100%; transform:translate(-50%,-50%); }
+  #hitmark.on{ opacity:1; }
+  #waveNotice{ position:absolute; left:50%; top:22%; transform:translateX(-50%); color:#ffb36a;
+    font-size:18px; letter-spacing:2px; opacity:0; transition:opacity .3s; text-shadow:0 1px 3px #000; white-space:nowrap; }
+  .dmg-num{ position:absolute; color:#ffd76a; font-size:14px; font-weight:bold; text-shadow:0 1px 2px #000;
+    pointer-events:none; animation:floatUp .7s ease-out forwards; }
+  @keyframes floatUp{ from{opacity:1; transform:translateY(0)} to{opacity:0; transform:translateY(-28px)} }
+
+  /* ===== 战役剧情层 ===== */
+  #radioBar{ position:absolute; left:50%; top:14px; transform:translateX(-50%);
+    max-width:70%; background:var(--panel); border:1px solid var(--line); border-radius:8px;
+    padding:7px 14px; font-size:13px; color:#cfe0ff; letter-spacing:1px; opacity:0; transition:opacity .3s;
+    text-align:center; }
+  #radioBar b{ color:var(--accent,#ffd76a); }
+
+  /* 底部剧情对话框：纵向分行，限宽限高，避开左右触控按键与安全区 */
+  #dialogue{ position:absolute; left:50%;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+    transform:translateX(-50%);
+    width:min(540px, 54%);
+    max-height:22vh;
+    background:rgba(13,15,25,.95); border:1px solid #3a4060;
+    border-left:4px solid #ffd76a; border-radius:10px;
+    padding:12px 14px; display:none; flex-direction:column; gap:8px;
+    overflow-y:auto; pointer-events:auto; z-index:21; }
+  #dialogue .d-head{ display:flex; align-items:center; gap:10px; }
+  #dialogue .avatar{ width:40px; height:40px; flex:0 0 40px; border-radius:6px; image-rendering:pixelated;
+    border:2px solid rgba(255,215,106,.5); display:flex; align-items:center; justify-content:center;
+    font-weight:bold; font-size:16px; color:#111; }
+  #dialogue .d-who{ font-size:13px; color:#ffd76a; letter-spacing:1px; }
+  #dialogue .d-text{ font-size:15px; line-height:1.55; color:#e8ecf5;
+    overflow-wrap:anywhere; word-break:break-word; max-width:100%; }
+  #dialogue .d-skip{ align-self:flex-start; background:transparent; border:1px solid #4a5170; color:#b9c0d4;
+    font-family:inherit; font-size:12px; padding:5px 12px; border-radius:6px; cursor:pointer; }
+  #dialogue .d-skip:hover{ background:#262b3e; }
+
+  .camp-overlay{ position:fixed; inset:0; z-index:22; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; background:rgba(5,6,12,.97);
+    text-align:center; padding:24px; }
+  .ch-card{ background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:26px 28px; width:min(90%,560px); display:flex; flex-direction:column;
+    align-items:center; gap:16px; box-shadow:0 12px 44px rgba(0,0,0,.55); }
+  .camp-overlay .ch-name{ font-size:26px; letter-spacing:3px; color:#ffd76a; }
+  .camp-overlay .ch-sub{ font-size:14px; color:#8b93ad; }
+  .camp-overlay .ch-brief{ font-size:15px; color:#d6dcea; line-height:1.9; max-width:520px; min-height:80px;
+    overflow-wrap:anywhere; }
+  .camp-overlay .ch-brief .caret{ color:#ffd76a; animation:blink 1s steps(1) infinite; }
+  @keyframes blink{ 50%{opacity:0} }
+  .camp-overlay .btn{ pointer-events:auto; cursor:pointer; border:1px solid #ffd76a; background:transparent;
+    color:#ffd76a; font-family:inherit; font-size:16px; letter-spacing:2px; padding:11px 30px; border-radius:8px; }
+  .camp-overlay .btn:hover{ background:#ffd76a; color:#111; }
+  .camp-overlay .hint{ font-size:12px; color:#6b738c; }
+  #campaignEnd .stat-row{ display:flex; gap:26px; font-size:15px; color:#cfe0ff; }
+  #campaignEnd .stat-row b{ color:#ffd76a; }
+  #campaignEnd .end-lines{ font-size:13px; color:#9fb0cc; line-height:1.8; }
+  #introOverlay{ display:none; }
+  #campaignEnd{ display:none; }
+</style>
+</head>
+<body>
+<div id="game"></div>
+
+<div id="hud" class="hidden">
+  <div id="crosshair"></div>
+  <div id="vignette"></div>
+  <div id="dmgFlash"></div>
+  <div id="hitmark"></div>
+  <div id="waveNotice"></div>
+  <div id="radioBar"></div>
+  <div id="clearNotice">防线已守住</div>
+  <div id="status" class="panel">
+    <div class="hp-row">
+      <span class="hp-ava" id="hpAva">秦</span>
+      <span class="hp-label">秦野</span>
+      <div class="hpbar"><div class="hpfill" id="hpfill"></div></div>
+      <span class="hp-num" id="hptext">100</span>
+    </div>
+    <div class="hp-row">
+      <span class="hp-ava" id="mate1ava">琳</span>
+      <span class="hp-label">阿琳</span>
+      <div class="hpbar"><div class="hpfill mate" id="mate1fill"></div></div>
+      <span class="hp-num" id="mate1hp">100</span>
+    </div>
+    <div class="hp-row">
+      <span class="hp-ava" id="mate2ava">陈</span>
+      <span class="hp-label">老陈</span>
+      <div class="hpbar"><div class="hpfill mate" id="mate2fill"></div></div>
+      <span class="hp-num" id="mate2hp">160</span>
+    </div>
+    <div class="hp-row">
+      <span class="hp-ava" id="mate3ava">凯</span>
+      <span class="hp-label">小凯</span>
+      <div class="hpbar"><div class="hpfill mate" id="mate3fill"></div></div>
+      <span class="hp-num" id="mate3hp">90</span>
+    </div>
+  </div>
+  <div id="top" class="panel">
+    <div>波次 <b id="wave">1</b></div>
+    <div>击杀 <b id="kills">0</b></div>
+    <div>残余 <b id="remain">0</b></div>
+  </div>
+  <div id="ammo" class="panel"><b id="mag">30</b> / <span id="reserve">∞</span></div>
+
+  <div id="touchControls">
+    <div id="lookZone"></div>
+    <div id="stickZone">
+      <div id="stickBase"><div id="stickKnob"></div></div>
+    </div>
+    <button id="btnReload" class="touchbtn">装填</button>
+    <button id="btnFlash" class="touchbtn on">手电</button>
+    <button id="btnFire" class="touchbtn">射击</button>
+  </div>
+</div>
+
+<div id="overlay">
+  <h1 class="game-title">像素余烬：死寂防线<span class="en">Pixel Ember: Dead Defense</span></h1>
+  <p>四名幸存者穿越丧尸围困的废弃街区，一共四章。挺过尸潮、抵达安全屋，途中提防喷吐者、拖拽者、扑跃者、静默者与重装巨怪。</p>
+  <div class="intro-chars">
+    <div class="row"><span class="nm">秦野 · 突击队长</span>：队伍主心骨，正面顶住尸潮的火力输出核心。</div>
+    <div class="row"><span class="nm">阿琳 · 战地护士</span>：医疗位，缓慢自愈，并优先给残血队友丢血包。</div>
+    <div class="row"><span class="nm">老陈 · 重装老兵</span>：肉盾位，护甲厚重血量最高，顶在最前方吸引火力。</div>
+    <div class="row"><span class="nm">小凯 · 极客黑客</span>：辅助位，中等输出，肃清一波后黑入安全门、加快冷却。</div>
+  </div>
+  <div class="keys">
+    W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　R — 装填　·　F — 手电　·　Shift — 奔跑<br>
+    对话与开场字幕可点击跳过；队友倒地后不再作战，撑到接应点撤离。
+  </div>
+  <div id="result"></div>
+  <button id="startBtn">点击进入战场</button>
+</div>
+
+<!-- 剧情对话框（安全屋 / 角色台词） -->
+<div id="dialogue">
+  <div class="d-head">
+    <div class="avatar" id="dlgAvatar">?</div>
+    <div class="d-who" id="dlgWho"></div>
+  </div>
+  <div class="d-text" id="dlgText"></div>
+  <button class="d-skip" id="dlgSkip">跳过 ▸</button>
+</div>
+
+<!-- 章节开场打字机遮罩 -->
+<div id="introOverlay" class="camp-overlay">
+  <div class="ch-card">
+    <div class="ch-name" id="introName"></div>
+    <div class="ch-sub" id="introSub"></div>
+    <div class="ch-brief" id="introBrief"></div>
+    <button class="btn" id="introSkip">开始 ▸</button>
+    <div class="hint">点击按钮或按空格跳过字幕</div>
+  </div>
+</div>
+
+<!-- 章节结算面板 -->
+<div id="campaignEnd" class="camp-overlay">
+  <div class="ch-card">
+    <div class="ch-name" id="endTitle"></div>
+    <div class="stat-row" id="endStats"></div>
+    <div class="end-lines" id="endLines"></div>
+    <div style="display:flex; gap:14px; flex-wrap:wrap; justify-content:center;">
+      <button class="btn" id="endNext">下一章 ▸</button>
+      <button class="btn" id="endRetry">重玩本章</button>
+    </div>
+  </div>
+</div>
+
+<div id="rotateHint">
+  <div class="icon">📱</div>
+  <p>请横握手机游玩，获得完整的横屏视野与操作布局。</p>
+</div>
+
+<script src="https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script type="application/json" id="campaign-data">{"meta":{"title":"像素余烬：死寂防线 · 求生致敬战役","version":"2.0.0","note":"改文案/数值只动本文件；HTML 内联副本需与本文件保持一致。"},"squad":[{"id":"leader","name":"秦野","role":"突击队长","tag":"输出","color":"#e05a5a","accent":"#ffd76a","catchphrase":"跟紧我，别落单。","safehouseLine":"先喘口气，下一段路我来开路。","desc":"队伍的主心骨，正面顶住尸潮，是全队的火力输出核心。"},{"id":"healer","name":"阿琳","role":"战地护士","tag":"医疗","color":"#5ad6a0","accent":"#b8f5d8","catchphrase":"受伤的先退到我身后。","safehouseLine":"急救包我都备着，先处理伤口。","desc":"医疗队的护士，自身可缓慢自愈，并优先给残血队友丢血包。"},{"id":"tank","name":"老陈","role":"重装老兵","tag":"肉盾","color":"#c98a4a","accent":"#ffd0a0","catchphrase":"你们躲我后面。","safehouseLine":"防线我来顶，你们只管输出。","desc":"退伍老兵，护甲厚重、血量最高，习惯顶在队伍最前方吸引火力。"},{"id":"support","name":"小凯","role":"极客黑客","tag":"辅助","color":"#5aa6d9","accent":"#b8e0f5","catchphrase":"门和系统我来破解。","safehouseLine":"安全门我黑开了，快走。","desc":"退役黑客，输出中等；肃清一波后会黑入安全门、加快全队技能冷却。"},{"id":"radio","name":"林晚","role":"无线电联络员","tag":"联络","color":"#7fd6a0","accent":"#c0f0d8","catchphrase":"收到，坐标已标记。","safehouseLine":"安全屋坐标发你们了，快进去。","desc":"后方联络员，通过无线电通报路线与尸潮。"}],"specials":[{"id":"spitter","name":"喷吐者","ability":"spit","skin":"#7a8a4a","cloth":"#3e4a2a","sx":0.95,"sy":1,"hpMul":0.9,"speedMul":1,"dmg":6,"dmgAlly":8,"triggerWave":2,"desc":"远距离喷吐酸液，在地面留下灼烧区域，踩上去持续掉血。"},{"id":"drafter","name":"拖拽者","ability":"drag","skin":"#6a5a6a","cloth":"#3a2f3a","sx":1.1,"sy":1,"hpMul":1.1,"speedMul":0.8,"dmg":10,"dmgAlly":12,"triggerWave":3,"desc":"近身扑抱拖拽，缠住目标并拖慢移动，需要尽快挣脱。"},{"id":"pouncer","name":"扑跃者","ability":"pounce","skin":"#8a7a5a","cloth":"#4a3a2a","sx":0.85,"sy":1.05,"hpMul":0.8,"speedMul":1.5,"dmg":8,"dmgAlly":9,"triggerWave":2,"desc":"助跑后远距离扑跃，直接扑到目标身上造成重击。"},{"id":"quiet","name":"静默者","ability":"stealth","skin":"#5a6a6a","cloth":"#2a3030","sx":0.9,"sy":1.05,"hpMul":0.9,"speedMul":1.2,"dmg":9,"dmgAlly":10,"triggerWave":3,"desc":"半透明隐身悄悄逼近，贴身时才显形突袭。"},{"id":"giant","name":"重装巨怪","ability":"tank","skin":"#4a5a3a","cloth":"#26221e","sx":1.5,"sy":1.25,"hpMul":3.2,"speedMul":0.6,"dmg":18,"dmgAlly":20,"triggerWave":4,"desc":"血厚皮糙的巨型感染者，近战重击毁灭性高，优先集火。"}],"chapters":[{"id":"ch1","name":"第一章 · 城郊突围","subtitle":"封锁线外的废弃街区","color":"#ffd76a","brief":"疫情爆发后的第七天。你们顺着废弃街区一路后撤，身后是源源不断的尸潮。前方南端有一间接应的安全屋，穿过去，活着进去。","objective":"挺过尸潮，抵达南端安全屋","wavesToClear":3,"safehouse":{"x":0,"z":-23,"radius":3,"label":"安全屋","lines":[{"who":"radio","text":"安全屋就在你们正前方，进门就算脱离接触。"},{"who":"healer","text":"门我来守，你们先进去！"}]},"specials":["spitter","pouncer"],"introLines":[{"who":"leader","text":"都检查好武器，跟紧我。"},{"who":"tank","text":"后路我看着，前面交给你。"}],"endLines":[{"who":"radio","text":"收到，全员进入安全屋，第一章安全。"}]},{"id":"ch2","name":"第二章 · 商业街废墟","subtitle":"翻倒的店铺与翻覆的车辆","color":"#9fd0ff","brief":"穿过街区是一条商业街，商铺残破、车辆横陈。巷子里藏着更难缠的感染者，小心别被拖进死角。","objective":"清出商业街，找到下一处撤离点","wavesToClear":4,"safehouse":{"x":0,"z":-23,"radius":3,"label":"撤离点","lines":[{"who":"radio","text":"撤离点标记好了，注意两侧店铺里的东西。"}]},"specials":["spitter","pouncer","drafter","quiet"],"introLines":[{"who":"leader","text":"商业街地形乱，互相照应。"}],"endLines":[{"who":"radio","text":"全员抵达撤离点，继续下一段。"}]},{"id":"ch3","name":"第三章 · 大桥封锁线","subtitle":"断桥之上的最后防线","color":"#c0f0d8","brief":"通往城外的大桥被路障封死，风很大，视野很糟。有巨型感染者在桥上游荡，保持距离，集火击破。","objective":"突破大桥封锁线","wavesToClear":4,"safehouse":{"x":0,"z":-23,"radius":3,"label":"桥头避难所","lines":[{"who":"radio","text":"桥头避难所到了，巨怪别硬拼，拉开距离打。"}]},"specials":["drafter","quiet","pouncer","giant"],"introLines":[{"who":"tank","text":"桥上风大，听我口令再推进。"}],"endLines":[{"who":"radio","text":"通过封锁线，离城外不远了。"}]},{"id":"ch4","name":"第四章 · 终局撤离","subtitle":"最后的接应点","color":"#ff9a9a","brief":"最后一段路。尸潮会比之前任何一波都密，特感也会倾巢而出。撑到接应点，活着撤离。","objective":"死守到接应点撤离","wavesToClear":5,"safehouse":{"x":0,"z":-23,"radius":3,"label":"接应点","lines":[{"who":"radio","text":"接应点就在前方，坚持住！"}]},"specials":["spitter","drafter","pouncer","quiet","giant"],"introLines":[{"who":"leader","text":"最后一程，谁都别倒下。"}],"endLines":[{"who":"radio","text":"全员登船，撤离成功——你们撑到了最后。"}]}]}</script>
+<script>
+/* ============================================================
+   尸潮防线 · 写实 3D 第一人称丧尸生存原型
+   单文件 / 原生 JS / Three.js r160 (UMD)
+   ============================================================ */
+(function(){
+"use strict";
+
+// ---------- 基础状态 ----------
+const WORLD = 26;                 // 竞技场半边长
+let scene, camera, renderer, clock;
+let locked = false, gameOver = false, started = false;
+const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+if(IS_TOUCH) document.body.classList.add("touch");
+
+// 触控状态
+const stick = { id:null, x:0, y:0, ox:0, oy:0 };
+const look = { id:null, lx:0, ly:0 };
+let flashOn = true, flashSpot = null, flashBeam = null, flashFill = null;
+let viewGun = null;
+// 安全门：门框 group + 可滑动门板 + 状态
+let safeDoor = { group:null, panel:null, lamp:null, open:false, slide:0 };
+let dmgAmt = 0;
+const STICK_R = 48;
+
+// 障碍物碰撞：circle（立柱/油桶/木箱）+ rect（残垣/车辆/路障，AABB 最近点推挤）
+// 布局：一条纵深主街（x∈[-4.5,4.5]），两侧 L4D 式损毁建筑残垣，路边车辆与混凝土路障交错
+const obstacles = [
+  // 左侧建筑残垣（带缺口巷道）
+  { kind:"rect", render:"ruin", x:-11, z:-15, hw:4.5, hd:0.6 },
+  { kind:"rect", render:"ruin", x:-11, z: -5, hw:3.0, hd:0.6 },
+  { kind:"rect", render:"ruin", x:-11, z:  6, hw:4.0, hd:0.6 },
+  { kind:"rect", render:"ruin", x:-11, z: 16, hw:3.5, hd:0.6 },
+  // 右侧建筑残垣（带缺口巷道）
+  { kind:"rect", render:"ruin", x: 11, z:-16, hw:4.0, hd:0.6 },
+  { kind:"rect", render:"ruin", x: 11, z: -6, hw:3.0, hd:0.6 },
+  { kind:"rect", render:"ruin", x: 11, z:  5, hw:4.5, hd:0.6 },
+  { kind:"rect", render:"ruin", x: 11, z: 15, hw:3.0, hd:0.6 },
+  // 街道内废弃车辆（交错掩体）
+  { kind:"rect", render:"car", x:-3.0, z:-9, hw:1.2, hd:2.0 },
+  { kind:"rect", render:"car", x: 3.5, z:-3, hw:1.2, hd:2.0 },
+  { kind:"rect", render:"car", x:-3.0, z: 4, hw:1.2, hd:2.0 },
+  { kind:"rect", render:"car", x: 3.5, z:10, hw:1.2, hd:2.0 },
+  // 混凝土路障墩
+  { kind:"rect", render:"barrier", x:-5.6, z:-13, hw:0.6, hd:0.6 },
+  { kind:"rect", render:"barrier", x: 5.6, z:-10, hw:0.6, hd:0.6 },
+  { kind:"rect", render:"barrier", x:-5.6, z:  1, hw:0.6, hd:0.6 },
+  { kind:"rect", render:"barrier", x: 5.6, z:  7, hw:0.6, hd:0.6 },
+  // 残垣门口立柱
+  { kind:"circle", render:"pillar", x:-8.5, z:-10, r:0.55 },
+  { kind:"circle", render:"pillar", x: 8.5, z:-11, r:0.55 },
+  { kind:"circle", render:"pillar", x:-8.5, z:  1, r:0.55 },
+  { kind:"circle", render:"pillar", x: 8.5, z: 12, r:0.55 },
+  // 油桶
+  { kind:"circle", render:"barrel", x:-7, z: -3, r:0.45 },
+  { kind:"circle", render:"barrel", x: 7, z:  3, r:0.45 },
+  { kind:"circle", render:"barrel", x:-2, z:-12, r:0.45 },
+  { kind:"circle", render:"barrel", x: 2, z: 13, r:0.45 },
+  { kind:"circle", render:"barrel", x:-13, z:  5, r:0.45 },
+  { kind:"circle", render:"barrel", x: 13, z: -4, r:0.45 },
+  // 旧木箱
+  { kind:"circle", render:"crate", x:-5, z: 11, r:0.7 },
+  { kind:"circle", render:"crate", x: 5, z: -7, r:0.7 },
+  { kind:"circle", render:"crate", x:-9, z: 15, r:0.7 },
+  { kind:"circle", render:"crate", x: 9, z: 16, r:0.7 },
+  // 主街中段高低掩体（玩家走位、躲尸潮用）
+  { kind:"circle", render:"crate", x:-2.2, z:-4.5, r:0.7 },
+  { kind:"circle", render:"crate", x: 2.4, z:  3.5, r:0.7 },
+  { kind:"circle", render:"crate", x:-1.8, z: 11.0, r:0.7 },
+  { kind:"circle", render:"pillar", x: 2.6, z:-12.0, r:0.55 },
+  { kind:"circle", render:"pillar", x:-2.8, z:  0.5, r:0.55 },
+  { kind:"rect", render:"car", x:-2.6, z: 13.5, hw:1.2, hd:2.0 },
+  { kind:"rect", render:"car", x: 2.2, z:-15.0, hw:1.2, hd:2.0 }
+];
+function resolveCover(pos, radius){
+  obstacles.forEach(o=>{
+    if(o.kind === "circle"){
+      const dx = pos.x-o.x, dz = pos.z-o.z;
+      const d = Math.hypot(dx,dz), min = o.r+radius;
+      if(d < min){
+        if(d < 0.001){ pos.x = o.x+min; return; }
+        const nx = dx/d, nz = dz/d;
+        pos.x = o.x+nx*min; pos.z = o.z+nz*min;
+      }
+    } else {
+      const cx = Math.max(o.x-o.hw, Math.min(pos.x, o.x+o.hw));
+      const cz = Math.max(o.z-o.hd, Math.min(pos.z, o.z+o.hd));
+      const dx = pos.x-cx, dz = pos.z-cz;
+      const d = Math.hypot(dx,dz);
+      if(d < radius){
+        if(d < 0.001){
+          // 陷进矩形内部：沿最近的一条边推出
+          const l = pos.x-(o.x-o.hw), r = (o.x+o.hw)-pos.x;
+          const b = pos.z-(o.z-o.hd), f = (o.z+o.hd)-pos.z;
+          const m = Math.min(l,r,b,f);
+          if(m===l) pos.x = o.x-o.hw-radius;
+          else if(m===r) pos.x = o.x+o.hw+radius;
+          else if(m===b) pos.z = o.z-o.hd-radius;
+          else pos.z = o.z+o.hd+radius;
+        } else {
+          pos.x = cx+dx/d*radius; pos.z = cz+dz/d*radius;
+        }
+      }
+    }
+  });
+}
+
+// 判断 (x,z) 半径 r 是否落在任一障碍物内（生成点避障用）
+function pointBlocked(x, z, r){
+  for(const o of obstacles){
+    if(o.kind === "circle"){
+      if(Math.hypot(x-o.x, z-o.z) < o.r + r) return true;
+    } else {
+      const cx = Math.max(o.x-o.hw, Math.min(x, o.x+o.hw));
+      const cz = Math.max(o.z-o.hd, Math.min(z, o.z+o.hd));
+      if(Math.hypot(x-cx, z-cz) < r) return true;
+    }
+  }
+  return false;
+}
+
+const player = {
+  pos: new THREE.Vector3(0, 0, 6),
+  hp: 100, yaw: Math.PI, pitch: 0, recoil: 0,
+  speed: 6, runMul: 1.6, radius: 0.5,
+  slowT: 0, burnT: 0, coverT: 0
+};
+const keys = {};
+let zombies = [], allies = [];
+let wave = 1, kills = 0, betweenWaves = 0;
+let spawnQueue = 0, spawnTimer = 0;
+let waveCleared = false;   // 当前波次是否已肃清（用于绿光提示与黑入加速）
+
+const ammo = { mag: 30, magSize: 30, reloading: false, reloadEnd: 0, lastShot: 0, fireRate: 0.16 };
+let fireHeld = false;   // 射击键是否按住（长按连发）
+let hackBuff = 0;      // 小凯黑入：全队射击冷却加快的剩余秒数
+const raycaster = new THREE.Raycaster();
+const UP = new THREE.Vector3(0,1,0);
+
+// ===== 战役剧情系统 =====
+const SAVE_KEY = "l4d_campaign_save";
+const Campaign = {
+  cfg: null, chapter: 0, phase: "menu",
+  save: { unlocked:0, cleared:[], bestWave:0 },
+  introTimer: null, introFull: "", introIdx: 0,
+  dlg: { queue: [], idx: 0, onDone: null, active: false },
+  clearShown: false
+};
+let radioTimer = null;
+
+function curChapter(){ return Campaign.cfg ? Campaign.cfg.chapters[Campaign.chapter] : null; }
+function squadById(id){ return Campaign.cfg.squad.find(s=>s.id===id) || Campaign.cfg.squad[0]; }
+
+function readSave(){
+  try{ const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if(s && typeof s==="object") return s; }catch(_){}
+  return { unlocked:0, cleared:[], bestWave:0 };
+}
+function writeSave(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(Campaign.save)); }catch(_){} }
+
+function initCampaign(){
+  Campaign.cfg = JSON.parse($("campaign-data").textContent);
+  Campaign.cfg.chapters.forEach(ch=>{ ch.safehouse.z = -WORLD + 3; });
+  Campaign.save = readSave();
+  if(!Array.isArray(Campaign.save.cleared)) Campaign.save.cleared = [];
+}
+
+// ---- 剧情对话框 ----
+function showDialogue(lines, onDone){
+  Campaign.dlg.queue = lines.slice();
+  Campaign.dlg.idx = 0;
+  Campaign.dlg.onDone = onDone || null;
+  Campaign.dlg.active = true;
+  $("dialogue").style.display = "flex";
+  _dlgShow();
+}
+function _dlgShow(){
+  const d = Campaign.dlg;
+  if(d.idx >= d.queue.length){ _dlgClose(); return; }
+  const line = d.queue[d.idx];
+  const who = squadById(line.who);
+  $("dlgAvatar").textContent = who.name[0];
+  $("dlgAvatar").style.background = who.color;
+  $("dlgWho").textContent = who.name + " · " + who.role;
+  $("dlgText").textContent = line.text;
+}
+function _dlgNext(){ Campaign.dlg.idx++; _dlgShow(); }
+function _dlgClose(){
+  Campaign.dlg.active = false;
+  $("dialogue").style.display = "none";
+  const cb = Campaign.dlg.onDone; Campaign.dlg.onDone = null;
+  if(cb) cb();
+}
+
+// ---- 无线电提示 ----
+function radioShow(text, ms=4200){
+  const bar = $("radioBar");
+  if(!curChapter()) return;
+  bar.innerHTML = "📻 <b>" + curChapter().objective + "</b>　·　" + text;
+  bar.style.opacity = 1;
+  clearTimeout(radioTimer);
+  radioTimer = setTimeout(()=>{ bar.style.opacity = 0; }, ms);
+}
+
+// ---- 章节开场打字机 ----
+function resetChapterState(){
+  zombies.forEach(z=> scene.remove(z.group));
+  zombies = [];
+  wave = 1; spawnQueue = 0; betweenWaves = 0; kills = 0;
+  waveCleared = false; hackBuff = 0;
+  player.hp = 100; player.slowT = 0; player.burnT = 0;
+  player.pos.set(0, 0, 6); player.yaw = Math.PI; player.pitch = 0; player.recoil = 0;
+  safeDoor.open = false; safeDoor.slide = 0;
+  Campaign.clearShown = false;
+  ammo.mag = ammo.magSize; ammo.reloading = false;
+  const homeOff = {
+    healer:  new THREE.Vector3(-1.9, 0, 0.6),
+    tank:    new THREE.Vector3(0, 0, -1.6),
+    support: new THREE.Vector3(1.9, 0, 0.6)
+  };
+  allies.forEach(a=>{
+    a.hp = a.hpMax; a.down = false;
+    a.group.rotation.z = 0; a.group.position.y = 0;
+    const off = (homeOff[a.role] || new THREE.Vector3(0, 0, 0.4)).clone();
+    a.group.position.copy(off.applyAxisAngle(UP, player.yaw));
+  });
+}
+function startChapter(idx){
+  Campaign.chapter = Math.max(0, Math.min(idx, Campaign.cfg.chapters.length-1));
+  Campaign.phase = "intro";
+  resetChapterState();
+  $("campaignEnd").style.display = "none";
+  overlay.classList.add("hidden");
+  const ch = curChapter();
+  $("introName").textContent = ch.name;
+  $("introSub").textContent = ch.subtitle;
+  $("introBrief").textContent = "";
+  Campaign.introFull = ch.brief; Campaign.introIdx = 0;
+  $("introOverlay").style.display = "flex";
+  hud.classList.add("hidden");
+  clearInterval(Campaign.introTimer);
+  Campaign.introTimer = setInterval(()=>{
+    Campaign.introIdx = Math.min(Campaign.introIdx+1, Campaign.introFull.length);
+    $("introBrief").textContent = Campaign.introFull.slice(0, Campaign.introIdx);
+    if(Campaign.introIdx >= Campaign.introFull.length) clearInterval(Campaign.introTimer);
+  }, 18);
+}
+function finishIntro(){
+  clearInterval(Campaign.introTimer);
+  $("introOverlay").style.display = "none";
+  Campaign.phase = "combat";
+  started = true;
+  if(IS_TOUCH){ enterGame(); }
+  else { renderer.domElement.requestPointerLock(); }
+  startWave(1);
+  radioShow(curChapter().objective);
+  showDialogue(curChapter().introLines, ()=>{});
+}
+
+// ---- 安全屋判定与结算 ----
+function checkSafehouse(){
+  if(Campaign.phase !== "combat") return;
+  const ch = curChapter();
+  const sh = ch.safehouse;
+  const d = Math.hypot(player.pos.x-sh.x, player.pos.z-sh.z);
+  const cleared = wave >= ch.wavesToClear && zombies.length===0 && spawnQueue===0;
+  safeDoor.open = cleared;
+  if(cleared){
+    if(!Campaign.clearShown){ Campaign.clearShown = true; showClearNotice(); }
+    if(d <= sh.radius) reachSafehouse();
+    else radioShow("前往南端" + sh.label, 2600);
+  }
+}
+
+// 波次清场：中央醒目提示"防线已守住"，安全门随后开启
+let clearNoticeTimer = null;
+function showClearNotice(){
+  const el = $("clearNotice");
+  el.style.opacity = 1;
+  el.style.transform = "translate(-50%,-50%) scale(1)";
+  clearTimeout(clearNoticeTimer);
+  clearNoticeTimer = setTimeout(()=>{ el.style.opacity = 0; }, 3600);
+}
+function reachSafehouse(){
+  Campaign.phase = "safehouse";
+  showDialogue(curChapter().safehouse.lines, ()=> showCampaignEnd(true));
+}
+function showCampaignEnd(win){
+  Campaign.phase = win ? "clear" : "dead";
+  const ch = curChapter();
+  const alive = allies.filter(a=>!a.down).length;
+  if(win){
+    Campaign.save.cleared[Campaign.chapter] = true;
+    Campaign.save.unlocked = Math.max(Campaign.save.unlocked,
+      Math.min(Campaign.chapter+1, Campaign.cfg.chapters.length-1));
+    writeSave();
+  }
+  $("endTitle").textContent = win ? ch.name + " · 完成" : "你倒下了";
+  $("endStats").innerHTML =
+    `<span>存活队友 <b>${alive}/${allies.length}</b></span>` +
+    `<span>击杀 <b>${kills}</b></span>` +
+    `<span>抵达波次 <b>${wave}</b></span>`;
+  $("endLines").innerHTML = ch.endLines.map(l=>{
+    const w = squadById(l.who); return `<div>${w.name}：${l.text}</div>`;
+  }).join("");
+  const hasNext = win && Campaign.chapter+1 < Campaign.cfg.chapters.length;
+  $("endNext").style.display = hasNext ? "" : "none";
+  $("campaignEnd").style.display = "flex";
+  hud.classList.add("hidden");
+  if(document.pointerLockElement) document.exitPointerLock();
+}
+
+// ---------- DOM ----------
+const $ = id => document.getElementById(id);
+const overlay = $("overlay"), startBtn = $("startBtn"), resultEl = $("result");
+const hud = $("hud");
+
+// ---------- 程序化纹理 ----------
+function pixelTexture(size, painter){
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const ctx = c.getContext("2d"); painter(ctx, size);
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function checkerTex(c1, c2){
+  return pixelTexture(16, (ctx, s)=>{
+    const p = s/2;
+    ctx.fillStyle = c1; ctx.fillRect(0,0,s,s);
+    ctx.fillStyle = c2;
+    ctx.fillRect(0,0,p,p); ctx.fillRect(p,p,p,p);
+  });
+}
+// 程序化粗糙噪点纹理（写实质感）
+function noiseTex(base, vary=20, size=32){
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const ctx = c.getContext("2d");
+  const col = new THREE.Color(base);
+  for(let y=0;y<size;y++) for(let x=0;x<size;x++){
+    const v = (Math.random()-0.5)*vary;
+    const r = Math.max(0,Math.min(255,col.r*255+v));
+    const g = Math.max(0,Math.min(255,col.g*255+v));
+    const b = Math.max(0,Math.min(255,col.b*255+v));
+    ctx.fillStyle = `rgb(${r|0},${g|0},${b|0})`;
+    ctx.fillRect(x,y,1,1);
+  }
+  for(let i=0;i<10;i++){
+    ctx.fillStyle = `rgba(0,0,0,${0.05+Math.random()*0.08})`;
+    ctx.fillRect(Math.random()*size, Math.random()*size, 3+Math.random()*6, 3+Math.random()*6);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// ---------- 场景搭建 ----------
+function buildScene(){
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x14161c);
+  scene.fog = new THREE.Fog(0x14161c, 10, 44);
+
+  camera = new THREE.PerspectiveCamera(74, innerWidth/innerHeight, 0.1, 100);
+  camera.rotation.order = "YXZ";
+
+  renderer = new THREE.WebGLRenderer({ antialias:true });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
+  $("game").appendChild(renderer.domElement);
+
+  // 灯光：半球环境光 + 暖色主光(投影) + 冷暖点光
+  scene.add(new THREE.HemisphereLight(0x9aa4c0, 0x4a3f32, 1.2));
+  scene.add(new THREE.AmbientLight(0x555568, 0.95));
+  const dir = new THREE.DirectionalLight(0xffe6cc, 1.9);
+  dir.position.set(10, 16, 6);
+  dir.castShadow = true;
+  dir.shadow.mapSize.set(1024, 1024);
+  dir.shadow.camera.left = -30; dir.shadow.camera.right = 30;
+  dir.shadow.camera.top = 30; dir.shadow.camera.bottom = -30;
+  dir.shadow.camera.far = 60;
+  scene.add(dir);
+  // 冷色侧逆光：勾出墙体与掩体边缘轮廓
+  const rim = new THREE.DirectionalLight(0x88aaff, 0.7);
+  rim.position.set(-12, 8, -10);
+  scene.add(rim);
+  // 昏黄街灯：主街前后两盏暖光 + 灯杆
+  const lampPoleMat = new THREE.MeshLambertMaterial({ color:0x33363c });
+  [[8.5,-7],[-8.5,10]].forEach(([lx,lz])=>{
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,4.2,10), lampPoleMat);
+    pole.position.set(lx, 2.1, lz); pole.castShadow = true; scene.add(pole);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10),
+      new THREE.MeshBasicMaterial({ color:0xffd98a }));
+    head.position.set(lx, 4.2, lz); scene.add(head);
+    const pl = new THREE.PointLight(0xffc988, 0.85, 16);
+    pl.position.set(lx, 4.0, lz); scene.add(pl);
+  });
+  const coldL = new THREE.PointLight(0x5577dd, 0.3, 16);
+  coldL.position.set(-16, 3, -12); scene.add(coldL);
+  const coldR = new THREE.PointLight(0x5577dd, 0.3, 16);
+  coldR.position.set(16, 3, 12); scene.add(coldR);
+
+  scene.add(camera);
+
+  // 第一人称视角枪（相机子节点，跟随视角与后坐）
+  viewGun = new THREE.Group();
+  const gunBodyMat = new THREE.MeshLambertMaterial({ color:0x2a2d33 });
+  const gunGripMat = new THREE.MeshLambertMaterial({ color:0x3a2f28 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.09,0.12,0.5), gunBodyMat);
+  body.position.set(0.26,-0.2,-0.45);
+  const barrel = new THREE.Mesh(new THREE.BoxGeometry(0.05,0.05,0.26), gunBodyMat);
+  barrel.position.set(0.26,-0.18,-0.76);
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.07,0.18,0.09), gunGripMat);
+  grip.position.set(0.26,-0.31,-0.38); grip.rotation.x = 0.25;
+  const stock = new THREE.Mesh(new THREE.BoxGeometry(0.08,0.14,0.16), gunGripMat);
+  stock.position.set(0.26,-0.22,-0.22);
+  viewGun.add(body, barrel, grip, stock);
+  camera.add(viewGun);
+
+  // 手电筒：聚光照明 + 近身补光 + 半透明光柱（世界级，每帧跟随相机）
+  flashSpot = new THREE.SpotLight(0xfff2d8, 8.0, 28, 0.5, 0.5, 1.0);
+  flashSpot.position.set(0, 1.7, 6);
+  scene.add(flashSpot);
+  flashSpot.target = new THREE.Object3D();
+  flashSpot.target.position.set(0, 1.7, 0);
+  scene.add(flashSpot.target);
+
+  flashFill = new THREE.PointLight(0xffeedd, 1.9, 15, 1.0);
+  flashFill.position.set(0, 1.7, 6);
+  scene.add(flashFill);
+
+  const beamGeo = new THREE.ConeGeometry(1.3, 7, 20, 1, true);
+  beamGeo.rotateX(Math.PI/2);   // 宽端对齐局部 -Z（相机前方）
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xfff2d8, transparent: true, opacity: 0.14,
+    depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending
+  });
+  flashBeam = new THREE.Mesh(beamGeo, beamMat);
+  scene.add(flashBeam);
+
+  // 地面（灰土碎石）
+  const groundTex = noiseTex("#474136", 28); groundTex.repeat.set(10, 10);
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(WORLD*2, WORLD*2),
+    new THREE.MeshLambertMaterial({ map: groundTex })
+  );
+  ground.rotation.x = -Math.PI/2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // 围墙（混凝土）
+  const wallTex = noiseTex("#4a4a48", 18); wallTex.repeat.set(6, 1);
+  const boundaryMat = new THREE.MeshLambertMaterial({ map: wallTex });
+  const wallH = 4, thick = 1;
+  const walls = [
+    [0, -WORLD, WORLD*2, thick], [0, WORLD, WORLD*2, thick],
+    [-WORLD, 0, thick, WORLD*2], [WORLD, 0, thick, WORLD*2]
+  ];
+  walls.forEach(([x,z,w,d])=>{
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, d), boundaryMat);
+    m.position.set(x, wallH/2, z);
+    m.castShadow = true; m.receiveShadow = true;
+    scene.add(m);
+  });
+
+  // 地面：中央柏油主街 + 两侧人行道（略抬避免 z-fighting）
+  const roadMat = new THREE.MeshLambertMaterial({ map: noiseTex("#38362f", 16) });
+  const walkMat = new THREE.MeshLambertMaterial({ map: noiseTex("#4a4740", 14) });
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(9, WORLD*2), roadMat);
+  road.rotation.x = -Math.PI/2; road.position.set(0, 0.012, 0); road.receiveShadow = true;
+  scene.add(road);
+  [[-7.5, walkMat],[7.5, walkMat]].forEach(([wx, wm])=>{
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(6, WORLD*2), wm);
+    w.rotation.x = -Math.PI/2; w.position.set(wx, 0.012, 0); w.receiveShadow = true;
+    scene.add(w);
+  });
+
+  // 各类障碍物按 obstacles 表渲染（与碰撞一一对应）
+  const ruinMat = new THREE.MeshLambertMaterial({ map: noiseTex("#5a5348", 20) });
+  const barrierMat = new THREE.MeshLambertMaterial({ map: noiseTex("#6a665e", 14) });
+  const carMat  = new THREE.MeshLambertMaterial({ map: noiseTex("#3a3f46", 16) });
+  const glassMat= new THREE.MeshLambertMaterial({ color:0x1a222b });
+  const pillarMat=new THREE.MeshLambertMaterial({ map: noiseTex("#6a6a64", 14) });
+  const barrelMat=new THREE.MeshLambertMaterial({ map: noiseTex("#4a4a3a", 16) });
+  const crateMat= new THREE.MeshLambertMaterial({ map: noiseTex("#5c4a34", 22) });
+
+  obstacles.forEach(o=>{
+    let m;
+    if(o.render === "ruin"){
+      // 残垣高墙：顶部高低错落，模拟损毁断墙
+      const h = 2.4 + Math.abs((o.z*7 + o.x*13) % 10)/10 * 1.4;
+      m = new THREE.Mesh(new THREE.BoxGeometry(o.hw*2, h, o.hd*2), ruinMat);
+      m.position.set(o.x, h/2, o.z);
+    } else if(o.render === "barrier"){
+      m = new THREE.Mesh(new THREE.BoxGeometry(o.hw*2, 0.9, o.hd*2), barrierMat);
+      m.position.set(o.x, 0.45, o.z);
+    } else if(o.render === "car"){
+      const body = new THREE.Mesh(new THREE.BoxGeometry(o.hw*2, 1.3, o.hd*2), carMat);
+      body.position.set(o.x, 0.65, o.z);
+      body.castShadow = true; body.receiveShadow = true;
+      scene.add(body);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(o.hw*1.5, 0.55, o.hd*1.1), glassMat);
+      cab.position.set(o.x, 1.55, o.z);
+      cab.castShadow = true;
+      scene.add(cab);
+      return;
+    } else if(o.render === "pillar"){
+      m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.0, 0.9), pillarMat);
+      m.position.set(o.x, 1.5, o.z);
+    } else if(o.render === "barrel"){
+      m = new THREE.Mesh(new THREE.CylinderGeometry(o.r, o.r, 0.9, 14), barrelMat);
+      m.position.set(o.x, 0.45, o.z);
+    } else { // crate
+      m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), crateMat);
+      m.position.set(o.x, 0.7, o.z);
+    }
+    m.castShadow = true; m.receiveShadow = true;
+    scene.add(m);
+  });
+
+  // 地面散落杂物，增加层次（低矮不挡主路）
+  const debrisMat = new THREE.MeshLambertMaterial({ map: noiseTex("#3a3a38", 16) });
+  for(let i=0;i<22;i++){
+    const dx = (Math.random()*2-1)*(WORLD-3);
+    const dz = (Math.random()*2-1)*(WORLD-3);
+    const h = 0.15 + Math.random()*0.35;
+    const d = new THREE.Mesh(
+      new THREE.BoxGeometry(0.3+Math.random()*0.5, h, 0.3+Math.random()*0.5), debrisMat);
+    d.position.set(dx, h/2, dz);
+    d.rotation.y = Math.random()*Math.PI;
+    d.castShadow = true;
+    scene.add(d);
+  }
+
+  // 墙面应急灯：发光灯体 + 弱点光，标出墙体轮廓、消除纯盲区
+  const lampGeo = new THREE.SphereGeometry(0.16, 10, 8);
+  const lampMat = new THREE.MeshBasicMaterial({ color:0xff5a4a });
+  [[-WORLD+0.7,-16],[-WORLD+0.7,0],[-WORLD+0.7,16],[WORLD-0.7,-10],[WORLD-0.7,8],[WORLD-0.7,18]].forEach(([lx,lz])=>{
+    const lamp = new THREE.Mesh(lampGeo, lampMat);
+    lamp.position.set(lx, 2.6, lz); scene.add(lamp);
+    const pl = new THREE.PointLight(0xff6a55, 0.5, 9);
+    pl.position.set(lx, 2.6, lz); scene.add(pl);
+  });
+
+  // 地面血迹 / 污渍贴片
+  const bloodMat = new THREE.MeshLambertMaterial({ color:0x5a1616, transparent:true, opacity:0.75 });
+  for(let i=0;i<14;i++){
+    const b = new THREE.Mesh(new THREE.CircleGeometry(0.3+Math.random()*0.5, 10), bloodMat);
+    b.rotation.x = -Math.PI/2;
+    b.position.set((Math.random()*2-1)*(WORLD-3), 0.02, (Math.random()*2-1)*(WORLD-3));
+    scene.add(b);
+  }
+
+  // 南端安全门（视觉锚点）：门框 + 可滑门板 + 状态灯标
+  const doorZ = -WORLD + 3;
+  const doorGroup = new THREE.Group(); doorGroup.position.set(0, 0, doorZ);
+  const frameMat = new THREE.MeshLambertMaterial({ map: noiseTex("#5a5a54", 14) });
+  const postL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.2, 0.6), frameMat); postL.position.set(-1.6, 1.6, 0);
+  const postR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.2, 0.6), frameMat); postR.position.set( 1.6, 1.6, 0);
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.5, 0.6), frameMat); lintel.position.set(0, 3.0, 0);
+  doorGroup.add(postL, postR, lintel);
+  const panelMat = new THREE.MeshLambertMaterial({ color:0x3a4a5a, map: noiseTex("#3a4a5a", 14) });
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.7, 0.18), panelMat);
+  panel.position.set(0, 1.35, 0); doorGroup.add(panel);
+  const doorLamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8),
+    new THREE.MeshBasicMaterial({ color:0xff5a4a }));
+  doorLamp.position.set(0, 3.4, 0); doorGroup.add(doorLamp);
+  scene.add(doorGroup);
+  safeDoor.group = doorGroup; safeDoor.panel = panel; safeDoor.lamp = doorLamp;
+}
+
+// ---------- 角色模型 ----------
+function box(w,h,d,color,map){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+    new THREE.MeshLambertMaterial({ color, map: map || null }));
+  m.castShadow = true;
+  return m;
+}
+
+// 6 种丧尸类型：皮肤/衣服/体型/血量/速度/伤害/生成权重
+const ZOMBIE_TYPES = [
+  { skin:"#6b7a5a", cloth:"#4a4038", sx:1.00, sy:1.00, hpMul:1.00, speedMul:1.00, dmg:8,  dmgAlly:10, weight:40 }, // 普通
+  { skin:"#8a9a5a", cloth:"#5a5238", sx:0.90, sy:0.95, hpMul:0.70, speedMul:1.45, dmg:6,  dmgAlly:8,  weight:18 }, // 迅捷
+  { skin:"#5a6a4a", cloth:"#3e3a30", sx:1.25, sy:1.12, hpMul:1.80, speedMul:0.75, dmg:12, dmgAlly:14, weight:15 }, // 壮汉
+  { skin:"#7a8a8a", cloth:"#464640", sx:0.80, sy:0.88, hpMul:0.60, speedMul:0.85, dmg:5,  dmgAlly:6,  weight:12 }, // 孱弱
+  { skin:"#9a8a5a", cloth:"#554a3a", sx:0.85, sy:1.05, hpMul:0.55, speedMul:1.70, dmg:5,  dmgAlly:7,  weight:9  }, // 狂奔
+  { skin:"#4a5a3a", cloth:"#2e2a26", sx:1.45, sy:1.22, hpMul:3.00, speedMul:0.60, dmg:16, dmgAlly:18, weight:6  }, // 重装
+];
+function pickZombieType(){
+  const total = ZOMBIE_TYPES.reduce((s,t)=>s+t.weight, 0);
+  let r = Math.random()*total;
+  for(const t of ZOMBIE_TYPES){ r -= t.weight; if(r<=0) return t; }
+  return ZOMBIE_TYPES[0];
+}
+
+function buildZombie(type){
+  type = type || pickZombieType();
+  const g = new THREE.Group();
+  const skinTex = noiseTex(type.skin, 16);
+  const clothTex = noiseTex(type.cloth, 16);
+  const sx = type.sx, sy = type.sy;
+  const body = box(0.60*sx, 0.85*sy, 0.34*sx, type.cloth, clothTex); body.position.y = 0.95*sy; g.add(body);
+  const chest = box(0.50*sx, 0.30*sy, 0.30*sx, type.cloth, clothTex); chest.position.y = 1.25*sy; g.add(chest);
+  const head = box(0.44*sx, 0.44*sx, 0.44*sx, type.skin, skinTex); head.position.y = 1.62*sy; g.add(head);
+  const snout = box(0.18*sx, 0.16*sx, 0.16*sx, type.skin, skinTex); snout.position.set(0, 1.58*sy, 0.28*sx); g.add(snout);
+  const armL = box(0.15*sx, 0.70*sy, 0.15*sx, type.skin, skinTex); armL.position.set(-0.42*sx, 1.05*sy, 0.1); armL.rotation.x = -0.5; g.add(armL);
+  const armR = box(0.15*sx, 0.70*sy, 0.15*sx, type.skin, skinTex); armR.position.set( 0.42*sx, 1.05*sy, 0.1); armR.rotation.x = -0.5; g.add(armR);
+  const legL = box(0.20*sx, 0.55*sy, 0.20*sx, type.cloth, clothTex); legL.position.set(-0.17*sx, 0.28*sy, 0); g.add(legL);
+  const legR = box(0.20*sx, 0.55*sy, 0.20*sx, type.cloth, clothTex); legR.position.set( 0.17*sx, 0.28*sy, 0); g.add(legR);
+
+  const hpMax = Math.round((30 + wave*4) * type.hpMul);
+  const z = {
+    group: g, hp: hpMax, hpMax,
+    speed: (1.5 + Math.random()*0.7 + wave*0.06) * type.speedMul,
+    dmg: type.dmg, dmgAlly: type.dmgAlly,
+    atkCd: 0, flash: 0, dead: false,
+    hurt: 0, dying: -1, sway: Math.random()*Math.PI*2,
+    arms: [armL, armR], legL, legR,
+    // 特感技能字段（普通怪为空）
+    special: type.special || null, ability: type.ability || null,
+    skillCd: 0, burnT: 0, pounceCd: 0,
+    // 绕障：卡住时沿切线侧滑
+    stuckT: 0, stuckDir: 1, prevPos: new THREE.Vector3()
+  };
+  g.userData.zombie = z;
+  scene.add(g);
+  zombies.push(z);
+  return z;
+}
+
+function buildAlly(cfg){
+  const g = new THREE.Group();
+  const shirtTex = noiseTex(cfg.color, 14);
+  const skinTex = noiseTex("#e0b98f", 12);
+  const sx = cfg.role === "tank" ? 1.15 : 1.0;
+  const body = box(0.6*sx,0.85*sx,0.34*sx, cfg.color, shirtTex); body.position.y = 0.95*sx; g.add(body);
+  const head = box(0.44,0.44,0.44, 0xe0b98f, skinTex); head.position.y = 1.6*sx; g.add(head);
+  const legL = box(0.2,0.55,0.2,0x2c3550); legL.position.set(-0.17,0.28,0); g.add(legL);
+  const legR = box(0.2,0.55,0.2,0x2c3550); legR.position.set( 0.17,0.28,0); g.add(legR);
+  const gun = box(0.12,0.12,0.55,0x22242c); gun.position.set(0.3,1.1,0.3); g.add(gun);
+
+  const a = {
+    id: cfg.id, name: cfg.name, role: cfg.role, side: cfg.side,
+    group:g, hp: cfg.hpMax, hpMax: cfg.hpMax, dmg: cfg.dmg,
+    shootCd:0, healCd:0, down:false,
+    roamPos: new THREE.Vector3(), roamT: 0
+  };
+  g.position.copy(cfg.offset.clone().applyAxisAngle(UP, player.yaw));
+  g.userData.ally = a;
+  scene.add(g);
+  allies.push(a);
+  return a;
+}
+
+// ---------- 出生点 ----------
+function pickSpecial(){
+  const ch = curChapter();
+  if(!ch || !Campaign.cfg) return null;
+  const pool = ch.specials
+    .map(id=>Campaign.cfg.specials.find(s=>s.id===id))
+    .filter(s=>s && wave >= s.triggerWave);
+  if(!pool.length) return null;
+  if(Math.random() > 0.18) return null;   // 特感混入概率
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function spawnZombie(){
+  // 正方形地图：敌人从四个角落或四条边缘随机刷出，避开障碍物与围墙
+  let x = 0, z = 0, tries = 0;
+  do {
+    if(Math.random() < 0.4){
+      // 四角
+      const sx = Math.random()<0.5 ? -1 : 1, sz = Math.random()<0.5 ? -1 : 1;
+      x = sx*(21 + Math.random()*3.5);
+      z = sz*(21 + Math.random()*3.5);
+    } else {
+      // 四条边
+      const side = Math.floor(Math.random()*4);
+      const off = (Math.random()*2-1)*(WORLD-3);
+      if(side===0){ x=off; z=-(WORLD-1.5); }
+      else if(side===1){ x=off; z=WORLD-1.5; }
+      else if(side===2){ x=-(WORLD-1.5); z=off; }
+      else { x=WORLD-1.5; z=off; }
+    }
+    x = Math.max(-WORLD+1.5, Math.min(WORLD-1.5, x));
+    z = Math.max(-WORLD+1.5, Math.min(WORLD-1.5, z));
+    tries++;
+  } while(tries < 6 && pointBlocked(x, z, 0.5));
+
+  const spec = pickSpecial();
+  let zmb;
+  if(spec){
+    const type = {
+      skin:spec.skin, cloth:spec.cloth, sx:spec.sx, sy:spec.sy,
+      hpMul:spec.hpMul, speedMul:spec.speedMul, dmg:spec.dmg, dmgAlly:spec.dmgAlly,
+      ability:spec.ability, special:spec
+    };
+    zmb = buildZombie(type);
+  } else {
+    zmb = buildZombie();
+  }
+  zmb.group.position.set(x, 0, z);
+  resolveCover(zmb.group.position, 0.4);
+}
+
+// ---------- 射击 ----------
+function findZombie(obj){
+  while(obj){ if(obj.userData && obj.userData.zombie) return obj.userData.zombie; obj = obj.parent; }
+  return null;
+}
+
+function playerShoot(){
+  const now = performance.now()/1000;
+  if(ammo.reloading || now - ammo.lastShot < ammo.fireRate) return;
+  if(ammo.mag <= 0){ startReload(); return; }
+  ammo.lastShot = now; ammo.mag--;
+
+  raycaster.setFromCamera({x:0,y:0}, camera);
+  raycaster.far = 40;
+  const meshes = [];
+  zombies.forEach(z=>{ if(!z.dead) z.group.traverse(o=>{ if(o.isMesh) meshes.push(o); }); });
+  const hits = raycaster.intersectObjects(meshes, false);
+
+  const dir = camera.getWorldDirection(new THREE.Vector3());
+  const from = camera.position.clone().addScaledVector(dir, 0.5);
+  let to = from.clone().addScaledVector(dir, 30);
+  if(hits.length){
+    const zmb = findZombie(hits[0].object);
+    if(zmb){ damageZombie(zmb, 25, hits[0].point); to = hits[0].point; flashHitmark(); }
+  }
+  spawnTracer(from, to);
+  player.recoil = Math.min(player.recoil + 0.028, 0.09);
+  muzzleFlash();
+  if(ammo.mag <= 0) startReload();
+}
+
+function spawnTracer(from, to){
+  if(!tracer){
+    const geo = new THREE.BufferGeometry().setFromPoints([from, to]);
+    tracer = new THREE.Line(geo, new THREE.LineBasicMaterial({ color:0xffe088, transparent:true, opacity:0.8 }));
+    scene.add(tracer);
+  }
+  tracer.geometry.setFromPoints([from, to]);
+  tracer.visible = true;
+  tracer.material.opacity = 0.8;
+  tracerLife = 0.12;
+}
+
+function flashHitmark(){
+  const hm = $("hitmark");
+  hm.classList.add("on");
+  clearTimeout(hm._t);
+  hm._t = setTimeout(()=> hm.classList.remove("on"), 80);
+}
+
+function startReload(){
+  if(ammo.reloading || ammo.mag === ammo.magSize) return;
+  ammo.reloading = true;
+  ammo.reloadEnd = performance.now()/1000 + 1.2;
+}
+
+function toggleFlashlight(){
+  flashOn = !flashOn;
+  if(flashSpot) flashSpot.visible = flashOn;
+  if(flashBeam) flashBeam.visible = flashOn;
+  if(flashFill) flashFill.visible = flashOn;
+  const b = $("btnFlash"); if(b) b.classList.toggle("on", flashOn);
+}
+
+function damageZombie(zmb, dmg, point){
+  if(zmb.dead) return;
+  zmb.hp -= dmg; zmb.flash = 0.12; zmb.hurt = 0.18;
+  zmb.group.traverse(o=>{ if(o.isMesh) o.material.emissive && o.material.emissive.setHex(0x551111); });
+  if(zmb.hp <= 0){ killZombie(zmb); }
+}
+
+function killZombie(zmb){
+  if(zmb.dead) return;
+  zmb.dead = true; kills++;
+  zmb.dying = 0;   // 进入倒地死亡动画，结束后由 updateZombies 清理
+}
+
+// 枪口闪光（点光 + 飞溅火花粒子）
+let flashLight = null, flashTime = 0;
+let tracer = null, tracerLife = 0;
+const sparks = [];
+const sparkGeo = new THREE.BoxGeometry(0.035, 0.035, 0.035);
+function muzzleFlash(){
+  if(!flashLight){ flashLight = new THREE.PointLight(0xffe088, 1.4, 6); scene.add(flashLight); }
+  const dir = camera.getWorldDirection(new THREE.Vector3());
+  flashLight.position.copy(camera.position);
+  flashLight.position.add(dir.clone().multiplyScalar(0.6));
+  flashTime = 0.06;
+
+  // 枪口飞溅火花：沿前方射出并向四周散开，短生命淡出
+  const muzzle = camera.position.clone().addScaledVector(dir, 0.7);
+  for(let i=0;i<9;i++){
+    const mat = new THREE.MeshBasicMaterial({ color: i%3===0 ? 0xffe088 : 0xffa63a,
+      transparent: true, depthWrite: false });
+    const s = new THREE.Mesh(sparkGeo, mat);
+    s.position.copy(muzzle);
+    const vel = dir.clone().multiplyScalar(1.4 + Math.random()*1.2);
+    vel.x += (Math.random()-0.5)*1.3;
+    vel.y += (Math.random()-0.5)*0.8;
+    vel.z += (Math.random()-0.5)*1.3;
+    s.userData.vel = vel;
+    s.userData.life = 0.16 + Math.random()*0.14;
+    s.userData.max = s.userData.life;
+    scene.add(s);
+    sparks.push(s);
+  }
+}
+
+function updateSparks(dt){
+  for(let i=sparks.length-1;i>=0;i--){
+    const s = sparks[i];
+    s.userData.life -= dt;
+    if(s.userData.life <= 0){ scene.remove(s); s.material.dispose(); sparks.splice(i,1); continue; }
+    s.userData.vel.multiplyScalar(1 - dt*3.2);  // 空气减速
+    s.userData.vel.y -= dt*1.4;                 // 轻微下坠
+    s.position.addScaledVector(s.userData.vel, dt);
+    const k = s.userData.life / s.userData.max;
+    s.material.opacity = k;
+    s.scale.setScalar(0.6 + k*0.8);
+  }
+}
+
+// ---------- 玩家移动 ----------
+function updatePlayer(dt){
+  // 特感状态：拖拽减速 / 酸液灼烧
+  if(player.slowT > 0) player.slowT -= dt;
+  if(player.burnT > 0){ player.burnT -= dt; hurtPlayer(4*dt); }
+  const slowMul = player.slowT > 0 ? 0.55 : 1;
+
+  const dir = new THREE.Vector3();
+  if(keys["KeyW"]) dir.z -= 1;
+  if(keys["KeyS"]) dir.z += 1;
+  if(keys["KeyA"]) dir.x -= 1;
+  if(keys["KeyD"]) dir.x += 1;
+  dir.x += stick.x;
+  dir.z += stick.y;
+  if(dir.lengthSq() > 0){
+    dir.normalize().applyAxisAngle(UP, player.yaw);
+    const sp = player.speed * slowMul * (keys["ShiftLeft"]||keys["ShiftRight"] ? player.runMul : 1);
+    player.pos.addScaledVector(dir, sp*dt);
+  }
+  // 边界 + 掩体碰撞
+  player.pos.x = Math.max(-WORLD+1, Math.min(WORLD-1, player.pos.x));
+  player.pos.z = Math.max(-WORLD+1, Math.min(WORLD-1, player.pos.z));
+  resolveCover(player.pos, 0.5);
+  // 玩家与存活队友之间的推挤，避免走过去穿模重叠
+  allies.forEach(a=>{
+    if(a.down) return;
+    const dx = player.pos.x-a.group.position.x, dz = player.pos.z-a.group.position.z;
+    const d = Math.hypot(dx,dz), min = 0.9;
+    if(d < min){
+      if(d < 0.001){ player.pos.x = a.group.position.x+min; return; }
+      const nx = dx/d, nz = dz/d;
+      player.pos.x = a.group.position.x+nx*min;
+      player.pos.z = a.group.position.z+nz*min;
+    }
+  });
+  camera.position.set(player.pos.x, 1.7, player.pos.z);
+}
+
+// ---------- 丧尸 AI ----------
+function nearestAliveTarget(zmb){
+  let best = { type:"player", obj:player, dist: player.pos.distanceTo(zmb.group.position) };
+  allies.forEach(a=>{
+    if(a.down) return;
+    const d = a.group.position.distanceTo(zmb.group.position);
+    if(d < best.dist) best = { type:"ally", obj:a, dist:d };
+  });
+  return best;
+}
+
+function updateZombies(dt){
+  const remove = [];
+  zombies.forEach(zmb=>{
+    // 倒地死亡动画
+    if(zmb.dying >= 0){
+      zmb.dying += dt;
+      const k = Math.min(zmb.dying/1.1, 1);
+      zmb.group.rotation.x = -k*Math.PI/2*0.9;
+      zmb.group.position.y = -k*0.25;
+      if(zmb.dying > 1.2) remove.push(zmb);
+      return;
+    }
+    if(zmb.dead) return;
+
+    // 受击硬直计时
+    if(zmb.hurt > 0) zmb.hurt -= dt;
+
+    const target = nearestAliveTarget(zmb);
+    const tp = target.type === "player" ? player.pos : target.obj.group.position;
+    const to = tp.clone().sub(zmb.group.position); to.y = 0;
+    const dist = to.length();
+
+    // ---- 特感技能 ----
+    if(zmb.ability){
+      if(zmb.skillCd > 0) zmb.skillCd -= dt;
+      if(zmb.pounceCd > 0) zmb.pounceCd -= dt;
+      if(zmb.ability === "stealth"){
+        const op = dist > 2.2 ? 0.35 : 1.0;
+        zmb.group.traverse(o=>{ if(o.isMesh){ o.material.transparent = true; o.material.opacity = op; } });
+      } else if(zmb.ability === "drag" && dist < 1.3){
+        if(target.type === "player") player.slowT = 0.4;
+      } else if(zmb.ability === "pounce" && dist > 3.5 && dist < 7 && zmb.pounceCd <= 0){
+        zmb.group.position.copy(tp);
+        zmb.pounceCd = 4;
+        if(target.type === "player") hurtPlayer(zmb.dmg); else hurtAlly(target.obj, zmb.dmgAlly);
+      } else if(zmb.ability === "spit" && dist > 6 && dist < 11 && zmb.skillCd <= 0){
+        zmb.skillCd = 3.5;
+        if(target.type === "player") player.burnT = 2.0; else hurtAlly(target.obj, zmb.dmgAlly);
+        spawnTracer(zmb.group.position.clone(), tp.clone());
+      }
+    }
+
+    if(dist > 1.1){
+      to.normalize();
+      const sp = zmb.speed * (zmb.hurt > 0 ? 0.35 : 1);
+      zmb.prevPos.copy(zmb.group.position);
+
+      // 绕障方向：卡住时前向减速 + 切线侧滑，沿障碍边缘绕过去
+      let move = to;
+      if(zmb.stuckT > 0){
+        zmb.stuckT -= dt;
+        const side = new THREE.Vector3(-to.z, 0, to.x).multiplyScalar(zmb.stuckDir);
+        move = to.clone().multiplyScalar(0.35).add(side.multiplyScalar(0.9)).normalize();
+      }
+      zmb.group.position.addScaledVector(move, sp*dt);
+      resolveCover(zmb.group.position, 0.4);
+      zmb.group.position.x = Math.max(-WORLD+1, Math.min(WORLD-1, zmb.group.position.x));
+      zmb.group.position.z = Math.max(-WORLD+1, Math.min(WORLD-1, zmb.group.position.z));
+
+      // 卡住检测：本帧几乎没移动、且离目标还远 → 进入侧滑绕障
+      const moved = zmb.group.position.distanceTo(zmb.prevPos);
+      if(moved < sp*dt*0.25 && dist > 1.6){
+        zmb.stuckT = 0.55;
+        zmb.stuckDir = Math.random() < 0.5 ? 1 : -1;
+      }
+      zmb.group.lookAt(tp.x, 0, tp.z);
+      const t = performance.now()/200 + zmb.sway;
+      zmb.arms[0].rotation.x = -0.5 + Math.sin(t)*0.3;
+      zmb.arms[1].rotation.x = -0.5 - Math.sin(t)*0.3;
+      zmb.legL.rotation.x = Math.sin(t)*0.4;
+      zmb.legR.rotation.x = -Math.sin(t)*0.4;
+    } else {
+      zmb.atkCd -= dt;
+      if(zmb.atkCd <= 0){
+        zmb.atkCd = 0.9;
+        if(target.type === "player"){ hurtPlayer(zmb.dmg); }
+        else { hurtAlly(target.obj, zmb.dmgAlly); }
+      }
+    }
+    if(zmb.flash > 0){ zmb.flash -= dt; }
+    else {
+      zmb.group.traverse(o=>{ if(o.isMesh && o.material.emissive) o.material.emissive.setHex(0x000000); });
+    }
+  });
+  if(remove.length){
+    remove.forEach(z=> scene.remove(z.group));
+    zombies = zombies.filter(z=> !remove.includes(z));
+  }
+}
+
+// ---------- 队友 AI（掩体支援 / 分散阵型 / 交叉火力 / 归队掩护） ----------
+// 各角色阵型方位：tank 顶前，healer 左后，support 右后，围绕主角分散站位
+const ALLY_FORMATION = {
+  tank:    { angle: 0,            r: 2.2 },
+  healer:  { angle: -2.25,         r: 3.0 },
+  support: { angle:  2.25,         r: 3.0 }
+};
+function pickCoverPos(a){
+  const f = ALLY_FORMATION[a.role] || { angle: 0, r: 2.8 };
+  const ang = player.yaw + f.angle + (Math.random()-0.5)*0.7;
+  const r = f.r + Math.random()*0.9;
+  const p = new THREE.Vector3(
+    player.pos.x + Math.cos(ang)*r, 0,
+    player.pos.z + Math.sin(ang)*r);
+  // 优先贴附近障碍物外侧作为掩体
+  let best = null, bd = 5.0;
+  obstacles.forEach(o=>{
+    const d = Math.hypot(o.x-player.pos.x, o.z-player.pos.z);
+    if(d > 1.6 && d < 7){
+      const da = Math.hypot(o.x-a.group.position.x, o.z-a.group.position.z);
+      if(da < bd){ bd = da; best = o; }
+    }
+  });
+  if(best){
+    const dx = best.x-player.pos.x, dz = best.z-player.pos.z, dd = Math.hypot(dx,dz)||1;
+    p.set(best.x - dx/dd*1.0, 0, best.z - dz/dd*1.0);
+  }
+  p.x = Math.max(-WORLD+1, Math.min(WORLD-1, p.x));
+  p.z = Math.max(-WORLD+1, Math.min(WORLD-1, p.z));
+  return p;
+}
+
+function updateAllies(dt){
+  if(player.coverT > 0) player.coverT -= dt;
+  allies.forEach(a=>{
+    if(a.down) return;
+
+    // 被动缓慢自愈（医疗位回复更快）
+    const regen = a.role === "healer" ? 4.0 : 1.5;
+    if(a.hp < a.hpMax) a.hp = Math.min(a.hpMax, a.hp + regen*dt);
+
+    // 找最近丧尸
+    let nearest = null, nd = 16;
+    zombies.forEach(z=>{
+      const d = z.group.position.distanceTo(a.group.position);
+      if(d < nd){ nd = d; nearest = z; }
+    });
+
+    const target = new THREE.Vector3();
+    const distPlayer = a.group.position.distanceTo(player.pos);
+
+    if(player.coverT > 0){
+      // 玩家受击：按角色方位分流靠拢身侧掩护，避免扎堆背后
+      const f = ALLY_FORMATION[a.role] || { angle: a.role==="tank" ? 0 : 1.5 };
+      const ang = player.yaw + f.angle;
+      target.set(player.pos.x + Math.cos(ang)*1.3, 0, player.pos.z + Math.sin(ang)*1.3);
+      a.group.lookAt(player.pos.x, 0, player.pos.z);
+    } else if(nearest){
+      // 交战：远距离推进，贴近到掩体距离后站住，与队友形成交叉火力
+      const to = nearest.group.position.clone().sub(a.group.position);
+      if(to.length() > 5) target.copy(nearest.group.position);
+      else target.copy(a.group.position);
+      a.group.lookAt(nearest.group.position.x, 0, nearest.group.position.z);
+    } else if(distPlayer > 7){
+      // 掉队：回追玩家
+      target.copy(player.pos);
+      a.group.lookAt(player.pos.x, 0, player.pos.z);
+    } else {
+      // 空闲：围绕主角分散找掩体站位（优先贴障碍物外侧）
+      a.roamT -= dt;
+      if(a.roamT <= 0){
+        a.roamT = 2.5 + Math.random()*2.5;
+        a.roamPos.copy(pickCoverPos(a));
+      }
+      target.copy(a.roamPos);
+      a.group.lookAt(player.pos.x, 0, player.pos.z);
+    }
+
+    // 朝目标移动（漫游慢走、回追稍快）
+    const dir = target.clone().sub(a.group.position); dir.y = 0;
+    const dist = dir.length();
+    if(dist > 0.4){
+      dir.normalize();
+      const sp = distPlayer > 7 ? 4.2 : 2.6;
+      a.group.position.addScaledVector(dir, Math.min(sp*dt, dist));
+      resolveCover(a.group.position, 0.4);
+      // 队友与玩家保持间距，避免贴到玩家身上穿模卡位
+      const pdx = a.group.position.x-player.pos.x, pdz = a.group.position.z-player.pos.z;
+      const pd = Math.hypot(pdx,pdz), pmin = 1.0;
+      if(pd < pmin){
+        if(pd < 0.001){ a.group.position.x = player.pos.x+pmin; }
+        else { const nx=pdx/pd, nz=pdz/pd; a.group.position.x=player.pos.x+nx*pmin; a.group.position.z=player.pos.z+nz*pmin; }
+      }
+      a.group.position.x = Math.max(-WORLD+1, Math.min(WORLD-1, a.group.position.x));
+      a.group.position.z = Math.max(-WORLD+1, Math.min(WORLD-1, a.group.position.z));
+    }
+    a.group.position.y = 0;
+
+    // 医疗位：周期给最残血的存活队友丢血包
+    if(a.role === "healer"){
+      a.healCd -= dt;
+      if(a.healCd <= 0){
+        let hurt = null, ratio = 1;
+        allies.forEach(o=>{
+          if(o === a || o.down) return;
+          const r = o.hp/o.hpMax;
+          if(r < ratio){ ratio = r; hurt = o; }
+        });
+        if(hurt && ratio < 0.95) hurt.hp = Math.min(hurt.hpMax, hurt.hp + 12);
+        a.healCd = 2.5;
+      }
+    }
+
+    // 自动射击最近丧尸：按角色伤害；黑入 buff 期间冷却更快
+    a.shootCd -= dt;
+    if(nearest && a.shootCd <= 0){
+      const base = a.role === "tank" ? 0.7 : a.role === "healer" ? 0.6 : 0.5;
+      a.shootCd = base * (hackBuff > 0 ? 0.8 : 1);
+      damageZombie(nearest, a.dmg, nearest.group.position);
+    }
+  });
+
+  // 队友间分离：距离过近时沿连线互相推开，保持分散阵型、避免重叠
+  const MIN_SEP = 1.05;
+  for(let i=0;i<allies.length;i++){
+    const A = allies[i];
+    if(A.down) continue;
+    for(let j=i+1;j<allies.length;j++){
+      const B = allies[j];
+      if(B.down) continue;
+      const dx = B.group.position.x - A.group.position.x;
+      const dz = B.group.position.z - A.group.position.z;
+      const d = Math.hypot(dx, dz);
+      if(d < MIN_SEP){
+        const push = (MIN_SEP - d)/2;
+        if(d < 0.001){
+          A.group.position.x -= push; B.group.position.x += push;
+        } else {
+          const nx = dx/d, nz = dz/d;
+          A.group.position.x -= nx*push; A.group.position.z -= nz*push;
+          B.group.position.x += nx*push; B.group.position.z += nz*push;
+        }
+        resolveCover(A.group.position, 0.4);
+        resolveCover(B.group.position, 0.4);
+        A.group.position.x = Math.max(-WORLD+1, Math.min(WORLD-1, A.group.position.x));
+        A.group.position.z = Math.max(-WORLD+1, Math.min(WORLD-1, A.group.position.z));
+        B.group.position.x = Math.max(-WORLD+1, Math.min(WORLD-1, B.group.position.x));
+        B.group.position.z = Math.max(-WORLD+1, Math.min(WORLD-1, B.group.position.z));
+      }
+    }
+  }
+}
+
+function hurtPlayer(d){
+  if(gameOver) return;
+  player.hp -= d;
+  dmgAmt = 0.9;
+  player.coverT = 2.0;   // 受伤后短暂时间，队友靠拢掩护
+  if(player.hp <= 0){ player.hp = 0; endGame(); }
+}
+function hurtAlly(a, d){
+  a.hp -= d;
+  if(a.hp <= 0){ a.hp = 0; a.down = true;
+    a.group.rotation.z = Math.PI/2; a.group.position.y = 0.3;
+  }
+}
+
+// ---------- 波次 ----------
+function startWave(n){
+  wave = n;
+  // 4 人火力，怪物数量提升约 25%，避免过于简单
+  spawnQueue = Math.round((4 + n*2) * 1.25);
+  betweenWaves = 0; spawnTimer = 0; waveCleared = false;
+  safeDoor.open = false;
+}
+function updateWaves(dt){
+  const notice = $("waveNotice");
+  if(spawnQueue > 0){
+    spawnTimer -= dt;
+    if(spawnTimer <= 0){ spawnZombie(); spawnQueue--; spawnTimer = 0.35; }
+    notice.style.opacity = 0;
+    waveCleared = false;
+  } else if(zombies.length === 0){
+    const ch = curChapter();
+    if(ch && wave >= ch.wavesToClear){
+      // 已挺过本章要求波次：等待玩家抵达安全屋
+      notice.style.opacity = 0;
+    } else {
+      if(!waveCleared){
+        // 单波肃清：安全门绿光提示，小凯黑入加快全队冷却
+        waveCleared = true;
+        hackBuff = 3;
+        safeDoor.open = true;
+        notice.textContent = "第 " + wave + " 波已肃清";
+        notice.style.opacity = 1;
+      }
+      betweenWaves += dt;
+      if(betweenWaves > 5){ startWave(wave+1); }
+    }
+  }
+}
+
+// ---------- HUD ----------
+function updateHUD(){
+  const setHp = (fill, num, hp, max)=>{
+    const pct = Math.max(0, Math.min(100, hp/max*100));
+    $(fill).style.width = pct + "%";
+    $(num).textContent = Math.max(0, Math.round(hp));
+  };
+  setHp("hpfill", "hptext", player.hp, 100);
+  const fillIds = ["mate1fill","mate2fill","mate3fill"];
+  const numIds   = ["mate1hp","mate2hp","mate3hp"];
+  const avaIds   = ["mate1ava","mate2ava","mate3ava"];
+  allies.forEach((a,i)=>{
+    setHp(fillIds[i], numIds[i], a.hp, a.hpMax);
+    const ava = $(avaIds[i]);
+    if(ava){ const cfg = squadById(a.id); if(cfg) ava.style.background = cfg.color; }
+  });
+  $("wave").textContent = wave;
+  $("kills").textContent = kills;
+  $("remain").textContent = zombies.length + spawnQueue;
+  $("mag").textContent = ammo.mag;
+}
+
+// ---------- 输入 ----------
+function bindInput(){
+  addEventListener("keydown", e=>{
+    keys[e.code] = true;
+    if(e.code === "KeyR") startReload();
+    if(e.code === "KeyF") toggleFlashlight();
+    if(e.code === "Space"){
+      e.preventDefault();
+      if(Campaign.phase === "intro"){ finishIntro(); return; }
+      fireHeld = true; playerShoot();
+    }
+  });
+  addEventListener("keyup", e=>{
+    keys[e.code] = false;
+    if(e.code === "Space") fireHeld = false;
+  });
+  addEventListener("mousemove", e=>{
+    if(!locked) return;
+    player.yaw   -= e.movementX * 0.0022;
+    player.pitch -= e.movementY * 0.0022;
+    player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch));
+    camera.rotation.set(player.pitch, player.yaw, 0);
+  });
+  addEventListener("mousedown", e=>{
+    if(locked && e.button === 0){ fireHeld = true; playerShoot(); }
+  });
+  addEventListener("mouseup", e=>{
+    if(e.button === 0) fireHeld = false;
+  });
+  addEventListener("resize", ()=>{
+    camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight, false);
+    updateOrientation();
+  });
+  addEventListener("orientationchange", updateOrientation);
+  updateOrientation();
+
+  bindTouch();
+
+  startBtn.addEventListener("click", ()=>{
+    startChapter(Campaign.save.unlocked);
+  });
+  document.addEventListener("pointerlockchange", ()=>{
+    locked = document.pointerLockElement === renderer.domElement;
+    if(locked){ enterGame(); }
+    else if(!gameOver && started && !IS_TOUCH && Campaign.phase !== "clear" && Campaign.phase !== "dead"){
+      // 中途松开鼠标：暂停提示
+      overlay.classList.remove("hidden");
+      resultEl.style.display = "none";
+      startBtn.textContent = "继续战斗";
+    }
+  });
+
+  $("endNext").addEventListener("click", ()=>{ startChapter(Campaign.chapter+1); });
+  $("endRetry").addEventListener("click", ()=>{ startChapter(Campaign.chapter); });
+  $("introSkip").addEventListener("click", ()=>{ finishIntro(); });
+  $("dlgSkip").addEventListener("click", ()=>{ _dlgClose(); });
+  $("dlgText").addEventListener("click", ()=>{ if(Campaign.dlg.active) _dlgNext(); });
+
+  if(IS_TOUCH){
+    document.querySelector(".keys").innerHTML =
+      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 装填 / 手电<br>丧尸近身会攻击你和队友；队友倒地后不再作战。";
+  }
+}
+
+function enterGame(){
+  locked = true;
+  try{ if(screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(()=>{}); }catch(_){}
+  overlay.classList.add("hidden");
+  hud.classList.remove("hidden");
+  if(!started){ started = true; }
+}
+
+function updateOrientation(){
+  const portrait = innerWidth < innerHeight;
+  $("rotateHint").classList.toggle("show", portrait && IS_TOUCH);
+}
+
+// ---------- 触控绑定 ----------
+function bindTouch(){
+  const stickZone = $("stickZone"), knob = $("stickKnob");
+  const lookZone = $("lookZone");
+  const btnFire = $("btnFire"), btnReload = $("btnReload"), btnFlash = $("btnFlash");
+
+  function setStick(x, y){
+    stick.x = x; stick.y = y;
+    knob.style.transform = `translate(calc(-50% + ${(x*STICK_R).toFixed(1)}px), calc(-50% + ${(y*STICK_R).toFixed(1)}px))`;
+  }
+
+  stickZone.addEventListener("touchstart", e=>{
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    stick.id = t.identifier; stick.ox = t.clientX; stick.oy = t.clientY;
+    setStick(0,0);
+  }, {passive:false});
+  stickZone.addEventListener("touchmove", e=>{
+    e.preventDefault();
+    for(const t of e.changedTouches){
+      if(t.identifier !== stick.id) continue;
+      let dx = t.clientX - stick.ox, dy = t.clientY - stick.oy;
+      const len = Math.hypot(dx, dy);
+      if(len > STICK_R){ dx = dx/len*STICK_R; dy = dy/len*STICK_R; }
+      setStick(dx/STICK_R, dy/STICK_R);
+    }
+  }, {passive:false});
+  const releaseStick = e=>{
+    for(const t of e.changedTouches){ if(t.identifier === stick.id){ stick.id = null; setStick(0,0); } }
+  };
+  stickZone.addEventListener("touchend", releaseStick);
+  stickZone.addEventListener("touchcancel", releaseStick);
+
+  lookZone.addEventListener("touchstart", e=>{
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    look.id = t.identifier; look.lx = t.clientX; look.ly = t.clientY;
+  }, {passive:false});
+  lookZone.addEventListener("touchmove", e=>{
+    e.preventDefault();
+    for(const t of e.changedTouches){
+      if(t.identifier !== look.id) continue;
+      const dx = t.clientX - look.lx, dy = t.clientY - look.ly;
+      look.lx = t.clientX; look.ly = t.clientY;
+      player.yaw -= dx*0.005;
+      player.pitch -= dy*0.005;
+      player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch));
+      camera.rotation.set(player.pitch, player.yaw, 0);
+    }
+  }, {passive:false});
+  const releaseLook = e=>{
+    for(const t of e.changedTouches){ if(t.identifier === look.id) look.id = null; }
+  };
+  lookZone.addEventListener("touchend", releaseLook);
+  lookZone.addEventListener("touchcancel", releaseLook);
+
+  btnFire.addEventListener("touchstart", e=>{
+    e.preventDefault(); btnFire.classList.add("pressed"); fireHeld = true; playerShoot();
+  }, {passive:false});
+  const endFire = e=>{ e.preventDefault(); btnFire.classList.remove("pressed"); fireHeld = false; };
+  btnFire.addEventListener("touchend", endFire);
+  btnFire.addEventListener("touchcancel", endFire);
+  btnReload.addEventListener("touchstart", e=>{ e.preventDefault(); startReload(); }, {passive:false});
+  btnFlash.addEventListener("touchstart", e=>{ e.preventDefault(); toggleFlashlight(); }, {passive:false});
+}
+
+// ---------- 结束 ----------
+function endGame(){
+  gameOver = true;
+  fireHeld = false;
+  showCampaignEnd(false);
+}
+
+// ---------- 主循环 ----------
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if(locked && !gameOver){
+    updatePlayer(dt);
+    if(fireHeld) playerShoot();   // 按住连发，射速间隔由 playerShoot 内部 fireRate 控制
+    updateZombies(dt);
+    updateAllies(dt);
+    updateWaves(dt);
+    checkSafehouse();
+    if(ammo.reloading && performance.now()/1000 >= ammo.reloadEnd){
+      ammo.reloading = false; ammo.mag = ammo.magSize;
+    }
+    updateHUD();
+  }
+  // 后坐回弹
+  player.recoil = Math.max(0, player.recoil - dt*0.35);
+  camera.rotation.set(player.pitch + player.recoil, player.yaw, 0);
+
+  // 手电筒跟随相机：聚光目标、近身补光与光柱朝向对齐视角
+  if(flashSpot){
+    flashSpot.position.copy(camera.position);
+    const fwd = camera.getWorldDirection(new THREE.Vector3());
+    flashSpot.target.position.copy(camera.position).addScaledVector(fwd, 3);
+  }
+  if(flashFill) flashFill.position.copy(camera.position);
+  if(flashBeam){
+    flashBeam.position.copy(camera.position);
+    flashBeam.quaternion.copy(camera.quaternion);
+    flashBeam.translateZ(-3.5);
+  }
+  // 安全门：清场后门板滑向一侧，灯标由红转绿
+  if(safeDoor.panel){
+    const target = safeDoor.open ? 1.55 : 0;
+    safeDoor.slide += (target - safeDoor.slide) * Math.min(1, dt*6);
+    safeDoor.panel.position.x = safeDoor.slide;
+    if(safeDoor.lamp){
+      safeDoor.lamp.material.color.setHex(safeDoor.open ? 0x57e389 : 0xff5a4a);
+    }
+  }
+  // 曳光淡出
+  if(tracerLife > 0){
+    tracerLife -= dt;
+    if(tracer) tracer.material.opacity = Math.max(0, tracerLife/0.12)*0.8;
+  }
+  updateSparks(dt);
+  if(hackBuff > 0) hackBuff = Math.max(0, hackBuff - dt);
+  // 受伤红屏淡出
+  dmgAmt = Math.max(0, dmgAmt - dt*2.2);
+  $("dmgFlash").style.opacity = dmgAmt;
+  if(flashTime > 0){ flashTime -= dt; if(flashLight) flashLight.intensity = 1.4; }
+  else if(flashLight) flashLight.intensity = 0;
+  renderer.render(scene, camera);
+}
+
+// ---------- 启动 ----------
+function init(){
+  clock = new THREE.Clock();
+  initCampaign();
+  buildScene();
+  // 出战小队：阿琳（医疗·左后）、老陈（肉盾·前排）、小凯（辅助·右后）
+  buildAlly({ id:"healer",  name:"阿琳", role:"healer",  side:-1, color:0x5ad6a0, hpMax:100, dmg:12,
+    offset:new THREE.Vector3(-1.9, 0, 0.6) });
+  buildAlly({ id:"tank",   name:"老陈", role:"tank",   side:0,  color:0xc98a4a, hpMax:160, dmg:18,
+    offset:new THREE.Vector3(0, 0, -1.6) });
+  buildAlly({ id:"support",name:"小凯", role:"support",side:1,  color:0x5aa6d9, hpMax:90,  dmg:15,
+    offset:new THREE.Vector3(1.9, 0, 0.6) });
+  camera.position.set(player.pos.x, 1.7, player.pos.z);
+  camera.rotation.set(player.pitch, player.yaw, 0);
+  bindInput();
+  animate();
+}
+
+init();
+})();
+</script>
+</body>
+</html>
