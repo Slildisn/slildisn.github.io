@@ -107,6 +107,8 @@
     bottom:calc(env(safe-area-inset-bottom,0px) + 76px); width:54px; height:54px; font-size:13px; }
   #btnFlash{ right:calc(env(safe-area-inset-right,0px) + 124px);
     bottom:calc(env(safe-area-inset-bottom,0px) + 140px); width:54px; height:54px; font-size:13px; }
+  #btnJump{ right:calc(env(safe-area-inset-right,0px) + 22px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 124px); width:54px; height:54px; font-size:13px; }
   #btnFire.pressed{ background:rgba(255,215,106,.85); color:#111; }
   #btnFlash.on{ background:rgba(255,215,106,.85); color:#111; }
 
@@ -239,6 +241,7 @@
     </div>
     <button id="btnReload" class="touchbtn">装填</button>
     <button id="btnFlash" class="touchbtn on">手电</button>
+    <button id="btnJump" class="touchbtn">跳跃</button>
     <button id="btnFire" class="touchbtn">射击</button>
   </div>
 </div>
@@ -254,7 +257,7 @@
       <div class="row"><span class="nm">小凯 · 极客黑客</span>：辅助位，中等输出，肃清一波后黑入安全门、加快冷却。</div>
     </div>
     <div class="keys">
-      W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　R — 装填　·　F — 手电　·　Shift — 奔跑<br>
+      W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　空格 — 跳跃　·　R — 装填　·　F — 手电　·　Shift — 奔跑<br>
       对话与开场字幕可点击跳过；队友倒地后不再作战，撑到接应点撤离。
     </div>
     <div id="result"></div>
@@ -428,8 +431,10 @@ const player = {
   pos: new THREE.Vector3(0, 0, 6),
   hp: 100, yaw: Math.PI, pitch: 0, recoil: 0,
   speed: 6, runMul: 1.6, radius: 0.5,
-  slowT: 0, burnT: 0, coverT: 0
+  slowT: 0, burnT: 0, coverT: 0,
+  vy: 0, onGround: true   // 跳跃：垂直速度 / 是否落地
 };
+const GRAVITY = 18, JUMP_V = 6.5;
 const keys = {};
 let zombies = [], allies = [];
 let wave = 1, kills = 0, betweenWaves = 0;
@@ -514,6 +519,7 @@ function resetChapterState(){
   waveCleared = false; hackBuff = 0;
   player.hp = 100; player.slowT = 0; player.burnT = 0;
   player.pos.set(0, 0, 6); player.yaw = Math.PI; player.pitch = 0; player.recoil = 0;
+  player.vy = 0; player.onGround = true;
   safeDoor.open = false; safeDoor.slide = 0;
   Campaign.clearShown = false;
   ammo.mag = ammo.magSize; ammo.reloading = false;
@@ -1074,6 +1080,12 @@ function toggleFlashlight(){
   const b = $("btnFlash"); if(b) b.classList.toggle("on", flashOn);
 }
 
+// 跳跃：仅在落地时触发，空中忽略重复起跳
+function doJump(){
+  if(Campaign.phase !== "combat") return;
+  if(player.onGround){ player.vy = JUMP_V; player.onGround = false; }
+}
+
 function damageZombie(zmb, dmg, point){
   if(zmb.dead) return;
   zmb.hp -= dmg; zmb.flash = 0.12; zmb.hurt = 0.18;
@@ -1167,7 +1179,13 @@ function updatePlayer(dt){
       player.pos.z = a.group.position.z+nz*min;
     }
   });
-  camera.position.set(player.pos.x, 1.7, player.pos.z);
+  // 跳跃物理：重力积分 + 落地复位
+  if(!player.onGround || player.vy > 0){
+    player.vy -= GRAVITY * dt;
+    player.pos.y += player.vy * dt;
+    if(player.pos.y <= 0){ player.pos.y = 0; player.vy = 0; player.onGround = true; }
+  }
+  camera.position.set(player.pos.x, 1.7 + player.pos.y, player.pos.z);
 }
 
 // ---------- 丧尸 AI ----------
@@ -1504,12 +1522,11 @@ function bindInput(){
     if(e.code === "Space"){
       e.preventDefault();
       if(Campaign.phase === "intro"){ finishIntro(); return; }
-      fireHeld = true; playerShoot();
+      doJump();
     }
   });
   addEventListener("keyup", e=>{
     keys[e.code] = false;
-    if(e.code === "Space") fireHeld = false;
   });
   addEventListener("mousemove", e=>{
     if(!locked) return;
@@ -1556,7 +1573,7 @@ function bindInput(){
 
   if(IS_TOUCH){
     document.querySelector(".keys").innerHTML =
-      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 装填 / 手电<br>丧尸近身会攻击你和队友；队友倒地后不再作战。";
+      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 跳跃 / 装填 / 手电<br>丧尸近身会攻击你和队友；队友倒地后不再作战。";
   }
 }
 
@@ -1577,7 +1594,7 @@ function updateOrientation(){
 function bindTouch(){
   const stickZone = $("stickZone"), knob = $("stickKnob");
   const lookZone = $("lookZone");
-  const btnFire = $("btnFire"), btnReload = $("btnReload"), btnFlash = $("btnFlash");
+  const btnFire = $("btnFire"), btnReload = $("btnReload"), btnFlash = $("btnFlash"), btnJump = $("btnJump");
 
   function setStick(x, y){
     stick.x = x; stick.y = y;
@@ -1637,6 +1654,7 @@ function bindTouch(){
   btnFire.addEventListener("touchcancel", endFire);
   btnReload.addEventListener("touchstart", e=>{ e.preventDefault(); startReload(); }, {passive:false});
   btnFlash.addEventListener("touchstart", e=>{ e.preventDefault(); toggleFlashlight(); }, {passive:false});
+  btnJump.addEventListener("touchstart", e=>{ e.preventDefault(); doJump(); }, {passive:false});
 }
 
 // ---------- 结束 ----------
