@@ -315,7 +315,7 @@
     </div>
     <div class="keys">
       W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　空格 — 跳跃　·　R — 装填　·　F — 手电　·　Q — 跟随　·　E — 进攻　·　Esc — 取消　·　Shift — 奔跑<br>
-      对话与开场字幕可点击跳过；指令可让队友紧随或全队进攻，再点同条指令或双击指令键即可取消；队友倒地后不再作战，撑到接应点撤离。
+      对话与开场字幕可点击跳过；指令可让队友紧随或全队进攻，再点同条指令或双击指令键即可取消，取消后队友各自自由行动；队友倒地后不再作战，撑到接应点撤离。
     </div>
     <div id="result"></div>
     <button id="startBtn">点击进入战场</button>
@@ -1165,14 +1165,14 @@ function setOrder(order){
   const menu = $("orderMenu"); if(menu) menu.classList.remove("open");
   showOrderToast(order === "assault" ? "全队进攻，压上！" : "紧随队友，跟紧我");
 }
-// 取消指令：回到默认跟随编队，清除高亮
+// 取消编队：进入待命自由行动态，两条指令均不高亮，队友各自游走
 function clearOrder(){
-  allyOrder = "follow";
+  allyOrder = "idle";
   const f = $("orderFollow"), a = $("orderAssault");
-  if(f) f.classList.add("on"); if(a) a.classList.remove("on");
+  if(f) f.classList.remove("on"); if(a) a.classList.remove("on");
   const bo = $("btnOrder"); if(bo) bo.textContent = "指令";
   const menu = $("orderMenu"); if(menu) menu.classList.remove("open");
-  showOrderToast("已取消指令，队友跟随编队");
+  showOrderToast("已取消编队，队友自由行动");
 }
 // 再点一次当前生效的同条指令即取消（toggle）
 function onPickOrder(order){
@@ -1451,6 +1451,24 @@ function updateAllies(dt){
         target.set(player.pos.x - Math.sin(player.yaw)*2.4, 0, player.pos.z - Math.cos(player.yaw)*2.4);
         a.group.lookAt(player.pos.x, 0, player.pos.z);
       }
+    } else if(allyOrder === "idle"){
+      // 待命自由行动：遇丧尸就近接战，否则在各自附近随机游走，不追玩家
+      if(nearest && nd < 8){
+        if(nd > 3.5) target.copy(nearest.group.position);
+        else target.copy(a.group.position);
+        a.group.lookAt(nearest.group.position.x, 0, nearest.group.position.z);
+      } else {
+        a.roamT -= dt;
+        if(a.roamT <= 0 || a.roamPos.distanceTo(a.group.position) < 0.6){
+          const ang = Math.random()*Math.PI*2, rr = 1.5 + Math.random()*3.0;
+          a.roamPos.set(a.group.position.x + Math.cos(ang)*rr, 0, a.group.position.z + Math.sin(ang)*rr);
+          a.roamPos.x = Math.max(-WORLD+1, Math.min(WORLD-1, a.roamPos.x));
+          a.roamPos.z = Math.max(-WORLD+1, Math.min(WORLD-1, a.roamPos.z));
+          a.roamT = 4 + Math.random()*3;
+        }
+        target.copy(a.roamPos);
+        a.group.lookAt(a.roamPos.x, 0, a.roamPos.z);
+      }
     } else {
       // 跟随指令：紧贴玩家阵型，仅近身接战，不主动前压
       const f = ALLY_FORMATION[a.role] || { angle: 0, r: 1.6 };
@@ -1468,7 +1486,8 @@ function updateAllies(dt){
     const dist = dir.length();
     if(dist > 0.4){
       dir.normalize();
-      const sp = distPlayer > 7 ? 4.2 : (allyOrder === "assault" ? 3.4 : 2.6);
+      let sp = allyOrder === "assault" ? 3.4 : (allyOrder === "idle" ? 2.2 : 2.6);
+      if(allyOrder !== "idle" && distPlayer > 7) sp = 4.2;
       a.group.position.addScaledVector(dir, Math.min(sp*dt, dist));
       resolveCover(a.group.position, 0.4);
       // 队友与玩家保持间距，避免贴到玩家身上穿模卡位
