@@ -45,8 +45,7 @@
     text-shadow:0 1px 2px #000; }
   #top{ right:calc(env(safe-area-inset-right,0px) + 16px);
     top:calc(env(safe-area-inset-top,0px) + 16px); text-align:right; font-size:15px; line-height:1.7; }
-  #ammo{ right:calc(env(safe-area-inset-right,0px) + 16px);
-    top:calc(env(safe-area-inset-top,0px) + 126px); text-align:right; font-size:18px; }
+  #ammo{ margin-top:6px; padding-top:6px; border-top:1px solid var(--line); font-size:18px; }
   #ammo b{ font-size:26px; }
   /* 桌面端键鼠提示（触屏设备隐藏） */
   #kbdHint{ position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
@@ -130,9 +129,9 @@
   @media (max-height:520px){
     /* 左侧 */
     #btnFire{ left:calc(env(safe-area-inset-left,0px) + 16px);
-      top:calc(env(safe-area-inset-top,0px) + 16px); width:64px; height:64px; font-size:14px; }
+      top:calc(env(safe-area-inset-top,0px) + 14px); width:56px; height:56px; font-size:14px; }
     #status{ min-width:176px; gap:2px; padding:6px 8px;
-      bottom:calc(env(safe-area-inset-bottom,0px) + 120px); }
+      bottom:calc(env(safe-area-inset-bottom,0px) + 122px); }
     .hp-ava{ flex:0 0 19px; width:19px; height:19px; font-size:11px; }
     .hp-label{ width:44px; font-size:12px; }
     .hpbar{ height:9px; }
@@ -142,7 +141,7 @@
     #stickKnob{ width:40px; height:40px; }
     /* 右侧 */
     #top{ top:calc(env(safe-area-inset-top,0px) + 14px); font-size:13px; line-height:1.5; }
-    #ammo{ top:calc(env(safe-area-inset-top,0px) + 92px); font-size:16px; }
+    #ammo{ margin-top:4px; padding-top:4px; font-size:16px; }
     #ammo b{ font-size:22px; }
     #btnJump{ bottom:calc(env(safe-area-inset-bottom,0px) + 16px); width:50px; height:50px; }
     #btnReload{ bottom:calc(env(safe-area-inset-bottom,0px) + 74px); width:50px; height:50px; }
@@ -268,8 +267,8 @@
     <div>波次 <b id="wave">1</b></div>
     <div>击杀 <b id="kills">0</b></div>
     <div>残余 <b id="remain">0</b></div>
+    <div id="ammo"><b id="mag">30</b> / <span id="reserve">∞</span></div>
   </div>
-  <div id="ammo" class="panel"><b id="mag">30</b> / <span id="reserve">∞</span></div>
   <div id="kbdHint">WASD 移动 · 鼠标 视角 · 左键 射击 · 空格 跳跃 · R 装填 · F 手电</div>
 
   <div id="touchControls">
