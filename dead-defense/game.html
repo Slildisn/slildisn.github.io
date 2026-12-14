@@ -295,7 +295,7 @@
     <button id="btnJump" class="touchbtn">跳跃</button>
     <button id="btnOrder" class="touchbtn orderbtn">指令</button>
     <div id="orderMenu">
-      <button id="orderFollow" class="order-opt on">集合队友</button>
+      <button id="orderFollow" class="order-opt on">紧急集合</button>
       <button id="orderAssault" class="order-opt">全队进攻</button>
       <button id="orderCancel" class="order-opt cancel">取消指令</button>
     </div>
@@ -315,7 +315,7 @@
     </div>
     <div class="keys">
       W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　空格 — 跳跃　·　R — 装填　·　F — 手电　·　Q — 集合　·　E — 进攻　·　Esc — 取消　·　Shift — 奔跑<br>
-      对话与开场字幕可点击跳过；集合让队友围到你四周，全队进攻会先归队集合、就位后再一起推进；再点同条指令或双击指令键即可取消，取消后队友各自自由行动；队友倒地后不再作战，撑到接应点撤离。
+      对话与开场字幕可点击跳过；紧急集合让队友绕开障碍围到你四周，全队进攻会先归队集合、就位后再一起推进；再点同条指令或双击指令键即可取消，取消后队友各自自由行动；队友倒地后不再作战，撑到接应点撤离。
     </div>
     <div id="result"></div>
     <button id="startBtn">点击进入战场</button>
@@ -482,6 +482,32 @@ function pointBlocked(x, z, r){
     }
   }
   return false;
+}
+
+// 带避障的队友移动：直线被障碍物挡住时依次偏左/右试探绕行，兜底贴边侧滑
+function steerAvoid(a, target, dt, sp, radius){
+  const pos = a.group.position;
+  const to = target.clone().sub(pos); to.y = 0;
+  const dist = to.length();
+  if(dist <= 0.4) return dist;
+  to.normalize();
+  const step = Math.min(sp*dt, dist);
+  const baseAng = Math.atan2(to.x, to.z);
+  const offsets = [0, 0.45, -0.45, 0.9, -0.9];
+  let picked = null;
+  for(const off of offsets){
+    const ang = baseAng + off;
+    const nx = pos.x + Math.sin(ang)*step;
+    const nz = pos.z + Math.cos(ang)*step;
+    if(!pointBlocked(nx, nz, radius)){ picked = {x:nx, z:nz}; break; }
+  }
+  if(!picked){
+    const ang = baseAng + 0.9;
+    picked = {x: pos.x + Math.sin(ang)*step, z: pos.z + Math.cos(ang)*step};
+  }
+  pos.x = picked.x; pos.z = picked.z;
+  resolveCover(pos, radius);
+  return dist;
 }
 
 const player = {
@@ -1167,7 +1193,7 @@ function setOrder(order){
   if(a) a.classList.toggle("on", order === "assault");
   const bo = $("btnOrder"); if(bo) bo.textContent = order === "assault" ? "进攻" : "集合";
   const menu = $("orderMenu"); if(menu) menu.classList.remove("open");
-  showOrderToast(order === "assault" ? "先集合，全队随后进攻！" : "集合到我四周，跟紧我");
+  showOrderToast(order === "assault" ? "先集合，全队随后进攻！" : "紧急集合，绕开障碍到我身边！");
 }
 // 取消编队：进入待命自由行动态，两条指令均不高亮，队友各自游走
 function clearOrder(){
@@ -1496,15 +1522,12 @@ function updateAllies(dt){
       }
     }
 
-    // 朝目标移动（漫游慢走、回追稍快）
-    const dir = target.clone().sub(a.group.position); dir.y = 0;
-    const dist = dir.length();
+    // 朝目标移动（避障绕行；漫游慢走、回追稍快）
+    const dist = target.clone().sub(a.group.position).length();
     if(dist > 0.4){
-      dir.normalize();
       let sp = allyOrder === "assault" ? 3.4 : (allyOrder === "idle" ? 2.2 : 2.6);
       if(allyOrder !== "idle" && distPlayer > 7) sp = 4.2;
-      a.group.position.addScaledVector(dir, Math.min(sp*dt, dist));
-      resolveCover(a.group.position, 0.4);
+      steerAvoid(a, target, dt, sp, 0.4);
       // 队友与玩家保持间距，避免贴到玩家身上穿模卡位
       const pdx = a.group.position.x-player.pos.x, pdz = a.group.position.z-player.pos.z;
       const pd = Math.hypot(pdx,pdz), pmin = 1.0;
@@ -1716,7 +1739,7 @@ function bindInput(){
 
   if(IS_TOUCH){
     document.querySelector(".keys").innerHTML =
-      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 跳跃 / 装填 / 手电 / 指令<br>指令可让队友集合到四周或全队进攻（先集合再推进）；丧尸近身会攻击你和队友，队友倒地后不再作战。";
+      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 跳跃 / 装填 / 手电 / 指令<br>指令可让队友紧急集合（绕开障碍到四周）或全队进攻（先集合再推进）；丧尸近身会攻击你和队友，队友倒地后不再作战。";
   }
 }
 
