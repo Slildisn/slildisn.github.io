@@ -1,0 +1,31 @@
+name: deploy-audio
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: download build
+        run: curl -sL "https://aka.doubaocdn.com/s/nksUrVbjgv" -o dead-defense/game.html
+      - name: verify size
+        run: |
+          test "$(wc -c < dead-defense/game.html)" -ge 90000
+          sha1sum dead-defense/game.html
+      - name: commit game
+        run: |
+          git config user.name "Slildisn"
+          git config user.email "Slildisn@users.noreply.github.com"
+          git add dead-defense/game.html
+          git commit -m "音效系统：Web Audio 合成射击/换弹/命中/受伤/波次/特感/倒地/胜负/UI 音效，静音开关记忆，并发上限与距离衰减，低音量氛围 BGM"
+          git push
+      - name: self remove workflow
+        run: |
+          git rm -f .github/workflows/deploy-audio.yml
+          git commit -m "chore: remove deploy workflow"
+          git push
