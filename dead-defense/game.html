@@ -48,8 +48,12 @@
     text-shadow:0 2px 10px #000; white-space:nowrap; transition:opacity .3s, transform .3s; }
 
   /* ===== 开始 / 结束遮罩 ===== */
-  #overlay{ position:fixed; inset:0; z-index:20; display:flex; flex-direction:column;
-    align-items:center; justify-content:center; gap:18px; background:rgba(6,7,14,.92); text-align:center; padding:24px; }
+  #overlay{ position:fixed; inset:0; z-index:20; overflow-y:auto;
+    background:rgba(6,7,14,.92); text-align:center; -webkit-overflow-scrolling:touch; }
+  .menu-inner{ min-height:100%; box-sizing:border-box; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:14px;
+    padding:calc(env(safe-area-inset-top,0px) + 18px) 24px
+            calc(env(safe-area-inset-bottom,0px) + 18px); }
   #overlay h1{ font-size:34px; letter-spacing:4px; color:#ffd76a; }
   /* 像素风主标题：轻微发光 + 描边 */
   .game-title{
@@ -71,6 +75,18 @@
   #startBtn:hover{ background:#ffd76a; color:#111; }
   #result{ font-size:22px; color:#ff8a8a; display:none; }
   .hidden{ display:none !important; }
+
+  /* 横屏 / 矮视口：压缩主菜单字号与间距，避免标题和按钮被裁切 */
+  @media (max-height:520px){
+    .menu-inner{ gap:10px; }
+    #overlay h1{ font-size:24px; letter-spacing:3px; }
+    .game-title .en{ font-size:12px; margin-top:4px; }
+    #overlay p{ font-size:13px; line-height:1.6; }
+    .intro-chars{ font-size:12px; line-height:1.6; }
+    .intro-chars .row{ margin:2px 0; }
+    #overlay .keys{ font-size:12px; line-height:1.6; }
+    #startBtn{ font-size:16px; padding:10px 28px; }
+  }
 
   /* ===== 移动端触控 ===== */
   #touchControls{ position:fixed; inset:0; z-index:15; pointer-events:auto; display:none; }
@@ -146,9 +162,12 @@
     font-family:inherit; font-size:12px; padding:5px 12px; border-radius:6px; cursor:pointer; }
   #dialogue .d-skip:hover{ background:#262b3e; }
 
-  .camp-overlay{ position:fixed; inset:0; z-index:22; display:flex; flex-direction:column;
+  .camp-overlay{ position:fixed; inset:0; z-index:22; overflow-y:auto;
+    display:flex; flex-direction:column;
     align-items:center; justify-content:center; background:rgba(5,6,12,.97);
-    text-align:center; padding:24px; }
+    text-align:center;
+    padding:calc(env(safe-area-inset-top,0px) + 18px) 24px
+            calc(env(safe-area-inset-bottom,0px) + 18px); }
   .ch-card{ background:var(--panel); border:1px solid var(--line); border-radius:14px;
     padding:26px 28px; width:min(90%,560px); display:flex; flex-direction:column;
     align-items:center; gap:16px; box-shadow:0 12px 44px rgba(0,0,0,.55); }
@@ -225,20 +244,22 @@
 </div>
 
 <div id="overlay">
-  <h1 class="game-title">像素余烬：死寂防线<span class="en">Pixel Ember: Dead Defense</span></h1>
-  <p>四名幸存者穿越丧尸围困的废弃街区，一共四章。挺过尸潮、抵达安全屋，途中提防喷吐者、拖拽者、扑跃者、静默者与重装巨怪。</p>
-  <div class="intro-chars">
-    <div class="row"><span class="nm">秦野 · 突击队长</span>：队伍主心骨，正面顶住尸潮的火力输出核心。</div>
-    <div class="row"><span class="nm">阿琳 · 战地护士</span>：医疗位，缓慢自愈，并优先给残血队友丢血包。</div>
-    <div class="row"><span class="nm">老陈 · 重装老兵</span>：肉盾位，护甲厚重血量最高，顶在最前方吸引火力。</div>
-    <div class="row"><span class="nm">小凯 · 极客黑客</span>：辅助位，中等输出，肃清一波后黑入安全门、加快冷却。</div>
+  <div class="menu-inner">
+    <h1 class="game-title">像素余烬：死寂防线<span class="en">Pixel Ember: Dead Defense</span></h1>
+    <p>四名幸存者穿越丧尸围困的废弃街区，一共四章。挺过尸潮、抵达安全屋，途中提防喷吐者、拖拽者、扑跃者、静默者与重装巨怪。</p>
+    <div class="intro-chars">
+      <div class="row"><span class="nm">秦野 · 突击队长</span>：队伍主心骨，正面顶住尸潮的火力输出核心。</div>
+      <div class="row"><span class="nm">阿琳 · 战地护士</span>：医疗位，缓慢自愈，并优先给残血队友丢血包。</div>
+      <div class="row"><span class="nm">老陈 · 重装老兵</span>：肉盾位，护甲厚重血量最高，顶在最前方吸引火力。</div>
+      <div class="row"><span class="nm">小凯 · 极客黑客</span>：辅助位，中等输出，肃清一波后黑入安全门、加快冷却。</div>
+    </div>
+    <div class="keys">
+      W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　R — 装填　·　F — 手电　·　Shift — 奔跑<br>
+      对话与开场字幕可点击跳过；队友倒地后不再作战，撑到接应点撤离。
+    </div>
+    <div id="result"></div>
+    <button id="startBtn">点击进入战场</button>
   </div>
-  <div class="keys">
-    W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　R — 装填　·　F — 手电　·　Shift — 奔跑<br>
-    对话与开场字幕可点击跳过；队友倒地后不再作战，撑到接应点撤离。
-  </div>
-  <div id="result"></div>
-  <button id="startBtn">点击进入战场</button>
 </div>
 
 <!-- 剧情对话框（安全屋 / 角色台词） -->
