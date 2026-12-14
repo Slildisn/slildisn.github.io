@@ -118,20 +118,35 @@
     border-color:rgba(255,215,106,.9); background:rgba(120,30,30,.5); }
   /* 右侧功能键：竖向排列，互不遮挡 */
   #btnReload{ right:calc(env(safe-area-inset-right,0px) + 22px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 96px); width:56px; height:56px; font-size:13px; }
+    bottom:calc(env(safe-area-inset-bottom,0px) + 92px); width:56px; height:56px; font-size:13px; }
   #btnFlash{ right:calc(env(safe-area-inset-right,0px) + 22px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 162px); width:56px; height:56px; font-size:13px; }
+    bottom:calc(env(safe-area-inset-bottom,0px) + 164px); width:56px; height:56px; font-size:13px; }
   #btnJump{ right:calc(env(safe-area-inset-right,0px) + 22px);
     bottom:calc(env(safe-area-inset-bottom,0px) + 20px); width:60px; height:60px; font-size:13px; }
   #btnFire.pressed{ background:rgba(255,215,106,.85); color:#111; }
   #btnFlash.on{ background:rgba(255,215,106,.85); color:#111; }
 
-  /* 横屏矮视口：压缩血条面板与开火键，保证面板与摇杆错开 */
+  /* 横屏矮视口：左侧开火(顶)/面板(中)/摇杆(底)严格分区；右侧信息板(上)/弹药(中)/功能键(底)避让 */
   @media (max-height:520px){
-    #status{ min-width:186px; gap:3px; padding:6px 8px; }
-    .hp-label{ width:46px; font-size:12px; }
-    .hp-num{ font-size:13px; width:30px; flex:0 0 30px; }
-    #btnFire{ width:72px; height:72px; font-size:15px; }
+    /* 左侧 */
+    #btnFire{ left:calc(env(safe-area-inset-left,0px) + 16px);
+      top:calc(env(safe-area-inset-top,0px) + 16px); width:64px; height:64px; font-size:14px; }
+    #status{ min-width:176px; gap:2px; padding:6px 8px;
+      bottom:calc(env(safe-area-inset-bottom,0px) + 120px); }
+    .hp-ava{ flex:0 0 19px; width:19px; height:19px; font-size:11px; }
+    .hp-label{ width:44px; font-size:12px; }
+    .hpbar{ height:9px; }
+    .hp-num{ font-size:12px; width:28px; flex:0 0 28px; }
+    #stickZone{ bottom:calc(env(safe-area-inset-bottom,0px) + 16px); width:100px; height:100px; }
+    #stickBase{ width:84px; height:84px; }
+    #stickKnob{ width:40px; height:40px; }
+    /* 右侧 */
+    #top{ top:calc(env(safe-area-inset-top,0px) + 14px); font-size:13px; line-height:1.5; }
+    #ammo{ top:calc(env(safe-area-inset-top,0px) + 92px); font-size:16px; }
+    #ammo b{ font-size:22px; }
+    #btnJump{ bottom:calc(env(safe-area-inset-bottom,0px) + 16px); width:50px; height:50px; }
+    #btnReload{ bottom:calc(env(safe-area-inset-bottom,0px) + 74px); width:50px; height:50px; }
+    #btnFlash{ bottom:calc(env(safe-area-inset-bottom,0px) + 132px); width:50px; height:50px; }
   }
 
   /* 竖屏旋转提示 */
