@@ -122,6 +122,17 @@
     bottom:calc(env(safe-area-inset-bottom,0px) + 164px); width:56px; height:56px; font-size:13px; }
   #btnJump{ right:calc(env(safe-area-inset-right,0px) + 22px);
     bottom:calc(env(safe-area-inset-bottom,0px) + 20px); width:60px; height:60px; font-size:13px; }
+  #btnOrder{ right:calc(env(safe-area-inset-right,0px) + 92px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 150px); width:56px; height:56px; font-size:13px; }
+  /* 指令弹出菜单：跟随 / 进攻 */
+  #orderMenu{ position:absolute; right:calc(env(safe-area-inset-right,0px) + 92px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 214px); display:none; flex-direction:column; gap:6px;
+    min-width:128px; background:rgba(10,12,20,.86); border:1px solid rgba(120,132,170,.4);
+    border-radius:10px; padding:8px; z-index:16; }
+  #orderMenu.open{ display:flex; }
+  .order-opt{ pointer-events:auto; border:1px solid rgba(255,215,106,.35); background:rgba(30,28,20,.5);
+    color:#e8ecf5; border-radius:8px; padding:9px 12px; font-family:inherit; font-size:13px; text-align:left; }
+  .order-opt.on{ color:#ffd76a; border-color:rgba(255,215,106,.8); background:rgba(120,30,30,.4); }
   #btnFire.pressed{ background:rgba(255,215,106,.85); color:#111; }
   #btnFlash.on{ background:rgba(255,215,106,.85); color:#111; }
 
@@ -144,8 +155,10 @@
     #ammo{ margin-top:2px; padding-top:2px; font-size:15px; }
     #ammo b{ font-size:20px; }
     #btnJump{ right:calc(env(safe-area-inset-right,0px) + 22px); bottom:calc(env(safe-area-inset-bottom,0px) + 14px); width:50px; height:50px; }
-    #btnReload{ right:calc(env(safe-area-inset-right,0px) + 100px); bottom:calc(env(safe-area-inset-bottom,0px) + 52px); width:50px; height:50px; }
+    #btnReload{ right:calc(env(safe-area-inset-right,0px) + 100px); bottom:calc(env(safe-area-inset-bottom,0px) + 44px); width:50px; height:50px; }
     #btnFlash{ right:calc(env(safe-area-inset-right,0px) + 22px); bottom:calc(env(safe-area-inset-bottom,0px) + 72px); width:50px; height:50px; }
+    #btnOrder{ right:calc(env(safe-area-inset-right,0px) + 100px); bottom:calc(env(safe-area-inset-bottom,0px) + 110px); width:50px; height:50px; }
+    #orderMenu{ right:calc(env(safe-area-inset-right,0px) + 100px); bottom:calc(env(safe-area-inset-bottom,0px) + 168px); min-width:116px; }
   }
 
   /* 竖屏旋转提示 */
@@ -269,7 +282,7 @@
     <div>残余 <b id="remain">0</b></div>
     <div id="ammo"><b id="mag">30</b> / <span id="reserve">∞</span></div>
   </div>
-  <div id="kbdHint">WASD 移动 · 鼠标 视角 · 左键 射击 · 空格 跳跃 · R 装填 · F 手电</div>
+  <div id="kbdHint">WASD 移动 · 鼠标 视角 · 左键 射击 · 空格 跳跃 · R 装填 · F 手电 · Q 跟随 · E 进攻</div>
 
   <div id="touchControls">
     <div id="lookZone"></div>
@@ -279,6 +292,11 @@
     <button id="btnReload" class="touchbtn">装填</button>
     <button id="btnFlash" class="touchbtn on">手电</button>
     <button id="btnJump" class="touchbtn">跳跃</button>
+    <button id="btnOrder" class="touchbtn orderbtn">指令</button>
+    <div id="orderMenu">
+      <button id="orderFollow" class="order-opt on">紧随队友</button>
+      <button id="orderAssault" class="order-opt">全队进攻</button>
+    </div>
     <button id="btnFire" class="touchbtn">射击</button>
   </div>
 </div>
@@ -294,8 +312,8 @@
       <div class="row"><span class="nm">小凯 · 极客黑客</span>：辅助位，中等输出，肃清一波后黑入安全门、加快冷却。</div>
     </div>
     <div class="keys">
-      W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　空格 — 跳跃　·　R — 装填　·　F — 手电　·　Shift — 奔跑<br>
-      对话与开场字幕可点击跳过；队友倒地后不再作战，撑到接应点撤离。
+      W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　空格 — 跳跃　·　R — 装填　·　F — 手电　·　Q — 跟随　·　E — 进攻　·　Shift — 奔跑<br>
+      对话与开场字幕可点击跳过；指令可让队友紧随或全队进攻；队友倒地后不再作战，撑到接应点撤离。
     </div>
     <div id="result"></div>
     <button id="startBtn">点击进入战场</button>
@@ -481,6 +499,7 @@ let waveCleared = false;   // 当前波次是否已肃清（用于绿光提示�
 const ammo = { mag: 30, magSize: 30, reloading: false, reloadEnd: 0, lastShot: 0, fireRate: 0.16 };
 let fireHeld = false;   // 射击键是否按住（长按连发）
 let hackBuff = 0;      // 小凯黑入：全队射击冷却加快的剩余秒数
+let allyOrder = "follow";  // 队友指令：follow 紧随 / assault 主动进攻
 const raycaster = new THREE.Raycaster();
 const UP = new THREE.Vector3(0,1,0);
 
@@ -571,6 +590,10 @@ function resetChapterState(){
     const off = (homeOff[a.role] || new THREE.Vector3(0, 0, 0.4)).clone();
     a.group.position.copy(off.applyAxisAngle(UP, player.yaw));
   });
+  allyOrder = "follow";
+  const fEl = $("orderFollow"), aEl = $("orderAssault"), boEl = $("btnOrder"), mEl = $("orderMenu");
+  if(fEl) fEl.classList.add("on"); if(aEl) aEl.classList.remove("on");
+  if(boEl) boEl.textContent = "指令"; if(mEl) mEl.classList.remove("open");
 }
 function startChapter(idx){
   Campaign.chapter = Math.max(0, Math.min(idx, Campaign.cfg.chapters.length-1));
@@ -1123,6 +1146,24 @@ function doJump(){
   if(player.onGround){ player.vy = JUMP_V; player.onGround = false; }
 }
 
+// 队友指令：follow 紧随 / assault 进攻
+let orderToastTimer = null;
+function showOrderToast(text){
+  const n = $("waveNotice"); if(!n) return;
+  n.textContent = text; n.style.opacity = 1;
+  clearTimeout(orderToastTimer);
+  orderToastTimer = setTimeout(()=>{ n.style.opacity = 0; }, 1800);
+}
+function setOrder(order){
+  allyOrder = order;
+  const f = $("orderFollow"), a = $("orderAssault");
+  if(f) f.classList.toggle("on", order === "follow");
+  if(a) a.classList.toggle("on", order === "assault");
+  const bo = $("btnOrder"); if(bo) bo.textContent = order === "assault" ? "进攻" : "跟随";
+  const menu = $("orderMenu"); if(menu) menu.classList.remove("open");
+  showOrderToast(order === "assault" ? "全队进攻，压上！" : "紧随队友，跟紧我");
+}
+
 function damageZombie(zmb, dmg, point){
   if(zmb.dead) return;
   zmb.hp -= dmg; zmb.flash = 0.12; zmb.hurt = 0.18;
@@ -1383,25 +1424,27 @@ function updateAllies(dt){
       const ang = player.yaw + f.angle;
       target.set(player.pos.x + Math.cos(ang)*1.3, 0, player.pos.z + Math.sin(ang)*1.3);
       a.group.lookAt(player.pos.x, 0, player.pos.z);
-    } else if(nearest){
-      // 交战：远距离推进，贴近到掩体距离后站住，与队友形成交叉火力
-      const to = nearest.group.position.clone().sub(a.group.position);
-      if(to.length() > 5) target.copy(nearest.group.position);
-      else target.copy(a.group.position);
-      a.group.lookAt(nearest.group.position.x, 0, nearest.group.position.z);
-    } else if(distPlayer > 7){
-      // 掉队：回追玩家
-      target.copy(player.pos);
-      a.group.lookAt(player.pos.x, 0, player.pos.z);
-    } else {
-      // 空闲：围绕主角分散找掩体站位（优先贴障碍物外侧）
-      a.roamT -= dt;
-      if(a.roamT <= 0){
-        a.roamT = 2.5 + Math.random()*2.5;
-        a.roamPos.copy(pickCoverPos(a));
+    } else if(allyOrder === "assault"){
+      // 进攻指令：主动推进找丧尸交火；无敌人时向玩家前方压上
+      if(nearest){
+        const to = nearest.group.position.clone().sub(a.group.position);
+        if(to.length() > 4) target.copy(nearest.group.position);
+        else target.copy(a.group.position);
+        a.group.lookAt(nearest.group.position.x, 0, nearest.group.position.z);
+      } else {
+        target.set(player.pos.x - Math.sin(player.yaw)*2.4, 0, player.pos.z - Math.cos(player.yaw)*2.4);
+        a.group.lookAt(player.pos.x, 0, player.pos.z);
       }
-      target.copy(a.roamPos);
-      a.group.lookAt(player.pos.x, 0, player.pos.z);
+    } else {
+      // 跟随指令：紧贴玩家阵型，仅近身接战，不主动前压
+      const f = ALLY_FORMATION[a.role] || { angle: 0, r: 1.6 };
+      const ang = player.yaw + f.angle;
+      target.set(player.pos.x + Math.cos(ang)*1.7, 0, player.pos.z + Math.sin(ang)*1.7);
+      if(nearest && nd < 3.2){
+        a.group.lookAt(nearest.group.position.x, 0, nearest.group.position.z);
+      } else {
+        a.group.lookAt(player.pos.x, 0, player.pos.z);
+      }
     }
 
     // 朝目标移动（漫游慢走、回追稍快）
@@ -1409,7 +1452,7 @@ function updateAllies(dt){
     const dist = dir.length();
     if(dist > 0.4){
       dir.normalize();
-      const sp = distPlayer > 7 ? 4.2 : 2.6;
+      const sp = distPlayer > 7 ? 4.2 : (allyOrder === "assault" ? 3.4 : 2.6);
       a.group.position.addScaledVector(dir, Math.min(sp*dt, dist));
       resolveCover(a.group.position, 0.4);
       // 队友与玩家保持间距，避免贴到玩家身上穿模卡位
@@ -1566,6 +1609,8 @@ function bindInput(){
     keys[e.code] = true;
     if(e.code === "KeyR") startReload();
     if(e.code === "KeyF") toggleFlashlight();
+    if(e.code === "KeyQ") setOrder("follow");
+    if(e.code === "KeyE") setOrder("assault");
     if(e.code === "Space"){
       e.preventDefault();
       if(Campaign.phase === "intro"){ finishIntro(); return; }
@@ -1620,7 +1665,7 @@ function bindInput(){
 
   if(IS_TOUCH){
     document.querySelector(".keys").innerHTML =
-      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 跳跃 / 装填 / 手电<br>丧尸近身会攻击你和队友；队友倒地后不再作战。";
+      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 跳跃 / 装填 / 手电 / 指令<br>指令可让队友紧随或全队进攻；丧尸近身会攻击你和队友，队友倒地后不再作战。";
   }
 }
 
@@ -1702,6 +1747,12 @@ function bindTouch(){
   btnReload.addEventListener("touchstart", e=>{ e.preventDefault(); startReload(); }, {passive:false});
   btnFlash.addEventListener("touchstart", e=>{ e.preventDefault(); toggleFlashlight(); }, {passive:false});
   btnJump.addEventListener("touchstart", e=>{ e.preventDefault(); doJump(); }, {passive:false});
+
+  $("btnOrder").addEventListener("touchstart", e=>{
+    e.preventDefault(); $("orderMenu").classList.toggle("open");
+  }, {passive:false});
+  $("orderFollow").addEventListener("touchstart", e=>{ e.preventDefault(); setOrder("follow"); }, {passive:false});
+  $("orderAssault").addEventListener("touchstart", e=>{ e.preventDefault(); setOrder("assault"); }, {passive:false});
 }
 
 // ---------- 结束 ----------
