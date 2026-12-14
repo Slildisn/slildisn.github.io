@@ -283,7 +283,7 @@
     <div>残余 <b id="remain">0</b></div>
     <div id="ammo"><b id="mag">30</b> / <span id="reserve">∞</span></div>
   </div>
-  <div id="kbdHint">WASD 移动 · 鼠标 视角 · 左键 射击 · 空格 跳跃 · R 装填 · F 手电 · Q 跟随 · E 进攻 · Esc 取消</div>
+  <div id="kbdHint">WASD 移动 · 鼠标 视角 · 左键 射击 · 空格 跳跃 · R 装填 · F 手电 · Q 集合 · E 进攻 · Esc 取消</div>
 
   <div id="touchControls">
     <div id="lookZone"></div>
@@ -295,7 +295,7 @@
     <button id="btnJump" class="touchbtn">跳跃</button>
     <button id="btnOrder" class="touchbtn orderbtn">指令</button>
     <div id="orderMenu">
-      <button id="orderFollow" class="order-opt on">紧随队友</button>
+      <button id="orderFollow" class="order-opt on">集合队友</button>
       <button id="orderAssault" class="order-opt">全队进攻</button>
       <button id="orderCancel" class="order-opt cancel">取消指令</button>
     </div>
@@ -314,8 +314,8 @@
       <div class="row"><span class="nm">小凯 · 极客黑客</span>：辅助位，中等输出，肃清一波后黑入安全门、加快冷却。</div>
     </div>
     <div class="keys">
-      W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　空格 — 跳跃　·　R — 装填　·　F — 手电　·　Q — 跟随　·　E — 进攻　·　Esc — 取消　·　Shift — 奔跑<br>
-      对话与开场字幕可点击跳过；指令可让队友紧随或全队进攻，再点同条指令或双击指令键即可取消，取消后队友各自自由行动；队友倒地后不再作战，撑到接应点撤离。
+      W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　空格 — 跳跃　·　R — 装填　·　F — 手电　·　Q — 集合　·　E — 进攻　·　Esc — 取消　·　Shift — 奔跑<br>
+      对话与开场字幕可点击跳过；集合让队友围到你四周，全队进攻会先归队集合、就位后再一起推进；再点同条指令或双击指令键即可取消，取消后队友各自自由行动；队友倒地后不再作战，撑到接应点撤离。
     </div>
     <div id="result"></div>
     <button id="startBtn">点击进入战场</button>
@@ -501,7 +501,9 @@ let waveCleared = false;   // 当前波次是否已肃清（用于绿光提示�
 const ammo = { mag: 30, magSize: 30, reloading: false, reloadEnd: 0, lastShot: 0, fireRate: 0.16 };
 let fireHeld = false;   // 射击键是否按住（长按连发）
 let hackBuff = 0;      // 小凯黑入：全队射击冷却加快的剩余秒数
-let allyOrder = "follow";  // 队友指令：follow 紧随 / assault 主动进攻
+let allyOrder = "follow";  // 队友指令：follow 集合 / assault 进攻 / idle 待命
+let assaultPhase = "rally"; // 进攻阶段：rally 先集合归队 / push 全队一起推进
+let assaultRallyT = 0;      // 全队就位持续时间（秒）
 const raycaster = new THREE.Raycaster();
 const UP = new THREE.Vector3(0,1,0);
 
@@ -593,6 +595,7 @@ function resetChapterState(){
     a.group.position.copy(off.applyAxisAngle(UP, player.yaw));
   });
   allyOrder = "follow";
+  assaultPhase = "rally"; assaultRallyT = 0;
   const fEl = $("orderFollow"), aEl = $("orderAssault"), boEl = $("btnOrder"), mEl = $("orderMenu");
   if(fEl) fEl.classList.add("on"); if(aEl) aEl.classList.remove("on");
   if(boEl) boEl.textContent = "指令"; if(mEl) mEl.classList.remove("open");
@@ -1148,7 +1151,7 @@ function doJump(){
   if(player.onGround){ player.vy = JUMP_V; player.onGround = false; }
 }
 
-// 队友指令：follow 紧随 / assault 进攻
+// 队友指令：follow 集合 / assault 进攻 / idle 待命
 let orderToastTimer = null;
 function showOrderToast(text){
   const n = $("waveNotice"); if(!n) return;
@@ -1158,12 +1161,13 @@ function showOrderToast(text){
 }
 function setOrder(order){
   allyOrder = order;
+  if(order === "assault"){ assaultPhase = "rally"; assaultRallyT = 0; }
   const f = $("orderFollow"), a = $("orderAssault");
   if(f) f.classList.toggle("on", order === "follow");
   if(a) a.classList.toggle("on", order === "assault");
-  const bo = $("btnOrder"); if(bo) bo.textContent = order === "assault" ? "进攻" : "跟随";
+  const bo = $("btnOrder"); if(bo) bo.textContent = order === "assault" ? "进攻" : "集合";
   const menu = $("orderMenu"); if(menu) menu.classList.remove("open");
-  showOrderToast(order === "assault" ? "全队进攻，压上！" : "紧随队友，跟紧我");
+  showOrderToast(order === "assault" ? "先集合，全队随后进攻！" : "集合到我四周，跟紧我");
 }
 // 取消编队：进入待命自由行动态，两条指令均不高亮，队友各自游走
 function clearOrder(){
@@ -1441,15 +1445,26 @@ function updateAllies(dt){
       target.set(player.pos.x + Math.cos(ang)*1.3, 0, player.pos.z + Math.sin(ang)*1.3);
       a.group.lookAt(player.pos.x, 0, player.pos.z);
     } else if(allyOrder === "assault"){
-      // 进攻指令：主动推进找丧尸交火；无敌人时向玩家前方压上
-      if(nearest){
-        const to = nearest.group.position.clone().sub(a.group.position);
-        if(to.length() > 4) target.copy(nearest.group.position);
-        else target.copy(a.group.position);
-        a.group.lookAt(nearest.group.position.x, 0, nearest.group.position.z);
-      } else {
-        target.set(player.pos.x - Math.sin(player.yaw)*2.4, 0, player.pos.z - Math.cos(player.yaw)*2.4);
+      if(assaultPhase === "rally"){
+        // 第一步：先集合到玩家四周阵型，等三人就位再一起进攻
+        const f = ALLY_FORMATION[a.role] || { angle: 0, r: 1.8 };
+        const ang = player.yaw + f.angle;
+        target.set(player.pos.x + Math.cos(ang)*1.8, 0, player.pos.z + Math.sin(ang)*1.8);
         a.group.lookAt(player.pos.x, 0, player.pos.z);
+        const allReady = allies.every(o=>o.down || o.group.position.distanceTo(player.pos) < 2.6);
+        if(allReady){ assaultRallyT += dt; if(assaultRallyT > 1.0) assaultPhase = "push"; }
+        else assaultRallyT = 0;
+      } else {
+        // 第二步：集合完毕，全队一起推进找丧尸交火；无敌人时向玩家前方压上
+        if(nearest){
+          const to = nearest.group.position.clone().sub(a.group.position);
+          if(to.length() > 4) target.copy(nearest.group.position);
+          else target.copy(a.group.position);
+          a.group.lookAt(nearest.group.position.x, 0, nearest.group.position.z);
+        } else {
+          target.set(player.pos.x - Math.sin(player.yaw)*2.4, 0, player.pos.z - Math.cos(player.yaw)*2.4);
+          a.group.lookAt(player.pos.x, 0, player.pos.z);
+        }
       }
     } else if(allyOrder === "idle"){
       // 待命自由行动：遇丧尸就近接战，否则在各自附近随机游走，不追玩家
@@ -1701,7 +1716,7 @@ function bindInput(){
 
   if(IS_TOUCH){
     document.querySelector(".keys").innerHTML =
-      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 跳跃 / 装填 / 手电 / 指令<br>指令可让队友紧随或全队进攻；丧尸近身会攻击你和队友，队友倒地后不再作战。";
+      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 跳跃 / 装填 / 手电 / 指令<br>指令可让队友集合到四周或全队进攻（先集合再推进）；丧尸近身会攻击你和队友，队友倒地后不再作战。";
   }
 }
 
