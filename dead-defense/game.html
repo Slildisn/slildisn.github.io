@@ -315,7 +315,7 @@
     </div>
     <div class="keys">
       W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　空格 — 跳跃　·　R — 装填　·　F — 手电　·　Q — 集合　·　E — 进攻　·　Esc — 取消　·　Shift — 奔跑<br>
-      对话与开场字幕可点击跳过；紧急集合让队友绕开障碍围到你四周，全队进攻会先归队集合、就位后再一起推进；再点同条指令或双击指令键即可取消，取消后队友各自自由行动；队友倒地后不再作战，撑到接应点撤离。
+      对话与开场字幕可点击跳过；紧急集合让队友绕开障碍围到你四周，全队进攻会先归队集合、就位后由队友在前冲锋、你在殿后跟随；再点同条指令或双击指令键即可取消，取消后队友各自自由行动；队友倒地后不再作战，撑到接应点撤离。
     </div>
     <div id="result"></div>
     <button id="startBtn">点击进入战场</button>
@@ -1481,14 +1481,18 @@ function updateAllies(dt){
         if(allReady){ assaultRallyT += dt; if(assaultRallyT > 1.0) assaultPhase = "push"; }
         else assaultRallyT = 0;
       } else {
-        // 第二步：集合完毕，全队一起推进找丧尸交火；无敌人时向玩家前方压上
+        // 第二步：集合完毕，三名队友当先锋往前冲，玩家殿后跟随
         if(nearest){
           const to = nearest.group.position.clone().sub(a.group.position);
-          if(to.length() > 4) target.copy(nearest.group.position);
+          if(to.length() > 3) target.copy(nearest.group.position);
           else target.copy(a.group.position);
           a.group.lookAt(nearest.group.position.x, 0, nearest.group.position.z);
         } else {
-          target.set(player.pos.x - Math.sin(player.yaw)*2.4, 0, player.pos.z - Math.cos(player.yaw)*2.4);
+          // 无敌人：朝玩家前方远处探路压上，按角色左右排开避免扎堆
+          const pf = ALLY_FORMATION[a.role] || { angle: 0 };
+          const sang = player.yaw + pf.angle*0.5;
+          target.set(player.pos.x - Math.sin(player.yaw)*5.0 + Math.cos(sang)*1.6, 0,
+                     player.pos.z - Math.cos(player.yaw)*5.0 + Math.sin(sang)*1.6);
           a.group.lookAt(player.pos.x, 0, player.pos.z);
         }
       }
@@ -1525,8 +1529,12 @@ function updateAllies(dt){
     // 朝目标移动（避障绕行；漫游慢走、回追稍快）
     const dist = target.clone().sub(a.group.position).length();
     if(dist > 0.4){
-      let sp = allyOrder === "assault" ? 3.4 : (allyOrder === "idle" ? 2.2 : 2.6);
-      if(allyOrder !== "idle" && distPlayer > 7) sp = 4.2;
+      let sp;
+      if(allyOrder === "idle") sp = 2.2;
+      else if(allyOrder === "assault"){
+        if(assaultPhase === "rally") sp = distPlayer > 7 ? 4.2 : 3.4; // 集结归队
+        else sp = distPlayer > 14 ? 3.6 : 3.8;                     // 先锋前冲，掉队过远才补位
+      } else sp = 2.6;
       steerAvoid(a, target, dt, sp, 0.4);
       // 队友与玩家保持间距，避免贴到玩家身上穿模卡位
       const pdx = a.group.position.x-player.pos.x, pdz = a.group.position.z-player.pos.z;
@@ -1739,7 +1747,7 @@ function bindInput(){
 
   if(IS_TOUCH){
     document.querySelector(".keys").innerHTML =
-      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 跳跃 / 装填 / 手电 / 指令<br>指令可让队友紧急集合（绕开障碍到四周）或全队进攻（先集合再推进）；丧尸近身会攻击你和队友，队友倒地后不再作战。";
+      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 跳跃 / 装填 / 手电 / 指令<br>指令可让队友紧急集合（绕开障碍到四周）或全队进攻（先集合，队友在前冲锋、你殿后跟随）；丧尸近身会攻击你和队友，队友倒地后不再作战。";
   }
 }
 
