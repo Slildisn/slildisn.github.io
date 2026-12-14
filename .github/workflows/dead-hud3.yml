@@ -1,0 +1,30 @@
+name: dead-hud3
+run-name: dead-hud3
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Download game.html
+        run: |
+          curl -sL "https://aka.doubaocdn.com/s/fQJeFmVycj" -o dead-defense/game.html
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dead-defense/game.html
+          git commit -m "弹药并入右上波次面板，右侧功能键避让不重叠" || echo "no change"
+          git push
+      - name: Remove this workflow
+        run: |
+          git rm -f .github/workflows/dead-hud3.yml
+          git commit -m "chore: remove one-off deploy workflow" || echo "no change"
+          git push
