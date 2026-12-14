@@ -47,6 +47,15 @@
     top:calc(env(safe-area-inset-top,0px) + 16px); text-align:right; font-size:15px; line-height:1.7; }
   #ammo{ margin-top:6px; padding-top:6px; border-top:1px solid var(--line); font-size:18px; }
   #ammo b{ font-size:26px; }
+  /* 战斗内静音小按钮：右上角波次板下方，不遮挡数据 */
+  .hud-mute{ position:absolute; right:calc(env(safe-area-inset-right,0px) + 16px);
+    top:calc(env(safe-area-inset-top,0px) + 182px); width:38px; height:38px; border-radius:50%;
+    border:1px solid rgba(255,215,106,.5); background:rgba(20,22,34,.6); color:#ffd76a;
+    font-family:inherit; font-size:16px; cursor:pointer; pointer-events:auto; z-index:18;
+    display:flex; align-items:center; justify-content:center; }
+  .menu-mute{ pointer-events:auto; cursor:pointer; border:1px solid var(--line); background:transparent;
+    color:#9fb0cc; font-family:inherit; font-size:13px; letter-spacing:1px; padding:8px 20px; border-radius:8px; }
+  .menu-mute:hover{ border-color:#ffd76a; color:#ffd76a; }
   /* 桌面端键鼠提示（触屏设备隐藏） */
   #kbdHint{ position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
     transform:translateX(-50%); font-size:12px; color:#8b93ad; letter-spacing:1px;
@@ -166,6 +175,7 @@
     #btnFlash{ right:calc(env(safe-area-inset-right,0px) + 22px); bottom:calc(env(safe-area-inset-bottom,0px) + 72px); width:50px; height:50px; }
     #btnOrder{ right:calc(env(safe-area-inset-right,0px) + 100px); bottom:calc(env(safe-area-inset-bottom,0px) + 110px); width:50px; height:50px; }
     #orderMenu{ right:calc(env(safe-area-inset-right,0px) + 100px); bottom:calc(env(safe-area-inset-bottom,0px) + 140px); min-width:116px; }
+    #muteBtn{ top:calc(env(safe-area-inset-top,0px) + 104px); width:34px; height:34px; font-size:14px; }
   }
 
   /* 竖屏旋转提示 */
@@ -305,6 +315,7 @@
     <div>残余 <b id="remain">0</b></div>
     <div id="ammo"><b id="mag">30</b> / <span id="reserve">∞</span></div>
   </div>
+  <button id="muteBtn" class="hud-mute" title="音效开关"></button>
   <div id="kbdHint">WASD 移动 · 鼠标 视角 · 左键 射击 · 空格 跳跃 · R 装填 · F 手电 · Q 集合 · E 进攻 · Esc 取消</div>
 
   <div id="touchControls">
@@ -344,6 +355,7 @@
     <div class="menu-progress" id="menuProgress"></div>
     <div class="chapter-list" id="chapterList"></div>
     <button id="startBtn">点击进入战场</button>
+    <button id="muteMenu" class="menu-mute"></button>
   </div>
 </div>
 
@@ -562,6 +574,185 @@ let assaultRallyT = 0;      // 全队就位持续时间（秒）
 const raycaster = new THREE.Raycaster();
 const UP = new THREE.Vector3(0,1,0);
 
+// ===================== 音效系统（Web Audio 合成，无外部音频文件） =====================
+const Sound = (()=>{
+  const MUTE_KEY = "l4d_mute";
+  const MAX_VOICES = 10;            // 同时发声上限，避免尸潮叠爆 / 手机卡顿
+  let ctx = null, master = null, bgmGain = null, bgmNodes = [];
+  let voices = 0, noiseBuf = null, muted = false;
+  try{ muted = localStorage.getItem(MUTE_KEY) === "1"; }catch(_){}
+
+  function ensure(){
+    if(!ctx){
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.gain.value = muted ? 0 : 0.8;
+      master.connect(ctx.destination);
+    }
+    if(ctx.state === "suspended"){ ctx.resume().catch(()=>{}); }
+    return true;
+  }
+  function ready(){ return !!ctx && ctx.state === "running" && !muted; }
+  function setMuted(m){
+    muted = !!m;
+    try{ localStorage.setItem(MUTE_KEY, muted ? "1" : "0"); }catch(_){}
+    if(master && ctx) master.gain.setTargetAtTime(muted ? 0 : 0.8, ctx.currentTime, 0.02);
+  }
+  function isMuted(){ return muted; }
+
+  function slot(){
+    if(!ready()) return false;
+    if(voices >= MAX_VOICES) return false;
+    voices++; return true;
+  }
+  function release(){ if(voices > 0) voices--; }
+
+  function tone(o){
+    if(!slot()) return;
+    const t0 = ctx.currentTime + (o.delay || 0);
+    const dur = o.dur || 0.2;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = o.type || "square";
+    osc.frequency.setValueAtTime(Math.max(1,o.freq), t0);
+    if(o.freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(1,o.freqEnd), t0 + dur);
+    const vol = o.vol ?? 0.2;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    let head = osc;
+    if(o.filter){
+      const f = ctx.createBiquadFilter(); f.type = o.filter.type || "lowpass";
+      f.frequency.value = o.filter.freq || 1200; f.Q.value = o.filter.q || 1;
+      osc.connect(f); head = f;
+    }
+    let out = g;
+    if(o.pan){ const p = ctx.createStereoPanner(); p.pan.value = o.pan; g.connect(p); out = p; }
+    head.connect(g); out.connect(master);
+    osc.start(t0); osc.stop(t0 + dur + 0.05);
+    osc.onended = release;
+  }
+
+  function noise(o){
+    if(!slot()) return;
+    const t0 = ctx.currentTime + (o.delay || 0);
+    const dur = o.dur || 0.2;
+    if(!noiseBuf){
+      const len = Math.floor(ctx.sampleRate * 1);
+      noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for(let i = 0; i < len; i++) d[i] = Math.random()*2 - 1;
+    }
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = o.filter || "lowpass";
+    f.frequency.value = o.freq || 1000; f.Q.value = o.q || 1;
+    const g = ctx.createGain();
+    const vol = o.vol ?? 0.2;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    let out = g;
+    if(o.pan){ const p = ctx.createStereoPanner(); p.pan.value = o.pan; g.connect(p); out = p; }
+    src.connect(f); f.connect(g); out.connect(master);
+    src.start(t0); src.stop(t0 + dur + 0.05);
+    src.onended = release;
+  }
+
+  // 距离衰减 + 简易声像：远处更轻、偏左/偏右
+  function spatial(srcPos){
+    if(!srcPos || typeof player === "undefined") return { mul:1, pan:0 };
+    const dx = srcPos.x - player.pos.x, dz = srcPos.z - player.pos.z;
+    const dist = Math.hypot(dx, dz);
+    const mul = Math.max(0.12, 1/(1 + dist*0.16));
+    const pan = Math.max(-0.7, Math.min(0.7, dx*0.06));
+    return { mul, pan, dist };
+  }
+
+  // ---- 具体音效 ----
+  function shoot(){
+    noise({ dur:0.09, vol:0.30, freq:1800, filter:"highpass", q:0.7 });
+    tone({ freq:220, freqEnd:70, dur:0.08, type:"square", vol:0.20, filter:{type:"lowpass", freq:900} });
+  }
+  function reload(){
+    tone({ freq:1400, dur:0.05, type:"square", vol:0.16 });
+    tone({ freq:900,  dur:0.05, type:"square", vol:0.16, delay:0.13 });
+  }
+  function hit(srcPos){
+    const s = spatial(srcPos);
+    noise({ dur:0.06, vol:0.18*s.mul, freq:700, pan:s.pan });
+    tone({ freq:180, freqEnd:90, dur:0.07, type:"triangle", vol:0.15*s.mul, pan:s.pan });
+  }
+  function kill(srcPos, special){
+    const s = spatial(srcPos);
+    if(special){
+      tone({ freq:300, freqEnd:60, dur:0.5, type:"sawtooth", vol:0.20*s.mul, pan:s.pan });
+      noise({ dur:0.35, vol:0.14*s.mul, freq:400, pan:s.pan });
+    } else {
+      tone({ freq:260, freqEnd:70, dur:0.22, type:"sawtooth", vol:0.13*s.mul, pan:s.pan });
+    }
+  }
+  function hurt(){
+    tone({ freq:120, freqEnd:60, dur:0.18, type:"sawtooth", vol:0.28, filter:{type:"lowpass", freq:500} });
+    noise({ dur:0.15, vol:0.16, freq:300, filter:"lowpass" });
+  }
+  function waveStart(){
+    tone({ freq:82, dur:0.28, type:"sine", vol:0.28 });
+    tone({ freq:82, dur:0.28, type:"sine", vol:0.28, delay:0.36 });
+    tone({ freq:110, dur:0.2, type:"triangle", vol:0.16, delay:0.1 });
+  }
+  function waveClear(){
+    tone({ freq:520, dur:0.12, type:"triangle", vol:0.18 });
+    tone({ freq:780, dur:0.18, type:"triangle", vol:0.18, delay:0.12 });
+  }
+  function spit(srcPos){ const s=spatial(srcPos); noise({ dur:0.3, vol:0.15*s.mul, freq:500, filter:"bandpass", q:2, pan:s.pan }); tone({ freq:180, freqEnd:90, dur:0.25, type:"sawtooth", vol:0.11*s.mul, pan:s.pan }); }
+  function drag(srcPos){ const s=spatial(srcPos); tone({ freq:90, freqEnd:50, dur:0.3, type:"sawtooth", vol:0.16*s.mul, pan:s.pan }); }
+  function pounce(srcPos){ const s=spatial(srcPos); tone({ freq:600, freqEnd:1200, dur:0.25, type:"square", vol:0.16*s.mul, pan:s.pan }); }
+  function whisper(srcPos, dist){ if(dist > 5) return; const s=spatial(srcPos); tone({ freq:440+Math.random()*80, freqEnd:330, dur:0.5, type:"sine", vol:0.07*s.mul, pan:s.pan }); }
+  function spawnHint(srcPos, ability){
+    const s = spatial(srcPos);
+    if(ability === "tank"){ giantRoar(srcPos); return; }
+    if(ability === "pounce"){ tone({ freq:500, freqEnd:900, dur:0.2, type:"square", vol:0.12*s.mul, pan:s.pan }); return; }
+    tone({ freq:160, freqEnd:110, dur:0.25, type:"sawtooth", vol:0.10*s.mul, pan:s.pan });
+  }
+  function giantStep(srcPos){ const s=spatial(srcPos); tone({ freq:55, freqEnd:40, dur:0.2, type:"sine", vol:0.26*s.mul }); }
+  function giantRoar(srcPos){ const s=spatial(srcPos); tone({ freq:140, freqEnd:60, dur:0.6, type:"sawtooth", vol:0.22*s.mul, pan:s.pan }); noise({ dur:0.5, vol:0.12*s.mul, freq:250, pan:s.pan }); }
+  function allyDown(){ tone({ freq:500, freqEnd:180, dur:0.35, type:"triangle", vol:0.20 }); tone({ freq:300, freqEnd:120, dur:0.3, type:"triangle", vol:0.15, delay:0.05 }); }
+  function rescue(){ tone({ freq:440, dur:0.12, type:"triangle", vol:0.18 }); tone({ freq:660, dur:0.18, type:"triangle", vol:0.18, delay:0.12 }); }
+  function doorOpen(){ tone({ freq:200, freqEnd:400, dur:0.3, type:"triangle", vol:0.14 }); noise({ dur:0.25, vol:0.07, freq:600 }); }
+  function victory(){ [523,659,784,1046].forEach((f,i)=>tone({ freq:f, dur:0.22, type:"triangle", vol:0.18, delay:i*0.13 })); }
+  function defeat(){ [330,262,196,131].forEach((f,i)=>tone({ freq:f, dur:0.3, type:"sawtooth", vol:0.14, delay:i*0.16 })); }
+  function uiClick(){ tone({ freq:700, dur:0.05, type:"square", vol:0.10 }); }
+
+  // 低音量循环氛围音（合成，无外部 mp3）；战斗启动，结算/失败停止
+  function startBgm(){
+    if(!ensure() || bgmNodes.length) return;
+    const g = ctx.createGain(); g.gain.value = 0; g.connect(master);
+    const o1 = ctx.createOscillator(); o1.type = "sine"; o1.frequency.value = 55;
+    const o2 = ctx.createOscillator(); o2.type = "triangle"; o2.frequency.value = 82.5;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.15;
+    const lfoG = ctx.createGain(); lfoG.gain.value = 0.012;
+    lfo.connect(lfoG); lfoG.connect(g.gain);
+    o1.connect(g); o2.connect(g);
+    o1.start(); o2.start(); lfo.start();
+    g.gain.setTargetAtTime(0.05, ctx.currentTime, 1.0);
+    bgmGain = g; bgmNodes = [o1, o2, lfo, g];
+  }
+  function setBgmIntense(on){ if(bgmGain && ctx) bgmGain.gain.setTargetAtTime(on ? 0.07 : 0.04, ctx.currentTime, 0.8); }
+  function stopBgm(){
+    if(!ctx) return;
+    const nodes = bgmNodes; bgmNodes = [];
+    if(bgmGain) bgmGain.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
+    setTimeout(()=>nodes.forEach(n=>{ try{ n.stop(); }catch(_){} try{ n.disconnect(); }catch(_){} }), 600);
+    bgmGain = null;
+  }
+
+  return { ensure, setMuted, isMuted, shoot, reload, hit, kill, hurt, waveStart, waveClear,
+    spit, drag, pounce, whisper, spawnHint, giantStep, giantRoar, allyDown, rescue, doorOpen,
+    victory, defeat, uiClick, startBgm, setBgmIntense, stopBgm, spatial };
+})();
+
 // ===== 战役剧情系统 =====
 const SAVE_KEY = "l4d_campaign_save";
 const Campaign = {
@@ -682,6 +873,7 @@ function finishIntro(){
   Campaign.phase = "combat";
   started = true;
   chapterStart = performance.now()/1000;
+  Sound.startBgm();
   if(IS_TOUCH){ enterGame(); }
   else { renderer.domElement.requestPointerLock(); }
   startWave(1);
@@ -711,6 +903,7 @@ function showClearNotice(){
   el.style.opacity = 1;
   el.style.transform = "translate(-50%,-50%) scale(1)";
   clearTimeout(clearNoticeTimer);
+  Sound.doorOpen();
   clearNoticeTimer = setTimeout(()=>{ el.style.opacity = 0; }, 3600);
 }
 function reachSafehouse(){
@@ -727,6 +920,8 @@ function clearedCount(){
 }
 function showCampaignEnd(win){
   Campaign.phase = win ? "clear" : "dead";
+  Sound.stopBgm();
+  if(win) Sound.victory(); else Sound.defeat();
   const ch = curChapter();
   const alive = allies.filter(a=>!a.down).length;
   if(win){
@@ -1073,6 +1268,7 @@ function buildZombie(type){
     // 特感技能字段（普通怪为空）
     special: type.special || null, ability: type.ability || null,
     skillCd: 0, burnT: 0, pounceCd: 0,
+    sfxCd: 0, roarCd: 0, stepCd: 0,
     // 绕障：卡住时沿切线侧滑
     stuckT: 0, stuckDir: 1, prevPos: new THREE.Vector3()
   };
@@ -1154,6 +1350,7 @@ function spawnZombie(){
   }
   zmb.group.position.set(x, 0, z);
   resolveCover(zmb.group.position, 0.4);
+  if(zmb.special) Sound.spawnHint(zmb.group.position, zmb.ability);
 }
 
 // ---------- 射击 ----------
@@ -1168,6 +1365,7 @@ function playerShoot(){
   if(ammo.mag <= 0){ startReload(); return; }
   ammo.lastShot = now; ammo.mag--;
 
+  Sound.shoot();
   raycaster.setFromCamera({x:0,y:0}, camera);
   raycaster.far = 40;
   const meshes = [];
@@ -1210,6 +1408,7 @@ function startReload(){
   if(ammo.reloading || ammo.mag === ammo.magSize) return;
   ammo.reloading = true;
   ammo.reloadEnd = performance.now()/1000 + 1.2;
+  Sound.reload();
 }
 
 function toggleFlashlight(){
@@ -1242,6 +1441,7 @@ function setOrder(order){
   if(a) a.classList.toggle("on", order === "assault");
   const bo = $("btnOrder"); if(bo) bo.textContent = order === "assault" ? "进攻" : "集合";
   const menu = $("orderMenu"); if(menu) menu.classList.remove("open");
+  Sound.uiClick();
   showOrderToast(order === "assault" ? "先集合，全队随后进攻！" : "紧急集合，绕开障碍到我身边！");
 }
 // 取消编队：进入待命自由行动态，两条指令均不高亮，队友各自游走
@@ -1251,6 +1451,7 @@ function clearOrder(){
   if(f) f.classList.remove("on"); if(a) a.classList.remove("on");
   const bo = $("btnOrder"); if(bo) bo.textContent = "指令";
   const menu = $("orderMenu"); if(menu) menu.classList.remove("open");
+  Sound.uiClick();
   showOrderToast("已取消编队，队友自由行动");
 }
 // 再点一次当前生效的同条指令即取消（toggle）
@@ -1262,6 +1463,7 @@ function onPickOrder(order){
 function damageZombie(zmb, dmg, point){
   if(zmb.dead) return;
   zmb.hp -= dmg; zmb.flash = 0.12; zmb.hurt = 0.18;
+  Sound.hit(zmb.group.position);
   zmb.group.traverse(o=>{ if(o.isMesh) o.material.emissive && o.material.emissive.setHex(0x551111); });
   if(zmb.hp <= 0){ killZombie(zmb); }
 }
@@ -1270,6 +1472,7 @@ function killZombie(zmb){
   if(zmb.dead) return;
   zmb.dead = true; kills++;
   if(zmb.special) specialKills++;
+  Sound.kill(zmb.group.position, zmb.special);
   zmb.dying = 0;   // 进入倒地死亡动画，结束后由 updateZombies 清理
 }
 
@@ -1399,19 +1602,30 @@ function updateZombies(dt){
     if(zmb.ability){
       if(zmb.skillCd > 0) zmb.skillCd -= dt;
       if(zmb.pounceCd > 0) zmb.pounceCd -= dt;
+      if(zmb.sfxCd > 0) zmb.sfxCd -= dt;
+      if(zmb.roarCd > 0) zmb.roarCd -= dt;
       if(zmb.ability === "stealth"){
         const op = dist > 2.2 ? 0.35 : 1.0;
         zmb.group.traverse(o=>{ if(o.isMesh){ o.material.transparent = true; o.material.opacity = op; } });
+        // 静默者低泣：靠近才响，节流避免每帧叠加
+        if(zmb.sfxCd <= 0 && dist < 5){ Sound.whisper(zmb.group.position, dist); zmb.sfxCd = 1.6; }
       } else if(zmb.ability === "drag" && dist < 1.3){
         if(target.type === "player") player.slowT = 0.4;
+        if(zmb.sfxCd <= 0){ Sound.drag(zmb.group.position); zmb.sfxCd = 1.0; }
       } else if(zmb.ability === "pounce" && dist > 3.5 && dist < 7 && zmb.pounceCd <= 0){
         zmb.group.position.copy(tp);
         zmb.pounceCd = 4;
+        Sound.pounce(zmb.group.position);
         if(target.type === "player") hurtPlayer(zmb.dmg); else hurtAlly(target.obj, zmb.dmgAlly);
       } else if(zmb.ability === "spit" && dist > 6 && dist < 11 && zmb.skillCd <= 0){
         zmb.skillCd = 3.5;
+        Sound.spit(zmb.group.position);
         if(target.type === "player") player.burnT = 2.0; else hurtAlly(target.obj, zmb.dmgAlly);
         spawnTracer(zmb.group.position.clone(), tp.clone());
+      } else if(zmb.ability === "tank"){
+        // 重装巨怪：周期咆哮 + 沉重脚步
+        if(zmb.roarCd <= 0){ Sound.giantRoar(zmb.group.position); zmb.roarCd = 5; }
+        if(zmb.stepCd > 0) zmb.stepCd -= dt;
       }
     }
 
@@ -1431,6 +1645,9 @@ function updateZombies(dt){
       resolveCover(zmb.group.position, 0.4);
       zmb.group.position.x = Math.max(-WORLD+1, Math.min(WORLD-1, zmb.group.position.x));
       zmb.group.position.z = Math.max(-WORLD+1, Math.min(WORLD-1, zmb.group.position.z));
+
+      // 巨怪沉重脚步（按移动节奏节流）
+      if(zmb.ability === "tank" && zmb.stepCd <= 0){ Sound.giantStep(zmb.group.position); zmb.stepCd = 0.7; }
 
       // 卡住检测：本帧几乎没移动、且离目标还远 → 进入侧滑绕障
       const moved = zmb.group.position.distanceTo(zmb.prevPos);
@@ -1658,12 +1875,13 @@ function hurtPlayer(d){
   player.hp -= d;
   dmgAmt = 0.9;
   player.coverT = 2.0;   // 受伤后短暂时间，队友靠拢掩护
+  Sound.hurt();
   if(player.hp <= 0){ player.hp = 0; endGame(); }
 }
 function hurtAlly(a, d){
   a.hp -= d;
   if(a.hp <= 0){ a.hp = 0;
-    if(!a.down) downCount++;
+    if(!a.down){ downCount++; Sound.allyDown(); }
     a.down = true;
     a.group.rotation.z = Math.PI/2; a.group.position.y = 0.3;
   }
@@ -1676,6 +1894,8 @@ function startWave(n){
   spawnQueue = Math.round((4 + n*2) * 1.25);
   betweenWaves = 0; spawnTimer = 0; waveCleared = false;
   safeDoor.open = false;
+  Sound.startBgm();
+  Sound.waveStart(n);
 }
 function updateWaves(dt){
   const notice = $("waveNotice");
@@ -1697,6 +1917,8 @@ function updateWaves(dt){
         safeDoor.open = true;
         notice.textContent = "第 " + wave + " 波已肃清";
         notice.style.opacity = 1;
+        Sound.waveClear();
+        Sound.doorOpen();
       }
       betweenWaves += dt;
       if(betweenWaves > 5){ startWave(wave+1); }
@@ -1740,6 +1962,7 @@ function updateHUD(){
 function bindInput(){
   addEventListener("keydown", e=>{
     keys[e.code] = true;
+    Sound.ensure();
     if(e.code === "KeyR") startReload();
     if(e.code === "KeyF") toggleFlashlight();
     if(e.code === "KeyQ") onPickOrder("follow");
@@ -1777,7 +2000,25 @@ function bindInput(){
 
   bindTouch();
 
+  function syncMuteBtn(){
+    const m = Sound.isMuted();
+    const ico = m ? "🔇" : "🔊";
+    const b1 = $("muteBtn"); if(b1) b1.textContent = ico;
+    const b2 = $("muteMenu"); if(b2) b2.textContent = ico + (m ? " 音效：关" : " 音效：开");
+  }
+  function toggleMute(){
+    Sound.ensure();
+    Sound.setMuted(!Sound.isMuted());
+    syncMuteBtn();
+    if(!Sound.isMuted()) Sound.uiClick();
+  }
+  const muteBtn = $("muteBtn"), muteMenu = $("muteMenu");
+  if(muteBtn) muteBtn.addEventListener("click", toggleMute);
+  if(muteMenu) muteMenu.addEventListener("click", toggleMute);
+  syncMuteBtn();
+
   startBtn.addEventListener("click", ()=>{
+    Sound.ensure(); Sound.uiClick();
     startChapter(Campaign.save.unlocked);
   });
   document.addEventListener("pointerlockchange", ()=>{
@@ -1791,11 +2032,11 @@ function bindInput(){
     }
   });
 
-  $("endNext").addEventListener("click", ()=>{ startChapter(Campaign.chapter+1); });
-  $("endRetry").addEventListener("click", ()=>{ startChapter(Campaign.chapter); });
-  $("endMenu").addEventListener("click", ()=>{ backToMenu(); });
-  $("introSkip").addEventListener("click", ()=>{ finishIntro(); });
-  $("dlgSkip").addEventListener("click", ()=>{ _dlgClose(); });
+  $("endNext").addEventListener("click", ()=>{ Sound.ensure(); Sound.uiClick(); startChapter(Campaign.chapter+1); });
+  $("endRetry").addEventListener("click", ()=>{ Sound.ensure(); Sound.uiClick(); startChapter(Campaign.chapter); });
+  $("endMenu").addEventListener("click", ()=>{ Sound.uiClick(); backToMenu(); });
+  $("introSkip").addEventListener("click", ()=>{ Sound.ensure(); Sound.uiClick(); finishIntro(); });
+  $("dlgSkip").addEventListener("click", ()=>{ Sound.uiClick(); _dlgClose(); });
   $("dlgText").addEventListener("click", ()=>{ if(Campaign.dlg.active) _dlgNext(); });
 
   if(IS_TOUCH){
@@ -1833,7 +2074,7 @@ function renderMenu(){
     const btn = document.createElement("button");
     btn.className = "chapter-btn" + (unlocked ? " unlocked" : " locked") + (done ? " cleared" : "");
     btn.innerHTML = `<span>${ch.name}</span><span class="ch-st">${done ? "✓ 已通关" : (unlocked ? "可进入" : "🔒 未解锁")}</span>`;
-    if(unlocked){ btn.addEventListener("click", ()=> startChapter(i)); }
+    if(unlocked){ btn.addEventListener("click", ()=>{ Sound.ensure(); Sound.uiClick(); startChapter(i); }); }
     list.appendChild(btn);
   });
   startBtn.textContent = allClear ? "重温战役" : (cleared === 0 ? "点击进入战场" : "继续战役");
@@ -1913,7 +2154,7 @@ function bindTouch(){
   lookZone.addEventListener("touchcancel", releaseLook);
 
   btnFire.addEventListener("touchstart", e=>{
-    e.preventDefault(); btnFire.classList.add("pressed"); fireHeld = true; playerShoot();
+    e.preventDefault(); Sound.ensure(); btnFire.classList.add("pressed"); fireHeld = true; playerShoot();
   }, {passive:false});
   const endFire = e=>{ e.preventDefault(); btnFire.classList.remove("pressed"); fireHeld = false; };
   btnFire.addEventListener("touchend", endFire);
