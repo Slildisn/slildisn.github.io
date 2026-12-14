@@ -133,6 +133,7 @@
   .order-opt{ pointer-events:auto; border:1px solid rgba(255,215,106,.35); background:rgba(30,28,20,.5);
     color:#e8ecf5; border-radius:8px; padding:9px 12px; font-family:inherit; font-size:13px; text-align:left; }
   .order-opt.on{ color:#ffd76a; border-color:rgba(255,215,106,.8); background:rgba(120,30,30,.4); }
+  .order-opt.cancel{ color:#9aa2b8; border-style:dashed; border-color:rgba(154,162,184,.4); background:rgba(20,22,32,.4); }
   #btnFire.pressed{ background:rgba(255,215,106,.85); color:#111; }
   #btnFlash.on{ background:rgba(255,215,106,.85); color:#111; }
 
@@ -158,7 +159,7 @@
     #btnReload{ right:calc(env(safe-area-inset-right,0px) + 100px); bottom:calc(env(safe-area-inset-bottom,0px) + 44px); width:50px; height:50px; }
     #btnFlash{ right:calc(env(safe-area-inset-right,0px) + 22px); bottom:calc(env(safe-area-inset-bottom,0px) + 72px); width:50px; height:50px; }
     #btnOrder{ right:calc(env(safe-area-inset-right,0px) + 100px); bottom:calc(env(safe-area-inset-bottom,0px) + 110px); width:50px; height:50px; }
-    #orderMenu{ right:calc(env(safe-area-inset-right,0px) + 100px); bottom:calc(env(safe-area-inset-bottom,0px) + 168px); min-width:116px; }
+    #orderMenu{ right:calc(env(safe-area-inset-right,0px) + 100px); bottom:calc(env(safe-area-inset-bottom,0px) + 140px); min-width:116px; }
   }
 
   /* 竖屏旋转提示 */
@@ -282,7 +283,7 @@
     <div>残余 <b id="remain">0</b></div>
     <div id="ammo"><b id="mag">30</b> / <span id="reserve">∞</span></div>
   </div>
-  <div id="kbdHint">WASD 移动 · 鼠标 视角 · 左键 射击 · 空格 跳跃 · R 装填 · F 手电 · Q 跟随 · E 进攻</div>
+  <div id="kbdHint">WASD 移动 · 鼠标 视角 · 左键 射击 · 空格 跳跃 · R 装填 · F 手电 · Q 跟随 · E 进攻 · Esc 取消</div>
 
   <div id="touchControls">
     <div id="lookZone"></div>
@@ -296,6 +297,7 @@
     <div id="orderMenu">
       <button id="orderFollow" class="order-opt on">紧随队友</button>
       <button id="orderAssault" class="order-opt">全队进攻</button>
+      <button id="orderCancel" class="order-opt cancel">取消指令</button>
     </div>
     <button id="btnFire" class="touchbtn">射击</button>
   </div>
@@ -312,8 +314,8 @@
       <div class="row"><span class="nm">小凯 · 极客黑客</span>：辅助位，中等输出，肃清一波后黑入安全门、加快冷却。</div>
     </div>
     <div class="keys">
-      W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　空格 — 跳跃　·　R — 装填　·　F — 手电　·　Q — 跟随　·　E — 进攻　·　Shift — 奔跑<br>
-      对话与开场字幕可点击跳过；指令可让队友紧随或全队进攻；队友倒地后不再作战，撑到接应点撤离。
+      W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　空格 — 跳跃　·　R — 装填　·　F — 手电　·　Q — 跟随　·　E — 进攻　·　Esc — 取消　·　Shift — 奔跑<br>
+      对话与开场字幕可点击跳过；指令可让队友紧随或全队进攻，再点同条指令或双击指令键即可取消；队友倒地后不再作战，撑到接应点撤离。
     </div>
     <div id="result"></div>
     <button id="startBtn">点击进入战场</button>
@@ -1163,6 +1165,20 @@ function setOrder(order){
   const menu = $("orderMenu"); if(menu) menu.classList.remove("open");
   showOrderToast(order === "assault" ? "全队进攻，压上！" : "紧随队友，跟紧我");
 }
+// 取消指令：回到默认跟随编队，清除高亮
+function clearOrder(){
+  allyOrder = "follow";
+  const f = $("orderFollow"), a = $("orderAssault");
+  if(f) f.classList.add("on"); if(a) a.classList.remove("on");
+  const bo = $("btnOrder"); if(bo) bo.textContent = "指令";
+  const menu = $("orderMenu"); if(menu) menu.classList.remove("open");
+  showOrderToast("已取消指令，队友跟随编队");
+}
+// 再点一次当前生效的同条指令即取消（toggle）
+function onPickOrder(order){
+  if(allyOrder === order){ clearOrder(); return; }
+  setOrder(order);
+}
 
 function damageZombie(zmb, dmg, point){
   if(zmb.dead) return;
@@ -1609,8 +1625,9 @@ function bindInput(){
     keys[e.code] = true;
     if(e.code === "KeyR") startReload();
     if(e.code === "KeyF") toggleFlashlight();
-    if(e.code === "KeyQ") setOrder("follow");
-    if(e.code === "KeyE") setOrder("assault");
+    if(e.code === "KeyQ") onPickOrder("follow");
+    if(e.code === "KeyE") onPickOrder("assault");
+    if(e.code === "Escape") clearOrder();
     if(e.code === "Space"){
       e.preventDefault();
       if(Campaign.phase === "intro"){ finishIntro(); return; }
@@ -1748,11 +1765,17 @@ function bindTouch(){
   btnFlash.addEventListener("touchstart", e=>{ e.preventDefault(); toggleFlashlight(); }, {passive:false});
   btnJump.addEventListener("touchstart", e=>{ e.preventDefault(); doJump(); }, {passive:false});
 
+  let lastOrderTap = 0;
   $("btnOrder").addEventListener("touchstart", e=>{
-    e.preventDefault(); $("orderMenu").classList.toggle("open");
+    e.preventDefault();
+    const now = Date.now();
+    if(now - lastOrderTap < 300){ lastOrderTap = 0; clearOrder(); return; } // 双击圆键：取消指令
+    lastOrderTap = now;
+    $("orderMenu").classList.toggle("open");
   }, {passive:false});
-  $("orderFollow").addEventListener("touchstart", e=>{ e.preventDefault(); setOrder("follow"); }, {passive:false});
-  $("orderAssault").addEventListener("touchstart", e=>{ e.preventDefault(); setOrder("assault"); }, {passive:false});
+  $("orderFollow").addEventListener("touchstart", e=>{ e.preventDefault(); onPickOrder("follow"); }, {passive:false});
+  $("orderAssault").addEventListener("touchstart", e=>{ e.preventDefault(); onPickOrder("assault"); }, {passive:false});
+  $("orderCancel").addEventListener("touchstart", e=>{ e.preventDefault(); clearOrder(); }, {passive:false});
 }
 
 // ---------- 结束 ----------
