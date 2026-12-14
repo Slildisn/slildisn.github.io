@@ -22,26 +22,37 @@
 
   .panel{ position:absolute; background:var(--panel); border:1px solid var(--line);
     border-radius:8px; padding:10px 12px; max-width:46vw; box-sizing:border-box; }
-  /* 左上：主角 + 三名队友，四行独立血条 */
+  /* 左下：四人血条面板（L4D 经典位置，摇杆上方，深色半透明） */
   #status{ left:calc(env(safe-area-inset-left,0px) + 16px);
-    top:calc(env(safe-area-inset-top,0px) + 16px); min-width:232px;
-    display:flex; flex-direction:column; gap:8px; }
+    bottom:calc(env(safe-area-inset-bottom,0px) + 158px); min-width:216px;
+    background:rgba(10,12,20,.72); border:1px solid rgba(120,132,170,.35);
+    padding:8px 10px; display:flex; flex-direction:column; gap:5px; }
   .hp-row{ display:flex; align-items:center; gap:7px; }
+  .hp-row.lead .hp-label{ color:#ffd76a; font-weight:bold; }
   .hp-ava{ flex:0 0 22px; width:22px; height:22px; border-radius:5px;
     display:flex; align-items:center; justify-content:center;
     font-size:12px; font-weight:bold; color:#111; border:1px solid rgba(255,255,255,.25); }
-  .hp-label{ font-size:13px; color:#e8ecf5; width:44px; flex:0 0 44px;
+  .hp-label{ font-size:13px; color:#e8ecf5; width:52px; flex:0 0 52px;
     text-shadow:0 1px 2px #000; }
+  .hp-label .you{ font-size:10px; color:#ffd76a; margin-left:3px; }
   .hpbar{ flex:1; height:11px; background:#222638; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
-  .hpfill{ height:100%; width:100%; background:var(--hp); transition:width .15s; }
-  .hpfill.mate{ background:#7fd6a0; }
+  .hpfill{ height:100%; width:100%; transition:width .15s; }
+  .hpfill.st-full{ background:#57e389; }
+  .hpfill.st-hurt{ background:#ffd76a; }
+  .hpfill.st-crit{ background:#ff5a5a; }
+  .hpfill.st-down{ background:#6b7180; }
   .hp-num{ font-size:14px; width:34px; text-align:right; flex:0 0 34px; color:#fff;
     text-shadow:0 1px 2px #000; }
   #top{ right:calc(env(safe-area-inset-right,0px) + 16px);
     top:calc(env(safe-area-inset-top,0px) + 16px); text-align:right; font-size:15px; line-height:1.7; }
-  #ammo{ right:calc(env(safe-area-inset-right,0px) + 150px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 150px); text-align:right; font-size:18px; }
+  #ammo{ right:calc(env(safe-area-inset-right,0px) + 16px);
+    top:calc(env(safe-area-inset-top,0px) + 126px); text-align:right; font-size:18px; }
   #ammo b{ font-size:26px; }
+  /* 桌面端键鼠提示（触屏设备隐藏） */
+  #kbdHint{ position:absolute; left:50%; bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
+    transform:translateX(-50%); font-size:12px; color:#8b93ad; letter-spacing:1px;
+    text-shadow:0 1px 2px #000; display:none; white-space:nowrap; }
+  body:not(.touch) #kbdHint{ display:block; }
   /* 清场中央横幅 */
   #clearNotice{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) scale(.9);
     opacity:0; pointer-events:none; z-index:17; font-size:32px; letter-spacing:4px; color:#ffd76a;
@@ -101,16 +112,27 @@
   .touchbtn{ position:absolute; pointer-events:auto; border-radius:50%; border:2px solid rgba(255,215,106,.6);
     background:rgba(30,28,20,.45); color:#ffd76a; font-family:inherit; display:flex; align-items:center;
     justify-content:center; touch-action:none; }
-  #btnFire{ right:calc(env(safe-area-inset-right,0px) + 22px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 20px); width:90px; height:90px; font-size:16px; }
-  #btnReload{ right:calc(env(safe-area-inset-right,0px) + 124px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 76px); width:54px; height:54px; font-size:13px; }
-  #btnFlash{ right:calc(env(safe-area-inset-right,0px) + 124px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 140px); width:54px; height:54px; font-size:13px; }
+  /* 开火键：左上角圆形主按钮，避开顶部安全区与准星 */
+  #btnFire{ left:calc(env(safe-area-inset-left,0px) + 22px);
+    top:calc(env(safe-area-inset-top,0px) + 20px); width:92px; height:92px; font-size:17px;
+    border-color:rgba(255,215,106,.9); background:rgba(120,30,30,.5); }
+  /* 右侧功能键：竖向排列，互不遮挡 */
+  #btnReload{ right:calc(env(safe-area-inset-right,0px) + 22px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 96px); width:56px; height:56px; font-size:13px; }
+  #btnFlash{ right:calc(env(safe-area-inset-right,0px) + 22px);
+    bottom:calc(env(safe-area-inset-bottom,0px) + 162px); width:56px; height:56px; font-size:13px; }
   #btnJump{ right:calc(env(safe-area-inset-right,0px) + 22px);
-    bottom:calc(env(safe-area-inset-bottom,0px) + 124px); width:54px; height:54px; font-size:13px; }
+    bottom:calc(env(safe-area-inset-bottom,0px) + 20px); width:60px; height:60px; font-size:13px; }
   #btnFire.pressed{ background:rgba(255,215,106,.85); color:#111; }
   #btnFlash.on{ background:rgba(255,215,106,.85); color:#111; }
+
+  /* 横屏矮视口：压缩血条面板与开火键，保证面板与摇杆错开 */
+  @media (max-height:520px){
+    #status{ min-width:186px; gap:3px; padding:6px 8px; }
+    .hp-label{ width:46px; font-size:12px; }
+    .hp-num{ font-size:13px; width:30px; flex:0 0 30px; }
+    #btnFire{ width:72px; height:72px; font-size:15px; }
+  }
 
   /* 竖屏旋转提示 */
   #rotateHint{ position:fixed; inset:0; z-index:30; display:none; flex-direction:column;
@@ -202,28 +224,28 @@
   <div id="radioBar"></div>
   <div id="clearNotice">防线已守住</div>
   <div id="status" class="panel">
-    <div class="hp-row">
+    <div class="hp-row lead">
       <span class="hp-ava" id="hpAva">秦</span>
-      <span class="hp-label">秦野</span>
-      <div class="hpbar"><div class="hpfill" id="hpfill"></div></div>
+      <span class="hp-label">秦野<span class="you">YOU</span></span>
+      <div class="hpbar"><div class="hpfill st-full" id="hpfill"></div></div>
       <span class="hp-num" id="hptext">100</span>
     </div>
     <div class="hp-row">
       <span class="hp-ava" id="mate1ava">琳</span>
       <span class="hp-label">阿琳</span>
-      <div class="hpbar"><div class="hpfill mate" id="mate1fill"></div></div>
+      <div class="hpbar"><div class="hpfill st-full" id="mate1fill"></div></div>
       <span class="hp-num" id="mate1hp">100</span>
     </div>
     <div class="hp-row">
       <span class="hp-ava" id="mate2ava">陈</span>
       <span class="hp-label">老陈</span>
-      <div class="hpbar"><div class="hpfill mate" id="mate2fill"></div></div>
+      <div class="hpbar"><div class="hpfill st-full" id="mate2fill"></div></div>
       <span class="hp-num" id="mate2hp">160</span>
     </div>
     <div class="hp-row">
       <span class="hp-ava" id="mate3ava">凯</span>
       <span class="hp-label">小凯</span>
-      <div class="hpbar"><div class="hpfill mate" id="mate3fill"></div></div>
+      <div class="hpbar"><div class="hpfill st-full" id="mate3fill"></div></div>
       <span class="hp-num" id="mate3hp">90</span>
     </div>
   </div>
@@ -233,6 +255,7 @@
     <div>残余 <b id="remain">0</b></div>
   </div>
   <div id="ammo" class="panel"><b id="mag">30</b> / <span id="reserve">∞</span></div>
+  <div id="kbdHint">WASD 移动 · 鼠标 视角 · 左键 射击 · 空格 跳跃 · R 装填 · F 手电</div>
 
   <div id="touchControls">
     <div id="lookZone"></div>
@@ -1493,17 +1516,27 @@ function updateWaves(dt){
 
 // ---------- HUD ----------
 function updateHUD(){
-  const setHp = (fill, num, hp, max)=>{
+  // 血条按最大血量比例填充；健康绿 / 受伤黄 / 濒死红 / 倒地灰
+  const setState = (fill, num, hp, max, down)=>{
     const pct = Math.max(0, Math.min(100, hp/max*100));
     $(fill).style.width = pct + "%";
     $(num).textContent = Math.max(0, Math.round(hp));
+    const el = $(fill);
+    el.classList.remove("st-full","st-hurt","st-crit","st-down");
+    let cls;
+    if(down) cls = "st-down";
+    else if(pct >= 60) cls = "st-full";
+    else if(pct >= 30) cls = "st-hurt";
+    else cls = "st-crit";
+    el.classList.add(cls);
   };
-  setHp("hpfill", "hptext", player.hp, 100);
+  setState("hpfill", "hptext", player.hp, 100, false);
+  const leadAva = $("hpAva"); if(leadAva) leadAva.style.background = squadById("leader").color;
   const fillIds = ["mate1fill","mate2fill","mate3fill"];
   const numIds   = ["mate1hp","mate2hp","mate3hp"];
   const avaIds   = ["mate1ava","mate2ava","mate3ava"];
   allies.forEach((a,i)=>{
-    setHp(fillIds[i], numIds[i], a.hp, a.hpMax);
+    setState(fillIds[i], numIds[i], a.hp, a.hpMax, a.down);
     const ava = $(avaIds[i]);
     if(ava){ const cfg = squadById(a.id); if(cfg) ava.style.background = cfg.color; }
   });
