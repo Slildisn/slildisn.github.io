@@ -165,7 +165,7 @@
     #btnFire{ left:calc(env(safe-area-inset-left,0px) + 16px);
       top:calc(env(safe-area-inset-top,0px) + 14px); width:56px; height:56px; font-size:14px; }
     #status{ min-width:176px; gap:2px; padding:6px 8px;
-      bottom:calc(env(safe-area-inset-bottom,0px) + 122px); }
+      top:calc(env(safe-area-inset-top,0px) + 78px); bottom:auto; }
     .hp-ava{ flex:0 0 19px; width:19px; height:19px; font-size:11px; }
     .hp-label{ width:44px; font-size:12px; }
     .hpbar{ height:9px; }
@@ -212,6 +212,9 @@
   #medNotice[data-tone="good"]{ color:#7dffb0; }
   #rescueHint{ position:absolute; left:50%; top:36%; transform:translateX(-50%); font-size:14px; color:#b8f5d8;
     background:rgba(8,12,18,.65); border:1px solid rgba(120,220,160,.45); border-radius:8px; padding:5px 12px;
+    opacity:0; transition:opacity .2s; z-index:30; white-space:nowrap; }
+  #objectiveHint{ position:absolute; left:50%; top:44%; transform:translateX(-50%); font-size:15px; color:#9fe6ff;
+    background:rgba(8,14,22,.66); border:1px solid rgba(102,217,255,.45); border-radius:8px; padding:6px 14px;
     opacity:0; transition:opacity .2s; z-index:30; white-space:nowrap; }
   .dmg-num{ position:absolute; color:#ffd76a; font-size:14px; font-weight:bold; text-shadow:0 1px 2px #000;
     pointer-events:none; animation:floatUp .7s ease-out forwards; }
@@ -300,6 +303,7 @@
   <div id="clearNotice">防线已守住</div>
   <div id="medNotice"></div>
   <div id="rescueHint"></div>
+  <div id="objectiveHint"></div>
   <div id="status" class="panel">
     <div class="hp-row lead">
       <span class="hp-ava" id="hpAva">秦</span>
@@ -423,7 +427,7 @@
 </div>
 
 <script src="https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script type="application/json" id="campaign-data">{"meta":{"title":"像素余烬：死寂防线 · 求生致敬战役","version":"2.0.0","note":"改文案/数值只动本文件；HTML 内联副本需与本文件保持一致。"},"squad":[{"id":"leader","name":"秦野","role":"突击队长","tag":"输出","color":"#e05a5a","accent":"#ffd76a","catchphrase":"跟紧我，别落单。","safehouseLine":"先喘口气，下一段路我来开路。","desc":"队伍的主心骨，正面顶住尸潮，是全队的火力输出核心。"},{"id":"healer","name":"阿琳","role":"战地护士","tag":"医疗","color":"#5ad6a0","accent":"#b8f5d8","catchphrase":"受伤的先退到我身后。","safehouseLine":"急救包我都备着，先处理伤口。","desc":"战地护士，缓慢自愈并优先治疗附近（5 米内）血量比例最低的队友（包括秦野）；会冲去救援倒地队友，消耗医疗包复活阵亡队友（有冷却与每波次数上限）；她倒地或阵亡时其他队友和主角也能靠近救起/复活（恢复 40%~45% 血量，受冷却与每波上限约束）。"},{"id":"tank","name":"老陈","role":"重装老兵","tag":"肉盾","color":"#c98a4a","accent":"#ffd0a0","catchphrase":"你们躲我后面。","safehouseLine":"防线我来顶，你们只管输出。","desc":"退伍老兵，护甲厚重、血量最高，习惯顶在队伍最前方吸引火力。"},{"id":"support","name":"小凯","role":"极客黑客","tag":"辅助","color":"#5aa6d9","accent":"#b8e0f5","catchphrase":"门和系统我来破解。","safehouseLine":"安全门我黑开了，快走。","desc":"退役黑客，输出中等；肃清一波后会黑入安全门、加快全队技能冷却。"},{"id":"radio","name":"林晚","role":"无线电撤离指挥官","tag":"指挥","color":"#7fd6a0","accent":"#c0f0d8","catchphrase":"收到，坐标已标记。","safehouseLine":"安全屋坐标发你们了，快进去。","desc":"后方指挥中心的撤离指挥官 NPC，不随队作战，通过无线电通报路线、尸潮动向与撤离接应点，全队听她的指令行动。"}],"specials":[{"id":"spitter","name":"喷吐者","ability":"spit","skin":"#7a8a4a","cloth":"#3e4a2a","sx":0.95,"sy":1,"hpMul":0.9,"speedMul":1,"dmg":6,"dmgAlly":8,"triggerWave":2,"desc":"远距离喷吐酸液，在地面留下灼烧区域，踩上去持续掉血。"},{"id":"drafter","name":"拖拽者","ability":"drag","skin":"#6a5a6a","cloth":"#3a2f3a","sx":1.1,"sy":1,"hpMul":1.1,"speedMul":0.8,"dmg":10,"dmgAlly":12,"triggerWave":3,"desc":"近身扑抱拖拽，缠住目标并拖慢移动，需要尽快挣脱。"},{"id":"pouncer","name":"扑跃者","ability":"pounce","skin":"#8a7a5a","cloth":"#4a3a2a","sx":0.85,"sy":1.05,"hpMul":0.8,"speedMul":1.5,"dmg":8,"dmgAlly":9,"triggerWave":2,"desc":"助跑后远距离扑跃，直接扑到目标身上造成重击。"},{"id":"quiet","name":"静默者","ability":"stealth","skin":"#5a6a6a","cloth":"#2a3030","sx":0.9,"sy":1.05,"hpMul":0.9,"speedMul":1.2,"dmg":9,"dmgAlly":10,"triggerWave":3,"desc":"半透明隐身悄悄逼近，贴身时才显形突袭。"},{"id":"giant","name":"重装巨怪","ability":"tank","skin":"#4a5a3a","cloth":"#26221e","sx":1.5,"sy":1.25,"hpMul":3.2,"speedMul":0.6,"dmg":18,"dmgAlly":20,"triggerWave":4,"desc":"血厚皮糙的巨型感染者，近战重击毁灭性高，优先集火。"}],"chapters":[{"id":"ch1","name":"第一章 · 城郊突围","subtitle":"封锁线外的废弃街区","color":"#ffd76a","brief":"疫情爆发后的第七天。你们顺着废弃街区一路后撤，身后是源源不断的尸潮。前方南端有一间接应的安全屋，穿过去，活着进去。","objective":"挺过尸潮，抵达南端安全屋","wavesToClear":3,"safehouse":{"x":0,"z":-23,"radius":3,"label":"安全屋","lines":[{"who":"radio","text":"安全屋就在你们正前方，进门就算脱离接触。"},{"who":"healer","text":"门我来守，你们先进去！"}]},"specials":["spitter","pouncer"],"introLines":[{"who":"leader","text":"都检查好武器，跟紧我。"},{"who":"tank","text":"后路我看着，前面交给你。"}],"endLines":[{"who":"radio","text":"收到，全员进入安全屋，第一章安全。"}]},{"id":"ch2","name":"第二章 · 商业街废墟","subtitle":"翻倒的店铺与翻覆的车辆","color":"#9fd0ff","brief":"穿过街区是一条商业街，商铺残破、车辆横陈。巷子里藏着更难缠的感染者，小心别被拖进死角。","objective":"清出商业街，找到下一处撤离点","wavesToClear":4,"safehouse":{"x":0,"z":-23,"radius":3,"label":"撤离点","lines":[{"who":"radio","text":"撤离点标记好了，注意两侧店铺里的东西。"}]},"specials":["spitter","pouncer","drafter","quiet"],"introLines":[{"who":"leader","text":"商业街地形乱，互相照应。"}],"endLines":[{"who":"radio","text":"全员抵达撤离点，继续下一段。"}]},{"id":"ch3","name":"第三章 · 大桥封锁线","subtitle":"断桥之上的最后防线","color":"#c0f0d8","brief":"通往城外的大桥被路障封死，风很大，视野很糟。有巨型感染者在桥上游荡，保持距离，集火击破。","objective":"突破大桥封锁线","wavesToClear":4,"safehouse":{"x":0,"z":-23,"radius":3,"label":"桥头避难所","lines":[{"who":"radio","text":"桥头避难所到了，巨怪别硬拼，拉开距离打。"}]},"specials":["drafter","quiet","pouncer","giant"],"introLines":[{"who":"tank","text":"桥上风大，听我口令再推进。"}],"endLines":[{"who":"radio","text":"通过封锁线，离城外不远了。"}]},{"id":"ch4","name":"第四章 · 终局撤离","subtitle":"最后的接应点","color":"#ff9a9a","brief":"最后一段路。尸潮会比之前任何一波都密，特感也会倾巢而出。撑到接应点，活着撤离。","objective":"死守到接应点撤离","wavesToClear":5,"safehouse":{"x":0,"z":-23,"radius":3,"label":"接应点","lines":[{"who":"radio","text":"接应点就在前方，坚持住！"}]},"specials":["spitter","drafter","pouncer","quiet","giant"],"introLines":[{"who":"leader","text":"最后一程，谁都别倒下。"}],"endLines":[{"who":"radio","text":"全员登船，撤离成功——你们撑到了最后。"}]}]}</script>
+<script type="application/json" id="campaign-data">{"meta":{"title":"像素余烬：死寂防线 · 求生致敬战役","version":"2.0.0","note":"改文案/数值只动本文件；HTML 内联副本需与本文件保持一致。"},"squad":[{"id":"leader","name":"秦野","role":"突击队长","tag":"输出","color":"#e05a5a","accent":"#ffd76a","catchphrase":"跟紧我，别落单。","safehouseLine":"先喘口气，下一段路我来开路。","desc":"队伍的主心骨，正面顶住尸潮，是全队的火力输出核心。"},{"id":"healer","name":"阿琳","role":"战地护士","tag":"医疗","color":"#5ad6a0","accent":"#b8f5d8","catchphrase":"受伤的先退到我身后。","safehouseLine":"急救包我都备着，先处理伤口。","desc":"战地护士，缓慢自愈并优先治疗附近（5 米内）血量比例最低的队友（包括秦野）；会冲去救援倒地队友，消耗医疗包复活阵亡队友（有冷却与每波次数上限）；她倒地或阵亡时其他队友和主角也能靠近救起/复活（恢复 40%~45% 血量，受冷却与每波上限约束）。"},{"id":"tank","name":"老陈","role":"重装老兵","tag":"肉盾","color":"#c98a4a","accent":"#ffd0a0","catchphrase":"你们躲我后面。","safehouseLine":"防线我来顶，你们只管输出。","desc":"退伍老兵，护甲厚重、血量最高，习惯顶在队伍最前方吸引火力。"},{"id":"support","name":"小凯","role":"极客黑客","tag":"辅助","color":"#5aa6d9","accent":"#b8e0f5","catchphrase":"门和系统我来破解。","safehouseLine":"安全门我黑开了，快走。","desc":"退役黑客，输出中等；肃清一波后会黑入安全门、加快全队技能冷却。"},{"id":"radio","name":"林晚","role":"无线电撤离指挥官","tag":"指挥","color":"#7fd6a0","accent":"#c0f0d8","catchphrase":"收到，坐标已标记。","safehouseLine":"安全屋坐标发你们了，快进去。","desc":"后方指挥中心的撤离指挥官 NPC，不随队作战，通过无线电通报路线、尸潮动向与撤离接应点，全队听她的指令行动。"}],"specials":[{"id":"spitter","name":"喷吐者","ability":"spit","skin":"#7a8a4a","cloth":"#3e4a2a","sx":0.95,"sy":1,"hpMul":0.9,"speedMul":1,"dmg":6,"dmgAlly":8,"triggerWave":2,"desc":"远距离喷吐酸液，在地面留下灼烧区域，踩上去持续掉血。"},{"id":"drafter","name":"拖拽者","ability":"drag","skin":"#6a5a6a","cloth":"#3a2f3a","sx":1.1,"sy":1,"hpMul":1.1,"speedMul":0.8,"dmg":10,"dmgAlly":12,"triggerWave":3,"desc":"近身扑抱拖拽，缠住目标并拖慢移动，需要尽快挣脱。"},{"id":"pouncer","name":"扑跃者","ability":"pounce","skin":"#8a7a5a","cloth":"#4a3a2a","sx":0.85,"sy":1.05,"hpMul":0.8,"speedMul":1.5,"dmg":8,"dmgAlly":9,"triggerWave":2,"desc":"助跑后远距离扑跃，直接扑到目标身上造成重击。"},{"id":"quiet","name":"静默者","ability":"stealth","skin":"#5a6a6a","cloth":"#2a3030","sx":0.9,"sy":1.05,"hpMul":0.9,"speedMul":1.2,"dmg":9,"dmgAlly":10,"triggerWave":3,"desc":"半透明隐身悄悄逼近，贴身时才显形突袭。"},{"id":"giant","name":"重装巨怪","ability":"tank","skin":"#4a5a3a","cloth":"#26221e","sx":1.5,"sy":1.25,"hpMul":3.2,"speedMul":0.6,"dmg":18,"dmgAlly":20,"triggerWave":4,"desc":"血厚皮糙的巨型感染者，近战重击毁灭性高，优先集火。"}],"chapters":[{"id":"ch1","name":"第一章 · 死寂街区","subtitle":"L 形街区 · 小巷 · 公寓入口","color":"#ffd76a","brief":"疫情爆发后的第七天。你们从死寂街区入口出发：沿横街一路向东，穿过小巷与报废车辆，再拐进竖街向北，找到公寓入口。清掉沿路尸潮后，启动入口的应急闸门——警报会引来最后一波尸潮，顶住它，再带着队伍进入公寓安全屋。","objective":"推进街区，启动公寓应急闸门，击退尸潮后进入安全屋","wavesToClear":2,"safehouse":{"x":5,"z":-22,"radius":2.4,"label":"公寓安全屋","lines":[{"who":"radio","text":"安全屋就在你们正前方，进门就算脱离接触。"},{"who":"healer","text":"门我来守，你们先进去！"}]},"specials":["spitter","pouncer"],"introLines":[{"who":"leader","text":"都检查好武器，跟紧我。"},{"who":"tank","text":"后路我看着，前面交给你。"}],"endLines":[{"who":"radio","text":"收到，全员进入安全屋，第一章安全。"}]},{"id":"ch2","name":"第二章 · 商业街废墟","subtitle":"翻倒的店铺与翻覆的车辆","color":"#9fd0ff","brief":"穿过街区是一条商业街，商铺残破、车辆横陈。巷子里藏着更难缠的感染者，小心别被拖进死角。","objective":"清出商业街，找到下一处撤离点","wavesToClear":4,"safehouse":{"x":0,"z":-23,"radius":3,"label":"撤离点","lines":[{"who":"radio","text":"撤离点标记好了，注意两侧店铺里的东西。"}]},"specials":["spitter","pouncer","drafter","quiet"],"introLines":[{"who":"leader","text":"商业街地形乱，互相照应。"}],"endLines":[{"who":"radio","text":"全员抵达撤离点，继续下一段。"}]},{"id":"ch3","name":"第三章 · 大桥封锁线","subtitle":"断桥之上的最后防线","color":"#c0f0d8","brief":"通往城外的大桥被路障封死，风很大，视野很糟。有巨型感染者在桥上游荡，保持距离，集火击破。","objective":"突破大桥封锁线","wavesToClear":4,"safehouse":{"x":0,"z":-23,"radius":3,"label":"桥头避难所","lines":[{"who":"radio","text":"桥头避难所到了，巨怪别硬拼，拉开距离打。"}]},"specials":["drafter","quiet","pouncer","giant"],"introLines":[{"who":"tank","text":"桥上风大，听我口令再推进。"}],"endLines":[{"who":"radio","text":"通过封锁线，离城外不远了。"}]},{"id":"ch4","name":"第四章 · 终局撤离","subtitle":"最后的接应点","color":"#ff9a9a","brief":"最后一段路。尸潮会比之前任何一波都密，特感也会倾巢而出。撑到接应点，活着撤离。","objective":"死守到接应点撤离","wavesToClear":5,"safehouse":{"x":0,"z":-23,"radius":3,"label":"接应点","lines":[{"who":"radio","text":"接应点就在前方，坚持住！"}]},"specials":["spitter","drafter","pouncer","quiet","giant"],"introLines":[{"who":"leader","text":"最后一程，谁都别倒下。"}],"endLines":[{"who":"radio","text":"全员登船，撤离成功——你们撑到了最后。"}]}]}</script>
 <script>
 /* ============================================================
    尸潮防线 · 写实 3D 第一人称丧尸生存原型
@@ -451,7 +455,7 @@ const STICK_R = 48;
 
 // 障碍物碰撞：circle（立柱/油桶/木箱）+ rect（残垣/车辆/路障，AABB 最近点推挤）
 // 布局：一条纵深主街（x∈[-4.5,4.5]），两侧 L4D 式损毁建筑残垣，路边车辆与混凝土路障交错
-const obstacles = [
+const LEGACY_OBSTACLES = [
   // 左侧建筑残垣（带缺口巷道）
   { kind:"rect", render:"ruin", x:-11, z:-15, hw:4.5, hd:0.6 },
   { kind:"rect", render:"ruin", x:-11, z: -5, hw:3.0, hd:0.6 },
@@ -498,6 +502,131 @@ const obstacles = [
   { kind:"rect", render:"car", x:-2.6, z: 13.5, hw:1.2, hd:2.0 },
   { kind:"rect", render:"car", x: 2.2, z:-15.0, hw:1.2, hd:2.0 }
 ];
+let obstacles = LEGACY_OBSTACLES;
+let currentMap = null, mapGroup = null, objectiveBeacon = null;
+const objectiveState = { done:false, holdT:0 };
+const MAP_DEFS = {};
+const CHAPTER_TINTS = {
+  ch1: { sky:0x121a24, fog:0x121a24, ground:"#2c333d", wall:"#3a4654", wall2:"#4a5866" },
+  ch2: { sky:0x151a0e, fog:0x151a0e, ground:"#3b3a2c", wall:"#353a28", wall2:"#444a33" },
+  ch3: { sky:0x1a1024, fog:0x1a1024, ground:"#2c2233", wall:"#3a2e44", wall2:"#4a3a58" },
+  ch4: { sky:0x1f1210, fog:0x1f1210, ground:"#3a2a24", wall:"#42302a", wall2:"#54382e" }
+};
+// 旧正方形街道（二三、四章暂用，第一章验收后再逐章替换）
+const LEGACY_MAP = {
+  id:"legacy", legacy:true,
+  palette:{ sky:0x14161c, fog:0x14161c, ground:"#474136", wall:"#4a4a48", wall2:"#5a5348" },
+  start:{ x:0, z:6, yaw:Math.PI },
+  safehouse:{ x:0, z:-23, radius:3, doorX:0, doorZ:-23 },
+  obstacles: LEGACY_OBSTACLES,
+  zones:[
+    { x:0, z:0, w:9, d:WORLD*2, color:"#38362f" },
+    { x:-7.5, z:0, w:6, d:WORLD*2, color:"#4a4740" },
+    { x:7.5, z:0, w:6, d:WORLD*2, color:"#4a4740" }
+  ],
+  lights:[
+    { x:8.5, z:-7, color:0xffc988, i:0.85, d:16, h:4.0 },
+    { x:-8.5, z:10, color:0xffc988, i:0.85, d:16, h:4.0 }
+  ],
+  emergency:[
+    { x:-WORLD+0.7, z:-16, color:0xff6a55, i:0.5, d:9, h:2.6 },
+    { x:-WORLD+0.7, z:0, color:0xff6a55, i:0.5, d:9, h:2.6 },
+    { x:-WORLD+0.7, z:16, color:0xff6a55, i:0.5, d:9, h:2.6 },
+    { x:WORLD-0.7, z:-10, color:0xff6a55, i:0.5, d:9, h:2.6 },
+    { x:WORLD-0.7, z:8, color:0xff6a55, i:0.5, d:9, h:2.6 },
+    { x:WORLD-0.7, z:18, color:0xff6a55, i:0.5, d:9, h:2.6 }
+  ],
+  spawns: null
+};
+const CHAPTER_MAP_CH1 = {
+  id:"ch1", legacy:false,
+  palette: CHAPTER_TINTS.ch1,
+  start:{ x:-19, z:12.5, yaw:-Math.PI/2 },
+  safehouse:{ x:5, z:-22, radius:2.4, doorX:5, doorZ:-23.2 },
+  zones:[
+    { x:-7, z:12.5, w:30, d:10, color:"#2b3340" },   // 横街 A：x -22..8
+    { x:5, z:-5, w:10, d:30, color:"#2b3340" },      // 竖街 B：z -20..10
+    { x:-2, z:-6.5, w:4, d:5, color:"#363f4c" },     // 西侧小巷
+    { x:12, z:-0.5, w:4, d:5, color:"#363f4c" },     // 东侧小巷
+    { x:5, z:-21.75, w:6, d:3.5, color:"#3b4553" }   // 公寓入口大厅
+  ],
+  obstacles:[
+    // ---- 建筑体块（留出 L 形街道与两条小巷） ----
+    { kind:"rect", render:"building", x:0, z:21.75, hw:26, hd:4.25 },
+    { kind:"rect", render:"building", x:-24, z:-4.25, hw:2, hd:21.75 },
+    { kind:"rect", render:"building", x:-13, z:-9.25, hw:9, hd:16.75 },
+    { kind:"rect", render:"building", x:-2, z:-17.5, hw:2, hd:8.5 },
+    { kind:"rect", render:"building", x:-2, z:1.75, hw:2, hd:5.75 },
+    { kind:"rect", render:"building", x:20, z:-9.25, hw:6, hd:16.75 },
+    { kind:"rect", render:"building", x:12, z:-14.5, hw:2, hd:11.5 },
+    { kind:"rect", render:"building", x:12, z:4.75, hw:2, hd:2.75 },
+    { kind:"rect", render:"building", x:17, z:13.75, hw:9, hd:3.75 },
+    { kind:"rect", render:"building", x:18, z:8.75, hw:8, hd:1.25 },
+    { kind:"rect", render:"building", x:1, z:-23, hw:1, hd:3 },
+    { kind:"rect", render:"building", x:9, z:-23, hw:1, hd:3 },
+    { kind:"rect", render:"building", x:5, z:-24.75, hw:3, hd:1.25 },
+    // ---- 掩体：报废车 / 路障 / 路灯 / 木箱 / 油桶 ----
+    { kind:"rect", render:"car", x:-14, z:11.2, hw:1.1, hd:1.9 },
+    { kind:"rect", render:"car", x:-8, z:15.0, hw:1.1, hd:1.9 },
+    { kind:"rect", render:"car", x:-2.5, z:10.4, hw:1.1, hd:1.9 },
+    { kind:"rect", render:"car", x:2.3, z:3.0, hw:1.1, hd:1.9 },
+    { kind:"rect", render:"car", x:7.7, z:-6.0, hw:1.1, hd:1.9 },
+    { kind:"rect", render:"car", x:2.6, z:-13.0, hw:1.1, hd:1.9 },
+    { kind:"rect", render:"barrier", x:-16, z:14.6, hw:0.65, hd:0.45 },
+    { kind:"rect", render:"barrier", x:-5, z:16.0, hw:0.65, hd:0.45 },
+    { kind:"rect", render:"barrier", x:8.1, z:5.4, hw:0.45, hd:0.65 },
+    { kind:"rect", render:"barrier", x:1.9, z:-3.6, hw:0.45, hd:0.65 },
+    { kind:"rect", render:"barrier", x:2.6, z:-21.2, hw:0.4, hd:0.5 },
+    { kind:"circle", render:"lamp", x:-17, z:8.4, r:0.3 },
+    { kind:"circle", render:"lamp", x:-11, z:16.6, r:0.3 },
+    { kind:"circle", render:"lamp", x:-4.5, z:8.5, r:0.3 },
+    { kind:"circle", render:"lamp", x:9.2, z:9.0, r:0.3 },
+    { kind:"circle", render:"lamp", x:0.9, z:-1.0, r:0.3 },
+    { kind:"circle", render:"lamp", x:9.2, z:-10.5, r:0.3 },
+    { kind:"circle", render:"crate", x:-12, z:12.6, r:0.62 },
+    { kind:"circle", render:"crate", x:6.4, z:8.8, r:0.62 },
+    { kind:"circle", render:"crate", x:7.8, z:-16, r:0.6 },
+    { kind:"circle", render:"barrel", x:-6.5, z:11.6, r:0.42 },
+    { kind:"circle", render:"barrel", x:2.6, z:-8.2, r:0.42 },
+    { kind:"circle", render:"barrel", x:8.6, z:-1.5, r:0.42 }
+  ],
+  spawns:[
+    { x:-21.4, z:12.5 },   // 街道入口
+    { x:-2.0, z:-6.5 },    // 西侧小巷口
+    { x:12.0, z:-0.5 },    // 东侧小巷口
+    { x:9.3, z:6.8 },      // 商铺破窗
+    { x:-18, z:16.8 },     // 街角
+    { x:1.1, z:-15.0 }     // 通道口
+  ],
+  lights:[
+    { x:-17, z:8.4, color:0xcfe4ff, i:0.85, d:16, h:4.0 },
+    { x:-11, z:16.6, color:0xcfe4ff, i:0.85, d:16, h:4.0 },
+    { x:9.2, z:9.0, color:0xcfe4ff, i:0.85, d:16, h:4.0 },
+    { x:0.9, z:-1.0, color:0xcfe4ff, i:0.85, d:16, h:4.0 },
+    { x:9.2, z:-10.5, color:0xcfe4ff, i:0.85, d:16, h:4.0 }
+  ],
+  emergency:[
+    { x:5, z:-20.3, color:0xff6a55, i:0.7, d:10, h:3.1 },
+    { x:-21.6, z:7.9, color:0xff6a55, i:0.5, d:9, h:2.7 },
+    { x:12.5, z:1.9, color:0xff6a55, i:0.5, d:9, h:2.7 }
+  ],
+  signs:[
+    { x:-21.4, z:12.5, yaw:Math.PI/2, text:"安全出口 →", color:"#57e389", y:2.8, w:3.2 },
+    { x:-8, z:7.55, yaw:0, text:"↑ 公寓入口", color:"#57e389", y:2.6, w:3.0 },
+    { x:5, z:-20.1, yaw:0, text:"安全出口 ↑", color:"#57e389", y:2.9, w:3.4 },
+    { x:5, z:-23.45, yaw:Math.PI, text:"☤ 安全屋", color:"#57e389", y:3.3, w:3.0 },
+    { x:9.85, z:-4.5, yaw:-Math.PI/2, text:"别回头…", color:"#ff5a5a", y:2.0, w:2.4 }
+  ],
+  objective:{ x:5, z:-18.6, radius:2.2, hold:1.5, requiresWave:2,
+    label:"启动公寓应急闸门", hint:"清完这一波后，前往公寓入口启动应急闸门" }
+};
+MAP_DEFS.ch1 = CHAPTER_MAP_CH1;
+function mapDefForChapter(idx){
+  const ch = Campaign && Campaign.cfg && Campaign.cfg.chapters ? Campaign.cfg.chapters[idx] : null;
+  const id = ch ? ch.id : "legacy";
+  if(MAP_DEFS[id]) return MAP_DEFS[id];
+  return Object.assign({}, LEGACY_MAP, { id, legacy:true, palette: CHAPTER_TINTS[id] || LEGACY_MAP.palette });
+}
 function resolveCover(pos, radius){
   obstacles.forEach(o=>{
     if(o.kind === "circle"){
@@ -543,6 +672,380 @@ function pointBlocked(x, z, r){
     }
   }
   return false;
+}
+
+// ---------- 地图构建 ----------
+function disposeGroup(g){
+  if(!g) return;
+  g.traverse(o=>{
+    if(o.isMesh){
+      if(o.geometry) o.geometry.dispose();
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(m=>{ if(!m) return; if(m.map) m.map.dispose(); m.dispose && m.dispose(); });
+    }
+  });
+}
+function mapTex(color, vary, size){
+  const t = noiseTex(color, vary || 16, size || 32);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+  return t;
+}
+function buildingTex(base){
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = base; ctx.fillRect(0, 0, 64, 64);
+  for(let y = 0; y < 64; y += 16){
+    for(let x = 0; x < 64; x += 16){
+      ctx.fillStyle = Math.random() < 0.16 ? "rgba(255,214,140,.32)" : "rgba(8,12,18,.58)";
+      ctx.fillRect(x + 3, y + 4, 10, 8);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function signTexture(text, color){
+  const c = document.createElement("canvas"); c.width = 256; c.height = 96;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#07160e"; ctx.fillRect(0, 0, 256, 96);
+  ctx.strokeStyle = color || "#57e389"; ctx.lineWidth = 6; ctx.strokeRect(5, 5, 246, 86);
+  ctx.fillStyle = color || "#57e389";
+  ctx.font = "bold 34px 'PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(text, 128, 50);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function randomPointInMap(def){
+  const zones = def.zones || [];
+  if(!zones.length) return null;
+  for(let t = 0; t < 24; t++){
+    const z = zones[Math.floor(Math.random()*zones.length)];
+    const x = z.x + (Math.random()-0.5)*z.w*0.92;
+    const zz = z.z + (Math.random()-0.5)*z.d*0.92;
+    if(!pointBlocked(x, zz, 0.5)) return { x, z: zz };
+  }
+  return null;
+}
+
+function buildMap(def){
+  if(mapGroup){ scene.remove(mapGroup); disposeGroup(mapGroup); mapGroup = null; }
+  currentMap = def;
+  obstacles = def.obstacles;
+  objectiveBeacon = null;
+  const g = new THREE.Group(); mapGroup = g; scene.add(g);
+  const add = m => { g.add(m); return m; };
+  const pal = def.palette || {};
+
+  // 环境色调
+  if(pal.sky != null){ scene.background = new THREE.Color(pal.sky); }
+  if(pal.fog != null){ scene.fog = new THREE.Fog(pal.fog, 12, 52); }
+
+  // 地面
+  const groundTex = mapTex(pal.ground || "#474136", 24); groundTex.repeat.set(14, 14);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(WORLD*2, WORLD*2),
+    new THREE.MeshLambertMaterial({ map: groundTex }));
+  ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; add(ground);
+
+  // 分区路面（街道 / 隧道 / 大厅）
+  (def.zones || []).forEach(z=>{
+    const tex = mapTex(z.color || "#333333", 14);
+    tex.repeat.set(Math.max(1, Math.round(z.w/6)), Math.max(1, Math.round(z.d/6)));
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(z.w, z.d),
+      new THREE.MeshLambertMaterial({ map: tex }));
+    m.rotation.x = -Math.PI/2; m.position.set(z.x, 0.02, z.z); m.receiveShadow = true; add(m);
+  });
+
+  // 外围墙
+  const wallTex = mapTex(pal.wall || "#4a4a48", 16); wallTex.repeat.set(8, 1);
+  const wallMat = new THREE.MeshLambertMaterial({ map: wallTex });
+  [[0,-WORLD,WORLD*2,1],[0,WORLD,WORLD*2,1],[-WORLD,0,1,WORLD*2],[WORLD,0,1,WORLD*2]].forEach(([x,z,w,d])=>{
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 4.6, d), wallMat);
+    m.position.set(x, 2.3, z); m.castShadow = true; m.receiveShadow = true; add(m);
+  });
+
+  // 障碍物（碰撞表与视觉一一对应）
+  const matBuilding = new THREE.MeshLambertMaterial({ map: buildingTex(pal.wall || "#3a4654") });
+  const matBuilding2 = new THREE.MeshLambertMaterial({ map: buildingTex(pal.wall2 || "#4a5866") });
+  const matRuin = new THREE.MeshLambertMaterial({ map: mapTex("#5a5348", 20) });
+  const matBarrier = new THREE.MeshLambertMaterial({ map: mapTex("#6a665e", 14) });
+  const matCar = new THREE.MeshLambertMaterial({ map: mapTex("#3a3f46", 16) });
+  const matGlass = new THREE.MeshLambertMaterial({ color:0x1a222b });
+  const matPillar = new THREE.MeshLambertMaterial({ map: mapTex("#6a6a64", 14) });
+  const matBarrel = new THREE.MeshLambertMaterial({ map: mapTex("#4a4a3a", 16) });
+  const matCrate = new THREE.MeshLambertMaterial({ map: mapTex("#5c4a34", 22) });
+  const matPole = new THREE.MeshLambertMaterial({ color:0x33363c });
+  const matBulb = new THREE.MeshBasicMaterial({ color:0xffe2b0 });
+
+  obstacles.forEach(o=>{
+    if(o.render === "building"){
+      const cell = 6;
+      const nx = Math.max(1, Math.round(o.hw*2 / cell)), nz = Math.max(1, Math.round(o.hd*2 / cell));
+      const cw = o.hw*2/nx, cd = o.hd*2/nz;
+      const seed = Math.round(Math.abs(o.x*3 + o.z*7));
+      for(let ix = 0; ix < nx; ix++){
+        for(let iz = 0; iz < nz; iz++){
+          const cx = o.x - o.hw + cw*(ix+0.5), cz = o.z - o.hd + cd*(iz+0.5);
+          const h = 4.6 + ((ix*5 + iz*3 + seed) % 5) * 0.42;
+          const m = new THREE.Mesh(new THREE.BoxGeometry(cw*0.98, h, cd*0.98),
+            ((ix + iz + seed) % 3 === 0) ? matBuilding2 : matBuilding);
+          m.position.set(cx, h/2, cz);
+          m.receiveShadow = true;
+          add(m);
+        }
+      }
+      return;
+    }
+    let m;
+    if(o.render === "ruin"){
+      const h = 2.4 + Math.abs((o.z*7 + o.x*13) % 10)/10 * 1.4;
+      m = new THREE.Mesh(new THREE.BoxGeometry(o.hw*2, h, o.hd*2), matRuin);
+      m.position.set(o.x, h/2, o.z);
+    } else if(o.render === "barrier"){
+      m = new THREE.Mesh(new THREE.BoxGeometry(o.hw*2, 0.9, o.hd*2), matBarrier);
+      m.position.set(o.x, 0.45, o.z);
+    } else if(o.render === "car"){
+      const body = new THREE.Mesh(new THREE.BoxGeometry(o.hw*2, 1.3, o.hd*2), matCar);
+      body.position.set(o.x, 0.65, o.z);
+      body.castShadow = true; body.receiveShadow = true; add(body);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(o.hw*1.5, 0.55, o.hd*1.1), matGlass);
+      cab.position.set(o.x, 1.55, o.z);
+      cab.castShadow = true; add(cab);
+      return;
+    } else if(o.render === "pillar"){
+      m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.0, 0.9), matPillar);
+      m.position.set(o.x, 1.5, o.z);
+    } else if(o.render === "lamp"){
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 4.2, 8), matPole);
+      pole.position.set(o.x, 2.1, o.z); pole.castShadow = true; add(pole);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), matBulb);
+      bulb.position.set(o.x, 4.2, o.z); add(bulb);
+      return;
+    } else if(o.render === "barrel"){
+      m = new THREE.Mesh(new THREE.CylinderGeometry(o.r, o.r, 0.9, 14), matBarrel);
+      m.position.set(o.x, 0.45, o.z);
+    } else {
+      m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), matCrate);
+      m.position.set(o.x, 0.7, o.z);
+    }
+    m.castShadow = true; m.receiveShadow = true; add(m);
+  });
+
+  // 散落杂物
+  const debrisMat = new THREE.MeshLambertMaterial({ map: mapTex("#3a3a38", 16) });
+  for(let i = 0; i < 26; i++){
+    const p = randomPointInMap(def); if(!p) continue;
+    const h = 0.15 + Math.random()*0.35;
+    const d = new THREE.Mesh(new THREE.BoxGeometry(0.3 + Math.random()*0.5, h, 0.3 + Math.random()*0.5), debrisMat);
+    d.position.set(p.x, h/2, p.z); d.rotation.y = Math.random()*Math.PI;
+    add(d);
+  }
+
+  // 血迹 / 污渍
+  const bloodMat = new THREE.MeshLambertMaterial({ color:0x521a1a, transparent:true, opacity:0.72 });
+  for(let i = 0; i < 20; i++){
+    const p = randomPointInMap(def); if(!p) continue;
+    const b = new THREE.Mesh(new THREE.CircleGeometry(0.3 + Math.random()*0.55, 10), bloodMat);
+    b.rotation.x = -Math.PI/2; b.position.set(p.x, 0.035, p.z); add(b);
+  }
+
+  // 街灯 / 环境点光
+  (def.lights || []).forEach(l=>{
+    const pl = new THREE.PointLight(l.color || 0xffd9a0, l.i != null ? l.i : 0.8, l.d || 16);
+    pl.position.set(l.x, l.h || 4, l.z); add(pl);
+  });
+  // 应急灯（红光）
+  (def.emergency || []).forEach(l=>{
+    const pl = new THREE.PointLight(l.color || 0xff5a4a, l.i != null ? l.i : 0.5, l.d || 9);
+    pl.position.set(l.x, l.h || 2.6, l.z); add(pl);
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6),
+      new THREE.MeshBasicMaterial({ color: l.color || 0xff5a4a }));
+    dot.position.set(l.x, l.h || 2.6, l.z); add(dot);
+  });
+
+  // 安全出口 / 涂鸦指示牌
+  (def.signs || []).forEach(sg=>{
+    const tex = signTexture(sg.text, sg.color || "#57e389");
+    const w = sg.w || 3, h = w * 0.375;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide }));
+    m.position.set(sg.x, sg.y != null ? sg.y : 2.8, sg.z);
+    m.rotation.y = sg.yaw || 0;
+    add(m);
+  });
+
+  // 安全门
+  const sh = def.safehouse || { x:0, z:-23 };
+  const doorX = sh.doorX != null ? sh.doorX : sh.x;
+  const doorZ = sh.doorZ != null ? sh.doorZ : sh.z - 1.2;
+  const doorGroup = new THREE.Group(); doorGroup.position.set(doorX, 0, doorZ);
+  const frameMat = new THREE.MeshLambertMaterial({ map: mapTex("#5a5a54", 14) });
+  const postL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.2, 0.6), frameMat); postL.position.set(-1.6, 1.6, 0);
+  const postR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.2, 0.6), frameMat); postR.position.set( 1.6, 1.6, 0);
+  const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.5, 0.6), frameMat); lintel.position.set(0, 3.0, 0);
+  doorGroup.add(postL, postR, lintel);
+  const panelMat = new THREE.MeshLambertMaterial({ color:0x3a4a5a, map: mapTex("#3a4a5a", 14) });
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.7, 0.18), panelMat);
+  panel.position.set(0, 1.35, 0); doorGroup.add(panel);
+  const doorLamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8),
+    new THREE.MeshBasicMaterial({ color:0xff5a4a }));
+  doorLamp.position.set(0, 3.4, 0); doorGroup.add(doorLamp);
+  add(doorGroup);
+  safeDoor.group = doorGroup; safeDoor.panel = panel; safeDoor.lamp = doorLamp;
+  // 安全屋绿色光柱 / 点光，远处也能认出方向
+  const safeBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 6, 10, 1, true),
+    new THREE.MeshBasicMaterial({ color:0x57e389, transparent:true, opacity:0.2, depthWrite:false, side:THREE.DoubleSide }));
+  safeBeam.position.set(doorX, 3, doorZ + 0.4); add(safeBeam);
+  const safeLight = new THREE.PointLight(0x57e389, 0.75, 11);
+  safeLight.position.set(doorX, 2.6, doorZ + 0.8); add(safeLight);
+
+  // 目标机关光柱（互动点）
+  if(def.objective){
+    const o = def.objective;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(o.radius*0.55, o.radius*0.64, 28),
+      new THREE.MeshBasicMaterial({ color:0x66d9ff, transparent:true, opacity:0.55, side:THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI/2; ring.position.set(o.x, 0.06, o.z);
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 4.2, 8, 1, true),
+      new THREE.MeshBasicMaterial({ color:0x66d9ff, transparent:true, opacity:0.26, depthWrite:false, side:THREE.DoubleSide }));
+    beam.position.set(o.x, 2.1, o.z);
+    const grp = new THREE.Group(); grp.add(ring, beam); add(grp);
+    objectiveBeacon = grp;
+  }
+
+  // 重建导航网格
+  buildNavGrid();
+  return g;
+}
+
+function applyChapterMap(idx){
+  const def = mapDefForChapter(idx);
+  buildMap(def);
+  const ch = Campaign && Campaign.cfg && Campaign.cfg.chapters ? Campaign.cfg.chapters[idx] : null;
+  if(ch && def.safehouse){
+    if(!ch.safehouse) ch.safehouse = { label:"安全屋", lines:[] };
+    ch.safehouse.x = def.safehouse.x;
+    ch.safehouse.z = def.safehouse.z;
+    if(def.safehouse.radius != null) ch.safehouse.radius = def.safehouse.radius;
+  }
+}
+
+// ---------- 导航网格（BFS 绕建筑） ----------
+const NAV = { cell:1.2, cols:0, rows:0, blocked:null, stamp:0 };
+function buildNavGrid(){
+  const cell = 1.2;
+  const cols = Math.ceil((WORLD*2)/cell), rows = cols;
+  const blocked = new Uint8Array(cols*rows);
+  for(let r = 0; r < rows; r++){
+    for(let c = 0; c < cols; c++){
+      const x = -WORLD + (c+0.5)*cell, z = -WORLD + (r+0.5)*cell;
+      blocked[r*cols + c] = (Math.abs(x) > WORLD-1.6 || Math.abs(z) > WORLD-1.6 || pointBlocked(x, z, 0.62)) ? 1 : 0;
+    }
+  }
+  NAV.cell = cell; NAV.cols = cols; NAV.rows = rows; NAV.blocked = blocked; NAV.stamp++;
+}
+function navCellOf(x, z){
+  return {
+    c: Math.max(0, Math.min(NAV.cols-1, Math.floor((x+WORLD)/NAV.cell))),
+    r: Math.max(0, Math.min(NAV.rows-1, Math.floor((z+WORLD)/NAV.cell)))
+  };
+}
+function navCellCenter(c, r){ return { x:-WORLD + (c+0.5)*NAV.cell, z:-WORLD + (r+0.5)*NAV.cell }; }
+function navCellBlocked(c, r){
+  if(c < 0 || r < 0 || c >= NAV.cols || r >= NAV.rows) return true;
+  return NAV.blocked[r*NAV.cols + c] === 1;
+}
+function lineClear(x1, z1, x2, z2, radius){
+  const dx = x2-x1, dz = z2-z1;
+  const d = Math.hypot(dx, dz);
+  const steps = Math.max(1, Math.ceil(d/0.5));
+  for(let i = 0; i <= steps; i++){
+    const t = i/steps, x = x1+dx*t, z = z1+dz*t;
+    if(Math.abs(x) > WORLD-1.3 || Math.abs(z) > WORLD-1.3) return false;
+    if(pointBlocked(x, z, radius)) return false;
+  }
+  return true;
+}
+function findNavPath(sx, sz, tx, tz){
+  if(!NAV.blocked || !NAV.cols) return null;
+  const cols = NAV.cols, rows = NAV.rows, total = cols*rows;
+  const nearestFree = cell => {
+    if(!navCellBlocked(cell.c, cell.r)) return cell;
+    for(let rad = 1; rad <= 6; rad++){
+      for(let dr = -rad; dr <= rad; dr++){
+        for(let dc = -rad; dc <= rad; dc++){
+          if(Math.max(Math.abs(dr), Math.abs(dc)) !== rad) continue;
+          if(!navCellBlocked(cell.c+dc, cell.r+dr)) return { c:cell.c+dc, r:cell.r+dr };
+        }
+      }
+    }
+    return null;
+  };
+  const s = nearestFree(navCellOf(sx, sz)), e = nearestFree(navCellOf(tx, tz));
+  if(!s || !e) return null;
+  if(!findNavPath._prev || findNavPath._prev.length !== total){
+    findNavPath._prev = new Int32Array(total);
+    findNavPath._dist = new Int32Array(total);
+    findNavPath._queue = new Int32Array(total);
+  }
+  const prev = findNavPath._prev, dist = findNavPath._dist, queue = findNavPath._queue;
+  dist.fill(-1);
+  const si = s.r*cols + s.c, ei = e.r*cols + e.c;
+  let qh = 0, qt = 0;
+  dist[si] = 0; queue[qt++] = si;
+  let found = false;
+  const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+  while(qh < qt){
+    const cur = queue[qh++];
+    if(cur === ei){ found = true; break; }
+    const cc = cur % cols, cr = (cur - cc)/cols;
+    for(const [dc, dr] of dirs){
+      const nc = cc+dc, nr = cr+dr;
+      if(navCellBlocked(nc, nr)) continue;
+      const ni = nr*cols + nc;
+      if(dist[ni] !== -1) continue;
+      dist[ni] = dist[cur] + 1; prev[ni] = cur; queue[qt++] = ni;
+    }
+  }
+  if(!found) return null;
+  const path = [];
+  let cur = ei;
+  while(cur !== si){
+    const c = cur % cols, r = (cur - c)/cols;
+    path.push(navCellCenter(c, r));
+    cur = prev[cur];
+  }
+  path.push(navCellCenter(s.c, s.r));
+  path.reverse();
+  return path;
+}
+// 给友军 / 丧尸用的转向点：看得见目标就走直线，被建筑挡住就沿导航网格绕
+function navSteerPoint(agent, gx, gz, radius){
+  const p = agent.group.position;
+  if(lineClear(p.x, p.z, gx, gz, radius)){
+    agent._navPath = null;
+    return { x:gx, z:gz };
+  }
+  const now = performance.now();
+  const goal = agent._navGoal;
+  if(!agent._navPath || !goal || Math.hypot(goal.x-gx, goal.z-gz) > 1.4 ||
+     now - (agent._navT || 0) > 1000 || agent._navVersion !== NAV.stamp){
+    agent._navPath = findNavPath(p.x, p.z, gx, gz);
+    agent._navGoal = { x:gx, z:gz };
+    agent._navT = now;
+    agent._navVersion = NAV.stamp;
+    agent._navIdx = 1;
+  }
+  const path = agent._navPath;
+  if(!path || path.length < 2) return { x:gx, z:gz };
+  if(agent._navIdx == null || agent._navIdx >= path.length) agent._navIdx = 1;
+  while(agent._navIdx < path.length-1 &&
+        Math.hypot(p.x - path[agent._navIdx].x, p.z - path[agent._navIdx].z) < 0.9){
+    agent._navIdx++;
+  }
+  const wp = path[agent._navIdx];
+  return { x:wp.x, z:wp.z };
 }
 
 // 带避障的队友移动：直线被障碍物挡住时依次偏左/右试探绕行，兜底贴边侧滑
@@ -820,7 +1323,7 @@ function writeSave(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(Campaig
 
 function initCampaign(){
   Campaign.cfg = JSON.parse($("campaign-data").textContent);
-  Campaign.cfg.chapters.forEach(ch=>{ ch.safehouse.z = -WORLD + 3; });
+  Campaign.cfg.chapters.forEach(ch=>{ if(!ch.safehouse) ch.safehouse = { x:0, z:-23, radius:3, label:"安全屋", lines:[] }; });
   Campaign.save = readSave();
   if(!Array.isArray(Campaign.save.cleared)) Campaign.save.cleared = [];
 }
@@ -870,7 +1373,12 @@ function resetChapterState(){
   specialKills = 0; downCount = 0; rescueCount = 0; chapterStart = 0;
   waveCleared = false; hackBuff = 0;
   player.hp = 100; player.slowT = 0; player.burnT = 0;
-  player.pos.set(0, 0, 6); player.yaw = Math.PI; player.pitch = 0; player.recoil = 0;
+  const mStart = currentMap && currentMap.start ? currentMap.start : { x:0, z:6, yaw:Math.PI };
+  player.pos.set(mStart.x, 0, mStart.z); player.yaw = mStart.yaw != null ? mStart.yaw : Math.PI;
+  player.pitch = 0; player.recoil = 0;
+  objectiveState.done = false; objectiveState.holdT = 0;
+  if(objectiveBeacon) objectiveBeacon.visible = true;
+  const objHintReset = $("objectiveHint"); if(objHintReset) objHintReset.style.opacity = 0;
   player.vy = 0; player.onGround = true;
   safeDoor.open = false; safeDoor.slide = 0;
   Campaign.clearShown = false;
@@ -900,6 +1408,7 @@ function resetChapterState(){
 function startChapter(idx){
   Campaign.chapter = Math.max(0, Math.min(idx, Campaign.cfg.chapters.length-1));
   Campaign.phase = "intro";
+  applyChapterMap(Campaign.chapter);
   resetChapterState();
   $("campaignEnd").style.display = "none";
   overlay.classList.add("hidden");
@@ -937,12 +1446,13 @@ function checkSafehouse(){
   const ch = curChapter();
   const sh = ch.safehouse;
   const d = Math.hypot(player.pos.x-sh.x, player.pos.z-sh.z);
-  const cleared = wave >= ch.wavesToClear && zombies.length===0 && spawnQueue===0;
+  const objectiveDone = !(currentMap && currentMap.objective) || objectiveState.done;
+  const cleared = wave >= ch.wavesToClear && zombies.length===0 && spawnQueue===0 && objectiveDone;
   safeDoor.open = cleared;
   if(cleared){
     if(!Campaign.clearShown){ Campaign.clearShown = true; showClearNotice(); }
     if(d <= sh.radius) reachSafehouse();
-    else radioShow("前往南端" + sh.label, 2600);
+    else radioShow("前往" + sh.label, 2600);
   }
 }
 
@@ -1055,7 +1565,7 @@ function noiseTex(base, vary=20, size=32){
 function buildScene(){
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x14161c);
-  scene.fog = new THREE.Fog(0x14161c, 10, 44);
+  scene.fog = new THREE.Fog(0x14161c, 12, 52);
 
   camera = new THREE.PerspectiveCamera(74, innerWidth/innerHeight, 0.1, 100);
   camera.rotation.order = "YXZ";
@@ -1069,8 +1579,8 @@ function buildScene(){
   $("game").appendChild(renderer.domElement);
 
   // 灯光：半球环境光 + 暖色主光(投影) + 冷暖点光
-  scene.add(new THREE.HemisphereLight(0x9aa4c0, 0x4a3f32, 1.2));
-  scene.add(new THREE.AmbientLight(0x555568, 0.95));
+  scene.add(new THREE.HemisphereLight(0x9aa4c0, 0x4a3f32, 1.65));
+  scene.add(new THREE.AmbientLight(0x666a80, 1.15));
   const dir = new THREE.DirectionalLight(0xffe6cc, 1.9);
   dir.position.set(10, 16, 6);
   dir.castShadow = true;
@@ -1137,135 +1647,7 @@ function buildScene(){
   flashBeam = new THREE.Mesh(beamGeo, beamMat);
   scene.add(flashBeam);
 
-  // 地面（灰土碎石）
-  const groundTex = noiseTex("#474136", 28); groundTex.repeat.set(10, 10);
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(WORLD*2, WORLD*2),
-    new THREE.MeshLambertMaterial({ map: groundTex })
-  );
-  ground.rotation.x = -Math.PI/2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  // 围墙（混凝土）
-  const wallTex = noiseTex("#4a4a48", 18); wallTex.repeat.set(6, 1);
-  const boundaryMat = new THREE.MeshLambertMaterial({ map: wallTex });
-  const wallH = 4, thick = 1;
-  const walls = [
-    [0, -WORLD, WORLD*2, thick], [0, WORLD, WORLD*2, thick],
-    [-WORLD, 0, thick, WORLD*2], [WORLD, 0, thick, WORLD*2]
-  ];
-  walls.forEach(([x,z,w,d])=>{
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, wallH, d), boundaryMat);
-    m.position.set(x, wallH/2, z);
-    m.castShadow = true; m.receiveShadow = true;
-    scene.add(m);
-  });
-
-  // 地面：中央柏油主街 + 两侧人行道（略抬避免 z-fighting）
-  const roadMat = new THREE.MeshLambertMaterial({ map: noiseTex("#38362f", 16) });
-  const walkMat = new THREE.MeshLambertMaterial({ map: noiseTex("#4a4740", 14) });
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(9, WORLD*2), roadMat);
-  road.rotation.x = -Math.PI/2; road.position.set(0, 0.012, 0); road.receiveShadow = true;
-  scene.add(road);
-  [[-7.5, walkMat],[7.5, walkMat]].forEach(([wx, wm])=>{
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(6, WORLD*2), wm);
-    w.rotation.x = -Math.PI/2; w.position.set(wx, 0.012, 0); w.receiveShadow = true;
-    scene.add(w);
-  });
-
-  // 各类障碍物按 obstacles 表渲染（与碰撞一一对应）
-  const ruinMat = new THREE.MeshLambertMaterial({ map: noiseTex("#5a5348", 20) });
-  const barrierMat = new THREE.MeshLambertMaterial({ map: noiseTex("#6a665e", 14) });
-  const carMat  = new THREE.MeshLambertMaterial({ map: noiseTex("#3a3f46", 16) });
-  const glassMat= new THREE.MeshLambertMaterial({ color:0x1a222b });
-  const pillarMat=new THREE.MeshLambertMaterial({ map: noiseTex("#6a6a64", 14) });
-  const barrelMat=new THREE.MeshLambertMaterial({ map: noiseTex("#4a4a3a", 16) });
-  const crateMat= new THREE.MeshLambertMaterial({ map: noiseTex("#5c4a34", 22) });
-
-  obstacles.forEach(o=>{
-    let m;
-    if(o.render === "ruin"){
-      // 残垣高墙：顶部高低错落，模拟损毁断墙
-      const h = 2.4 + Math.abs((o.z*7 + o.x*13) % 10)/10 * 1.4;
-      m = new THREE.Mesh(new THREE.BoxGeometry(o.hw*2, h, o.hd*2), ruinMat);
-      m.position.set(o.x, h/2, o.z);
-    } else if(o.render === "barrier"){
-      m = new THREE.Mesh(new THREE.BoxGeometry(o.hw*2, 0.9, o.hd*2), barrierMat);
-      m.position.set(o.x, 0.45, o.z);
-    } else if(o.render === "car"){
-      const body = new THREE.Mesh(new THREE.BoxGeometry(o.hw*2, 1.3, o.hd*2), carMat);
-      body.position.set(o.x, 0.65, o.z);
-      body.castShadow = true; body.receiveShadow = true;
-      scene.add(body);
-      const cab = new THREE.Mesh(new THREE.BoxGeometry(o.hw*1.5, 0.55, o.hd*1.1), glassMat);
-      cab.position.set(o.x, 1.55, o.z);
-      cab.castShadow = true;
-      scene.add(cab);
-      return;
-    } else if(o.render === "pillar"){
-      m = new THREE.Mesh(new THREE.BoxGeometry(0.9, 3.0, 0.9), pillarMat);
-      m.position.set(o.x, 1.5, o.z);
-    } else if(o.render === "barrel"){
-      m = new THREE.Mesh(new THREE.CylinderGeometry(o.r, o.r, 0.9, 14), barrelMat);
-      m.position.set(o.x, 0.45, o.z);
-    } else { // crate
-      m = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), crateMat);
-      m.position.set(o.x, 0.7, o.z);
-    }
-    m.castShadow = true; m.receiveShadow = true;
-    scene.add(m);
-  });
-
-  // 地面散落杂物，增加层次（低矮不挡主路）
-  const debrisMat = new THREE.MeshLambertMaterial({ map: noiseTex("#3a3a38", 16) });
-  for(let i=0;i<22;i++){
-    const dx = (Math.random()*2-1)*(WORLD-3);
-    const dz = (Math.random()*2-1)*(WORLD-3);
-    const h = 0.15 + Math.random()*0.35;
-    const d = new THREE.Mesh(
-      new THREE.BoxGeometry(0.3+Math.random()*0.5, h, 0.3+Math.random()*0.5), debrisMat);
-    d.position.set(dx, h/2, dz);
-    d.rotation.y = Math.random()*Math.PI;
-    d.castShadow = true;
-    scene.add(d);
-  }
-
-  // 墙面应急灯：发光灯体 + 弱点光，标出墙体轮廓、消除纯盲区
-  const lampGeo = new THREE.SphereGeometry(0.16, 10, 8);
-  const lampMat = new THREE.MeshBasicMaterial({ color:0xff5a4a });
-  [[-WORLD+0.7,-16],[-WORLD+0.7,0],[-WORLD+0.7,16],[WORLD-0.7,-10],[WORLD-0.7,8],[WORLD-0.7,18]].forEach(([lx,lz])=>{
-    const lamp = new THREE.Mesh(lampGeo, lampMat);
-    lamp.position.set(lx, 2.6, lz); scene.add(lamp);
-    const pl = new THREE.PointLight(0xff6a55, 0.5, 9);
-    pl.position.set(lx, 2.6, lz); scene.add(pl);
-  });
-
-  // 地面血迹 / 污渍贴片
-  const bloodMat = new THREE.MeshLambertMaterial({ color:0x5a1616, transparent:true, opacity:0.75 });
-  for(let i=0;i<14;i++){
-    const b = new THREE.Mesh(new THREE.CircleGeometry(0.3+Math.random()*0.5, 10), bloodMat);
-    b.rotation.x = -Math.PI/2;
-    b.position.set((Math.random()*2-1)*(WORLD-3), 0.02, (Math.random()*2-1)*(WORLD-3));
-    scene.add(b);
-  }
-
-  // 南端安全门（视觉锚点）：门框 + 可滑门板 + 状态灯标
-  const doorZ = -WORLD + 3;
-  const doorGroup = new THREE.Group(); doorGroup.position.set(0, 0, doorZ);
-  const frameMat = new THREE.MeshLambertMaterial({ map: noiseTex("#5a5a54", 14) });
-  const postL = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.2, 0.6), frameMat); postL.position.set(-1.6, 1.6, 0);
-  const postR = new THREE.Mesh(new THREE.BoxGeometry(0.5, 3.2, 0.6), frameMat); postR.position.set( 1.6, 1.6, 0);
-  const lintel = new THREE.Mesh(new THREE.BoxGeometry(3.7, 0.5, 0.6), frameMat); lintel.position.set(0, 3.0, 0);
-  doorGroup.add(postL, postR, lintel);
-  const panelMat = new THREE.MeshLambertMaterial({ color:0x3a4a5a, map: noiseTex("#3a4a5a", 14) });
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.7, 0.18), panelMat);
-  panel.position.set(0, 1.35, 0); doorGroup.add(panel);
-  const doorLamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8),
-    new THREE.MeshBasicMaterial({ color:0xff5a4a }));
-  doorLamp.position.set(0, 3.4, 0); doorGroup.add(doorLamp);
-  scene.add(doorGroup);
-  safeDoor.group = doorGroup; safeDoor.panel = panel; safeDoor.lamp = doorLamp;
+  applyChapterMap(Campaign.chapter);
 }
 
 // ---------- 角色模型 ----------
@@ -1367,27 +1749,43 @@ function pickSpecial(){
   return pool[Math.floor(Math.random()*pool.length)];
 }
 function spawnZombie(){
-  // 正方形地图：敌人从四个角落或四条边缘随机刷出，避开障碍物与围墙
+  // 只在当前地图定义的门口 / 破窗 / 通道口刷怪，避开障碍物
   let x = 0, z = 0, tries = 0;
-  do {
-    if(Math.random() < 0.4){
-      // 四角
-      const sx = Math.random()<0.5 ? -1 : 1, sz = Math.random()<0.5 ? -1 : 1;
-      x = sx*(21 + Math.random()*3.5);
-      z = sz*(21 + Math.random()*3.5);
-    } else {
-      // 四条边
-      const side = Math.floor(Math.random()*4);
-      const off = (Math.random()*2-1)*(WORLD-3);
-      if(side===0){ x=off; z=-(WORLD-1.5); }
-      else if(side===1){ x=off; z=WORLD-1.5; }
-      else if(side===2){ x=-(WORLD-1.5); z=off; }
-      else { x=WORLD-1.5; z=off; }
-    }
-    x = Math.max(-WORLD+1.5, Math.min(WORLD-1.5, x));
-    z = Math.max(-WORLD+1.5, Math.min(WORLD-1.5, z));
-    tries++;
-  } while(tries < 6 && pointBlocked(x, z, 0.5));
+  const spawns = currentMap && currentMap.spawns;
+  if(spawns && spawns.length){
+    do {
+      // 优先选离玩家较远的刷怪点，避免贴脸
+      let sp = spawns[Math.floor(Math.random()*spawns.length)];
+      for(let k = 0; k < 3; k++){
+        const cand = spawns[Math.floor(Math.random()*spawns.length)];
+        if(Math.hypot(cand.x-player.pos.x, cand.z-player.pos.z) > Math.hypot(sp.x-player.pos.x, sp.z-player.pos.z)) sp = cand;
+      }
+      x = sp.x + (Math.random()-0.5)*0.9;
+      z = sp.z + (Math.random()-0.5)*0.9;
+      x = Math.max(-WORLD+1.5, Math.min(WORLD-1.5, x));
+      z = Math.max(-WORLD+1.5, Math.min(WORLD-1.5, z));
+      tries++;
+    } while(tries < 8 && pointBlocked(x, z, 0.5));
+  } else {
+    // 旧地图：四角 / 四边
+    do {
+      if(Math.random() < 0.4){
+        const sx = Math.random()<0.5 ? -1 : 1, sz = Math.random()<0.5 ? -1 : 1;
+        x = sx*(21 + Math.random()*3.5);
+        z = sz*(21 + Math.random()*3.5);
+      } else {
+        const side = Math.floor(Math.random()*4);
+        const off = (Math.random()*2-1)*(WORLD-3);
+        if(side===0){ x=off; z=-(WORLD-1.5); }
+        else if(side===1){ x=off; z=WORLD-1.5; }
+        else if(side===2){ x=-(WORLD-1.5); z=off; }
+        else { x=WORLD-1.5; z=off; }
+      }
+      x = Math.max(-WORLD+1.5, Math.min(WORLD-1.5, x));
+      z = Math.max(-WORLD+1.5, Math.min(WORLD-1.5, z));
+      tries++;
+    } while(tries < 6 && pointBlocked(x, z, 0.5));
+  }
 
   const spec = pickSpecial();
   let zmb;
@@ -1685,6 +2083,11 @@ function updateZombies(dt){
     }
 
     if(dist > 1.1){
+      // 被建筑挡住时沿导航网格绕路
+      if(!lineClear(zmb.group.position.x, zmb.group.position.z, tp.x, tp.z, 0.45)){
+        const wp = navSteerPoint(zmb, tp.x, tp.z, 0.45);
+        to.set(wp.x - zmb.group.position.x, 0, wp.z - zmb.group.position.z);
+      }
       to.normalize();
       const sp = zmb.speed * (zmb.hurt > 0 ? 0.35 : 1);
       zmb.prevPos.copy(zmb.group.position);
@@ -2058,6 +2461,12 @@ function updateAllies(dt){
       a.rescueT = 0; a.rescueId = null;
     }
 
+    // 导航：目标被建筑挡住时沿网格绕行，AI 队友跟路
+    {
+      const wp = navSteerPoint(a, target.x, target.z, 0.5);
+      if(wp.x !== target.x || wp.z !== target.z) target.set(wp.x, 0, wp.z);
+    }
+
     // 朝目标移动（避障绕行；漫游慢走、回追稍快）
     const dist = target.clone().sub(a.group.position).length();
     if(dist > 0.4){
@@ -2209,6 +2618,42 @@ function updateWaves(dt){
       betweenWaves += dt;
       if(betweenWaves > 5){ startWave(wave+1); }
     }
+  }
+}
+
+// ---------- 推进目标：清怪 → 启动机关 → 触发尸潮 → 安全屋 ----------
+function updateObjective(dt){
+  const hint = $("objectiveHint");
+  const obj = currentMap && currentMap.objective;
+  if(!obj || Campaign.phase !== "combat" || objectiveState.done){
+    if(hint) hint.style.opacity = 0;
+    return;
+  }
+  const ready = wave >= (obj.requiresWave || 1) && zombies.length === 0 && spawnQueue === 0;
+  if(!ready){
+    objectiveState.holdT = 0;
+    if(hint) hint.style.opacity = 0;
+    return;
+  }
+  const d = Math.hypot(player.pos.x - obj.x, player.pos.z - obj.z);
+  if(d <= obj.radius){
+    objectiveState.holdT += dt;
+    if(hint){
+      hint.textContent = obj.label + "… " + Math.min(100, Math.round(objectiveState.holdT / obj.hold * 100)) + "%";
+      hint.style.opacity = 1;
+    }
+    if(objectiveState.holdT >= obj.hold){
+      objectiveState.done = true;
+      objectiveState.holdT = 0;
+      if(objectiveBeacon) objectiveBeacon.visible = false;
+      if(hint) hint.style.opacity = 0;
+      radioShow("机关已启动！尸潮逼近，守住这里！", 3600);
+      Sound.waveStart(wave + 1);
+      startWave(wave + 1);
+    }
+  } else {
+    objectiveState.holdT = 0;
+    if(hint){ hint.textContent = obj.hint || ("前往 " + obj.label); hint.style.opacity = 1; }
   }
 }
 
@@ -2502,6 +2947,7 @@ function animate(){
     updateAllies(dt);
     updatePlayerRescue(dt);
     updateWaves(dt);
+    updateObjective(dt);
     checkSafehouse();
     if(ammo.reloading && performance.now()/1000 >= ammo.reloadEnd){
       ammo.reloading = false; ammo.mag = ammo.magSize;
@@ -2573,6 +3019,12 @@ window.__L4D_TEST__ = {
   allies, player, MEDIC,
   hurtAlly, updateAllies, updatePlayerRescue, updateHUD,
   setAllyDown, setAllyDead, reviveAlly, canReviveDead, canReviveDeadWith, healer, allyOut, nearestAliveTarget,
+  applyChapterMap, mapDefForChapter, findNavPath, lineClear, buildNavGrid, updateObjective, spawnZombie,
+  checkSafehouse, debugSetQueue(n){ spawnQueue = n; },
+  get waveNow(){ return wave; },
+  get campaign(){ return Campaign; },
+  get currentMap(){ return currentMap; },
+  get objectiveState(){ return objectiveState; },
   playerShoot, ammo,
   startWave, startChapter,
   get allyOrder(){ return allyOrder; },
