@@ -172,6 +172,7 @@
   #touchControls{ position:fixed; inset:0; z-index:15; pointer-events:auto; display:none; touch-action:none; }
   body.touch #touchControls{ display:block; }
   #lookZone, #stickZone{ touch-action:none; }
+  .touchbtn, .hud-mute, .hud-pause, .order-opt, #btnFire{ touch-action:none; }
   #lookZone{ position:absolute; right:0; top:0; width:55%; height:100%; pointer-events:auto; }
   #stickZone{ position:absolute; left:calc(env(safe-area-inset-left,0px) + 22px);
     bottom:calc(env(safe-area-inset-bottom,0px) + 20px); width:132px; height:132px; pointer-events:auto; }
@@ -1854,10 +1855,10 @@ function finishIntro(){
   radioShow(curChapter().objective);
   const beginBattle = ()=>{
     if(Campaign.phase !== "combat") return;
-    chapterStart = performance.now()/1000;
     if(IS_TOUCH){ enterGame(); }
     else { renderer.domElement.requestPointerLock(); }
     startWave(1);
+    chapterStart = performance.now()/1000;
   };
   const lines = curChapter().introLines || [];
   if(lines.length) showDialogue(lines, beginBattle);
@@ -1918,6 +1919,8 @@ function checkSafehouse(){
           const ang = (i / Math.max(1, missing.length)) * Math.PI * 2;
           a.group.position.set(sh.x + Math.cos(ang)*sh.radius*0.4, 0, sh.z + Math.sin(ang)*sh.radius*0.4);
           resolveCover(a.group.position, 0.5);
+          // 清理可能残留的导航/救援状态，避免下一帧又被拉回原地抽搐
+          a._navPath = null;
           a.rescueT = 0; a.rescueId = null;
         });
         extractWaitSince = 0;
@@ -2073,7 +2076,7 @@ function buildScene(){
   camera.rotation.order = "YXZ";
 
   renderer = new THREE.WebGLRenderer({ antialias:true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (IS_TOUCH || LOW_END) ? 1.5 : 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setSize(innerWidth, innerHeight, false);
@@ -2875,6 +2878,7 @@ function setPlayerDown(){
   Sound.allyDown();
   showMedNotice("你倒下了！等待队友救援", "bad");
   spawnHealBurst(player.pos, 0xff6a6a, 8);
+  hudTimer = 1;   // 倒地状态立即刷新 HUD，不等 12Hz 节流
 }
 function setAllyDown(a){
   if(allyOut(a)) return;
@@ -2885,6 +2889,7 @@ function setAllyDown(a){
   showMedNotice(a.name + " 倒地！需要救援", "bad");
   spawnHealBurst(a.group.position, 0xff6a6a, 8);
   a.group.rotation.z = Math.PI/2; a.group.position.y = 0.3;
+  hudTimer = 1;
 }
 function setAllyDead(a){
   if(a.dead) return;
@@ -2893,6 +2898,7 @@ function setAllyDead(a){
   Sound.allyDead();
   showMedNotice(a.name + " 阵亡" + (a.role === "healer" ? "（队友或你靠近可复活）" : "（需要阿琳的医疗包）"), "bad");
   a.group.rotation.z = Math.PI/2; a.group.position.y = 0.12;
+  hudTimer = 1;
 }
 function reviveAlly(target, by){
   if(!target || !allyOut(target)) return false;
@@ -2929,6 +2935,7 @@ function reviveAlly(target, by){
   spawnHealBurst(target.group.position, 0x66ff99, 18);
   allies.forEach(o=>{ if(o.rescueId === target.id){ o.rescueT = 0; o.rescueId = null; } });
   if(player.rescueId === target.id){ player.rescueT = 0; player.rescueId = null; }
+  hudTimer = 1;
   return true;
 }
 function nearestOutAlly(fromPos, kind){
@@ -3368,6 +3375,7 @@ function startWave(n){
   safeDoor.open = false;
   Sound.startBgm();
   Sound.waveStart(n);
+  hudTimer = 1;
 }
 function updateWaves(dt){
   const notice = $("waveNotice");
@@ -3499,7 +3507,8 @@ function updateHUD(){
     }
   }
   const chW = curChapter();
-  const totalW = chW ? chW.wavesToClear + ((currentMap && currentMap.objective) ? 1 : 0) : 1;
+  const objW = currentMap && currentMap.objective;
+  const totalW = chW ? Math.max(chW.wavesToClear, objW ? ((objW.requiresWave || 1) + 1) : 0) : 1;
   $("wave").textContent = Math.min(wave, totalW) + "/" + totalW;
   $("kills").textContent = kills;
   $("remain").textContent = zombies.filter(z=>!z.dead).length + spawnQueue;
