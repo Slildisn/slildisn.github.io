@@ -1809,6 +1809,22 @@ function finishIntro(){
   startWave(1);
   radioShow(curChapter().objective);
   showDialogue(curChapter().introLines, ()=>{});
+  // 调试/截图：?shot=exit 直接进入清场状态并站在撤离圈旁，显示「进入撤离圈」提示
+  if(/[?&]shot=exit/.test(location.search) && currentMap && curChapter()){
+    const sh = curChapter().safehouse;
+    Campaign.phase = "combat";
+    wave = curChapter().wavesToClear;
+    spawnQueue = 0;
+    zombies.forEach(z=>scene.remove(z.group));
+    zombies = [];
+    objectiveState.done = true;
+    if(objectiveBeacon) objectiveBeacon.visible = false;
+    _dlgClose();
+    player.pos.set(sh.x, 0, sh.z + sh.radius + 3);
+    player.yaw = 0; player.pitch = 0; player.vy = 0; player.onGround = true;
+    setExtractVisual(true);
+    checkSafehouse();
+  }
 }
 
 // ---- 安全撤离圈状态 ----
