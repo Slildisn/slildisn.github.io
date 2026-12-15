@@ -1898,8 +1898,10 @@ function showClearNotice(){
   clearNoticeTimer = setTimeout(()=>{ el.style.opacity = 0; }, 3600);
 }
 function reachSafehouse(){
+  if(Campaign.phase !== "combat") return;
   Campaign.phase = "safehouse";
-  showDialogue(curChapter().safehouse.lines, ()=> showCampaignEnd(true));
+  // 走进撤离圈直接进入结算（不再弹出需要点“跳过”的安全屋对话）
+  showCampaignEnd(true);
 }
 function fmtTime(sec){
   sec = Math.max(0, Math.round(sec));
