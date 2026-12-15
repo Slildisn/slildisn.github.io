@@ -100,6 +100,47 @@
     color:#ffd76a; font-family:inherit; font-size:18px; letter-spacing:2px; padding:12px 34px; border-radius:8px; }
   #startBtn:hover{ background:#ffd76a; color:#111; }
   #result{ font-size:22px; color:#ff8a8a; display:none; }
+
+  /* ===== 选择操控角色 ===== */
+  #roleOverlay{ position:fixed; inset:0; z-index:45; display:none; align-items:center; justify-content:center;
+    background:rgba(5,7,13,.94); padding:calc(env(safe-area-inset-top,0px) + 12px) 16px
+            calc(env(safe-area-inset-bottom,0px) + 12px); overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  #roleOverlay.show{ display:flex; }
+  .role-inner{ width:min(980px,100%); margin:auto; text-align:center; }
+  .role-title{ font-size:26px; letter-spacing:4px; color:#ffd76a; font-weight:bold; margin-bottom:6px;
+    font-family:"Courier New", ui-monospace, monospace; text-shadow:0 0 10px rgba(255,215,106,.35); }
+  .role-sub{ font-size:13px; color:#9fb0cc; margin-bottom:14px; }
+  .role-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+  .role-card{ display:flex; flex-direction:column; gap:5px; text-align:left; cursor:pointer;
+    padding:12px 12px 10px; border:1px solid rgba(120,132,170,.45); border-radius:10px;
+    background:rgba(14,18,30,.85); color:#dbe6f7; font-family:inherit; pointer-events:auto;
+    transition:transform .15s,border-color .15s,background .15s; }
+  .role-card:hover{ transform:translateY(-2px); border-color:#ffd76a; }
+  .role-card.selected{ border-color:#ffd76a; background:rgba(80,60,20,.45); box-shadow:0 0 22px rgba(255,215,106,.22); }
+  .rc-name{ font-size:18px; font-weight:bold; letter-spacing:2px; }
+  .rc-role{ font-size:11px; color:#9fb0cc; }
+  .rc-hp{ font-size:12px; color:#ffd76a; }
+  .rc-desc{ font-size:11px; line-height:1.65; color:#b9c6dd; flex:1; }
+  .rc-sel{ font-size:10px; letter-spacing:1px; color:#ffd76a; }
+  .role-actions{ display:flex; justify-content:center; gap:14px; margin-top:16px; flex-wrap:wrap; }
+  .role-btn{ cursor:pointer; padding:10px 26px; border:1px solid #ffd76a; background:rgba(255,215,106,.12);
+    color:#ffd76a; border-radius:8px; font-family:inherit; font-size:15px; letter-spacing:2px; pointer-events:auto; }
+  .role-btn.ghost{ border-color:rgba(160,175,205,.45); color:#aebbd4; background:transparent; }
+  @media (max-width:760px){
+    .role-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .role-title{ font-size:21px; }
+    .rc-name{ font-size:16px; }
+  }
+  @media (max-height:520px){
+    .role-title{ font-size:18px; margin-bottom:2px; }
+    .role-sub{ margin-bottom:8px; font-size:11px; }
+    .role-grid{ gap:8px; }
+    .role-card{ padding:8px 10px 7px; gap:3px; }
+    .rc-name{ font-size:15px; }
+    .rc-desc{ font-size:10px; line-height:1.45; }
+    .role-actions{ margin-top:10px; }
+    .role-btn{ padding:7px 20px; font-size:13px; }
+  }
   .hidden{ display:none !important; }
 
   /* 横屏 / 矮视口：压缩主菜单字号与间距，避免标题和按钮被裁切 */
@@ -219,6 +260,9 @@
   #extractHint{ position:absolute; left:50%; top:50%; transform:translateX(-50%); font-size:15px; color:#ffd0a0;
     background:rgba(10,14,20,.72); border:1px solid rgba(255,158,110,.45); border-radius:8px; padding:6px 14px;
     opacity:0; transition:opacity .2s; z-index:30; white-space:nowrap; }
+  #skillHint{ position:absolute; left:50%; top:56%; transform:translateX(-50%); font-size:14px; color:#9fe6ff;
+    background:rgba(8,14,22,.68); border:1px solid rgba(102,217,255,.45); border-radius:8px; padding:5px 12px;
+    opacity:0; transition:opacity .2s; z-index:30; white-space:nowrap; }
   .dmg-num{ position:absolute; color:#ffd76a; font-size:14px; font-weight:bold; text-shadow:0 1px 2px #000;
     pointer-events:none; animation:floatUp .7s ease-out forwards; }
   @keyframes floatUp{ from{opacity:1; transform:translateY(0)} to{opacity:0; transform:translateY(-28px)} }
@@ -308,31 +352,32 @@
   <div id="rescueHint"></div>
   <div id="objectiveHint"></div>
   <div id="extractHint"></div>
+  <div id="skillHint"></div>
   <div id="status" class="panel">
     <div class="hp-row lead">
       <span class="hp-ava" id="hpAva">秦</span>
-      <span class="hp-label">秦野<span class="you">YOU</span></span>
+      <span class="hp-label"><span id="hpName">秦野</span><span class="you">YOU</span></span>
       <div class="hpbar"><div class="hpfill st-full" id="hpfill"></div></div>
       <span class="hp-num" id="hptext">100</span>
       <span class="hp-state" id="leadst">正常</span>
     </div>
     <div class="hp-row">
       <span class="hp-ava" id="mate1ava">琳</span>
-      <span class="hp-label">阿琳</span>
+      <span class="hp-label"><span id="mate1name">阿琳</span></span>
       <div class="hpbar"><div class="hpfill st-full" id="mate1fill"></div></div>
       <span class="hp-num" id="mate1hp">100</span>
       <span class="hp-state" id="mate1st">正常</span>
     </div>
     <div class="hp-row">
       <span class="hp-ava" id="mate2ava">陈</span>
-      <span class="hp-label">老陈</span>
+      <span class="hp-label"><span id="mate2name">老陈</span></span>
       <div class="hpbar"><div class="hpfill st-full" id="mate2fill"></div></div>
       <span class="hp-num" id="mate2hp">160</span>
       <span class="hp-state" id="mate2st">正常</span>
     </div>
     <div class="hp-row">
       <span class="hp-ava" id="mate3ava">凯</span>
-      <span class="hp-label">小凯</span>
+      <span class="hp-label"><span id="mate3name">小凯</span></span>
       <div class="hpbar"><div class="hpfill st-full" id="mate3fill"></div></div>
       <span class="hp-num" id="mate3hp">90</span>
       <span class="hp-state" id="mate3st">正常</span>
@@ -384,8 +429,21 @@
     <div id="result"></div>
     <div class="menu-progress" id="menuProgress"></div>
     <div class="chapter-list" id="chapterList"></div>
-    <button id="startBtn">点击进入战场</button>
+    <button id="startBtn">选择角色并进入战场</button>
     <button id="muteMenu" class="menu-mute"></button>
+  </div>
+</div>
+
+<!-- 选择操控角色（开始章节前） -->
+<div id="roleOverlay" aria-hidden="true">
+  <div class="role-inner">
+    <div class="role-title">选择操控角色</div>
+    <div class="role-sub">选谁就由谁第一人称出战，其余三人自动变成 AI 队友</div>
+    <div class="role-grid" id="roleGrid"></div>
+    <div class="role-actions">
+      <button id="roleBack" type="button" class="role-btn ghost">返回</button>
+      <button id="roleConfirm" type="button" class="role-btn">确认出战</button>
+    </div>
   </div>
 </div>
 
@@ -1380,12 +1438,14 @@ function steerAvoid(a, target, dt, sp, radius){
 
 const player = {
   pos: new THREE.Vector3(0, 0, 6),
+  id: "leader", name: "秦野", role: "leader", maxHp: 100,
   hp: 100, yaw: Math.PI, pitch: 0, recoil: 0,
   speed: 6, runMul: 1.6, radius: 0.5,
   slowT: 0, burnT: 0, coverT: 0,
   vy: 0, onGround: true,  // 跳跃：垂直速度 / 是否落地
   rescueT: 0, rescueId: null,  // 主角救援倒地队友的读条
-  reviveCd: 0                  // 主角复活阵亡阿琳的急救冷却
+  reviveCd: 0,                 // 主角复活阵亡队友的急救冷却
+  medkits: 0, healCd: 0        // 玩家操控阿琳时的医疗包 / 周期回血计时
 };
 const GRAVITY = 18, JUMP_V = 6.5;
 const keys = {};
@@ -1630,6 +1690,7 @@ function initCampaign(){
   Campaign.cfg.chapters.forEach(ch=>{ if(!ch.safehouse) ch.safehouse = { x:0, z:-23, radius:3, label:"安全屋", lines:[] }; });
   Campaign.save = readSave();
   if(!Array.isArray(Campaign.save.cleared)) Campaign.save.cleared = [];
+  if(PLAYER_ROLES.indexOf(Campaign.save.player) < 0) Campaign.save.player = "leader";
 }
 
 // ---- 剧情对话框 ----
@@ -1676,7 +1737,9 @@ function resetChapterState(){
   wave = 1; spawnQueue = 0; betweenWaves = 0; kills = 0;
   specialKills = 0; downCount = 0; rescueCount = 0; chapterStart = 0;
   waveCleared = false; hackBuff = 0;
-  player.hp = 100; player.slowT = 0; player.burnT = 0;
+  player.hp = player.maxHp || 100; player.slowT = 0; player.burnT = 0;
+  player.healCd = 0;
+  player.medkits = player.role === "healer" ? MEDIC.startKits : 0;
   const mStart = currentMap && currentMap.start ? currentMap.start : { x:0, z:6, yaw:Math.PI };
   player.pos.set(mStart.x, 0, mStart.z); player.yaw = mStart.yaw != null ? mStart.yaw : Math.PI;
   player.pitch = 0; player.recoil = 0;
@@ -1690,6 +1753,7 @@ function resetChapterState(){
   Campaign.clearShown = false;
   ammo.mag = ammo.magSize; ammo.reloading = false;
   const homeOff = {
+    leader:  new THREE.Vector3(0, 0, 0.8),
     healer:  new THREE.Vector3(-1.9, 0, 0.6),
     tank:    new THREE.Vector3(0, 0, -1.6),
     support: new THREE.Vector3(1.9, 0, 0.6)
@@ -1714,6 +1778,7 @@ function resetChapterState(){
 function startChapter(idx){
   Campaign.chapter = Math.max(0, Math.min(idx, Campaign.cfg.chapters.length-1));
   Campaign.phase = "intro";
+  applySquadRole(Campaign.save.player || "leader");
   applyChapterMap(Campaign.chapter);
   resetChapterState();
   $("campaignEnd").style.display = "none";
@@ -2086,6 +2151,52 @@ function buildAlly(cfg){
   return a;
 }
 
+// ---------- 可选操控角色 ----------
+const PLAYER_ROLES = ["leader", "healer", "tank", "support"];
+const ROLE_STATS = {
+  leader:  { hpMax:100, dmg:18, speedMul:1.0, desc:"均衡突击 · 100 HP" },
+  healer:  { hpMax:100, dmg:12, speedMul:1.0, desc:"医疗位 · 100 HP · 自愈/近身回血/救援" },
+  tank:    { hpMax:160, dmg:18, speedMul:0.86, desc:"重装肉盾 · 160 HP · 减伤/移速稍慢" },
+  support: { hpMax:90,  dmg:15, speedMul:1.0, desc:"黑客辅助 · 90 HP · 清波黑入安全门" }
+};
+const ALLY_HOME = {
+  leader:  new THREE.Vector3(0, 0, 0.8),
+  healer:  new THREE.Vector3(-1.9, 0, 0.6),
+  tank:    new THREE.Vector3(0, 0, -1.6),
+  support: new THREE.Vector3(1.9, 0, 0.6)
+};
+// 玩家选谁，谁就第一人称出战；其余三人按原定位变成 AI
+function applySquadRole(roleId){
+  if(!Campaign || !Campaign.cfg) return;
+  if(PLAYER_ROLES.indexOf(roleId) < 0) roleId = "leader";
+  const sc = squadById(roleId);
+  const st = ROLE_STATS[roleId] || ROLE_STATS.leader;
+  player.id = roleId;
+  player.name = sc ? sc.name : "秦野";
+  player.role = roleId;
+  player.maxHp = st.hpMax;
+  player.speed = 6 * st.speedMul;
+  player.runMul = 1.6;
+  player.medkits = roleId === "healer" ? MEDIC.startKits : 0;
+  player.healCd = 0;
+  player.reviveCd = 0;
+  player.rescueT = 0; player.rescueId = null;
+  if(player.hp > player.maxHp) player.hp = player.maxHp;
+  allies.forEach(a=>{ if(a.group) scene.remove(a.group); });
+  allies.length = 0;
+  // 默认顺序与原版一致：玩家秦野时 AI 依次为 阿琳/老陈/小凯
+  ["leader", "healer", "tank", "support"].filter(id=>id !== roleId).forEach(id=>{
+    const c = squadById(id);
+    const rs = ROLE_STATS[id] || ROLE_STATS.leader;
+    buildAlly({
+      id, role:id, name:c ? c.name : id, color:c ? c.color : "#888888",
+      side: id === "healer" ? -1 : (id === "support" ? 1 : 0),
+      hpMax: rs.hpMax, dmg: rs.dmg,
+      offset: (ALLY_HOME[id] || new THREE.Vector3(0, 0, 0.6)).clone()
+    });
+  });
+}
+
 // ---------- 出生点 ----------
 function pickSpecial(){
   const ch = curChapter();
@@ -2163,7 +2274,8 @@ function playerShoot(){
   // 正在救援/复活队友时不能同时开枪
   if(player.rescueT > 0) return;
   const now = performance.now()/1000;
-  if(ammo.reloading || now - ammo.lastShot < ammo.fireRate) return;
+  const shotRate = ammo.fireRate * (hackBuff > 0 ? 0.8 : 1);
+  if(ammo.reloading || now - ammo.lastShot < shotRate) return;
   if(ammo.mag <= 0){ startReload(); return; }
   ammo.lastShot = now; ammo.mag--;
 
@@ -2209,7 +2321,7 @@ function flashHitmark(){
 function startReload(){
   if(ammo.reloading || ammo.mag === ammo.magSize) return;
   ammo.reloading = true;
-  ammo.reloadEnd = performance.now()/1000 + 1.2;
+  ammo.reloadEnd = performance.now()/1000 + (hackBuff > 0 ? 1.0 : 1.2);
   Sound.reload();
 }
 
@@ -2490,6 +2602,7 @@ function updateZombies(dt){
 // ---------- 队友 AI（掩体支援 / 分散阵型 / 交叉火力 / 归队掩护） ----------
 // 各角色阵型方位：tank 顶前，healer 左后，support 右后，围绕主角分散站位
 const ALLY_FORMATION = {
+  leader:  { angle: 0.75,         r: 2.6 },
   tank:    { angle: 0,            r: 2.2 },
   healer:  { angle: -2.25,         r: 3.0 },
   support: { angle:  2.25,         r: 3.0 }
@@ -2524,7 +2637,10 @@ function spawnHealBurst(pos, color, count){
     sparks.push(s);
   }
 }
-function healer(){ return allies.find(a=>a.role === "healer"); }
+function healer(){
+  if(player && player.role === "healer") return player;
+  return allies.find(a=>a.role === "healer");
+}
 function canReviveDead(h){
   return !!(h && !allyOut(h) && h.medkits > 0 && h.reviveCd <= 0 && waveRevives < MEDIC.deadRevivePerWave);
 }
@@ -2562,9 +2678,14 @@ function reviveAlly(target, by){
   if(target.dead){
     if(!canReviveDeadWith(target, by)) return false;
     if(by === player){
-      player.reviveCd = MEDIC.otherDeadReviveCd; waveRevives++;
+      if(player.role === "healer"){
+        player.medkits--; player.reviveCd = MEDIC.deadReviveCd;
+      } else {
+        player.reviveCd = MEDIC.otherDeadReviveCd;
+      }
+      waveRevives++;
       target.hp = Math.max(1, Math.round(target.hpMax * MEDIC.deadReviveHealRatio));
-      showMedNotice("你消耗急救冷却，" + target.name + " 已复活（" + target.hp + " HP）", "good");
+      showMedNotice("你消耗" + (player.role === "healer" ? "医疗包" : "急救冷却") + "，" + target.name + " 已复活（" + target.hp + " HP）", "good");
     } else if(by.role === "healer"){
       by.medkits--; by.reviveCd = MEDIC.deadReviveCd; waveRevives++;
       target.hp = Math.max(1, Math.round(target.hpMax * MEDIC.deadReviveHealRatio));
@@ -2614,34 +2735,38 @@ function updatePlayerRescue(dt){
     if(hint) hint.style.opacity = 0;
     return;
   }
-  // 阵亡队友：只有阿琳能用医疗包复活；阿琳自己阵亡时，主角可以靠近复活她
-  if(target.dead && target.role !== "healer"){
-    if(hint){
-      hint.textContent = target.name + " 已阵亡 · 需要阿琳的医疗包";
-      hint.style.opacity = 1;
+  // 阵亡队友：玩家是阿琳时可用医疗包复活任何人；其他人只能复活阵亡的阿琳
+  if(target.dead){
+    const isHealer = player.role === "healer";
+    const allowed = isHealer ? (player.medkits > 0) : (target.role === "healer");
+    if(!allowed){
+      if(hint){
+        hint.textContent = target.name + " 已阵亡 · " + (isHealer ? "医疗包用完了" : "需要阿琳的医疗包");
+        hint.style.opacity = 1;
+      }
+      player.rescueT = 0; player.rescueId = null;
+      return;
     }
-    player.rescueT = 0; player.rescueId = null;
-    return;
-  }
-  if(target.dead && waveRevives >= MEDIC.deadRevivePerWave){
-    if(hint){
-      hint.textContent = target.name + " 已阵亡 · 本波复活次数已满";
-      hint.style.opacity = 1;
+    if(waveRevives >= MEDIC.deadRevivePerWave){
+      if(hint){
+        hint.textContent = target.name + " 已阵亡 · 本波复活次数已满";
+        hint.style.opacity = 1;
+      }
+      player.rescueT = 0; player.rescueId = null;
+      return;
     }
-    player.rescueT = 0; player.rescueId = null;
-    return;
-  }
-  if(target.dead && player.reviveCd > 0){
-    if(hint){
-      hint.textContent = target.name + " 已阵亡 · 急救冷却 " + Math.ceil(player.reviveCd) + "s";
-      hint.style.opacity = 1;
+    if(player.reviveCd > 0){
+      if(hint){
+        hint.textContent = target.name + " 已阵亡 · " + (isHealer ? "复活" : "急救") + "冷却 " + Math.ceil(player.reviveCd) + "s";
+        hint.style.opacity = 1;
+      }
+      player.rescueT = 0; player.rescueId = null;
+      return;
     }
-    player.rescueT = 0; player.rescueId = null;
-    return;
   }
   if(player.rescueId !== target.id){ player.rescueId = target.id; player.rescueT = 0; }
   player.rescueT += dt;
-  const need = target.dead ? MEDIC.otherDeadReviveTime : MEDIC.downRescueTimePlayer;
+  const need = target.dead ? (player.role === "healer" ? MEDIC.deadReviveTime : MEDIC.otherDeadReviveTime) : MEDIC.downRescueTimePlayer;
   if(hint){
     hint.textContent = (target.dead ? "正在复活 " : "正在救援 ") + target.name + "… " + Math.min(100, Math.round(player.rescueT / need * 100)) + "%";
     hint.style.opacity = 1;
@@ -2650,6 +2775,48 @@ function updatePlayerRescue(dt){
     reviveAlly(target, player);
     player.rescueT = 0; player.rescueId = null;
     if(hint) hint.style.opacity = 0;
+  }
+}
+
+// 玩家操控阿琳 / 小凯时的主动/被动能力提示
+function updatePlayerRoleAbilities(dt){
+  if(player.role === "healer"){
+    // 持续自愈
+    if(player.hp > 0 && player.hp < player.maxHp){
+      player.hp = Math.min(player.maxHp, player.hp + MEDIC.selfRegen * dt);
+    }
+    // 周期性给 5 米内血量比例最低的 AI 队友回血
+    player.healCd -= dt;
+    if(player.healCd <= 0){
+      player.healCd = MEDIC.healInterval;
+      let hurt = null, hurtRatio = MEDIC.healRatio;
+      allies.forEach(o=>{
+        if(allyOut(o)) return;
+        const d = Math.hypot(o.group.position.x - player.pos.x, o.group.position.z - player.pos.z);
+        if(d > MEDIC.healRange) return;
+        const r = o.hp / o.hpMax;
+        if(r < hurtRatio){ hurtRatio = r; hurt = o; }
+      });
+      if(hurt){
+        const amount = Math.min(MEDIC.healAmount, hurt.hpMax - hurt.hp);
+        if(amount > 0){
+          hurt.hp = Math.min(hurt.hpMax, hurt.hp + MEDIC.healAmount);
+          spawnHealBurst(hurt.group.position, 0x66ff99, 12);
+          Sound.heal();
+          showMedNotice("你（阿琳）→ " + hurt.name + " 回血 +" + Math.round(amount) + " HP", "good");
+        }
+      }
+    }
+  }
+  // 小凯黑入提示（技能本体在 updateWaves：安全门自动开启 + hackBuff）
+  const skillEl = $("skillHint");
+  if(skillEl){
+    if(player.role === "support" && hackBuff > 0){
+      skillEl.textContent = "小凯 · 安全门已黑入 · 全队冷却加快 " + Math.ceil(hackBuff) + "s";
+      skillEl.style.opacity = 1;
+    } else {
+      skillEl.style.opacity = 0;
+    }
   }
 }
 
@@ -2847,8 +3014,8 @@ function updateAllies(dt){
         let hurt = null, hurtRatio = MEDIC.healRatio;
         // 只治疗阿琳附近的伤者（5 米内），远处的人要先靠近
         const inHealRange = p => Math.hypot(p.x - a.group.position.x, p.z - a.group.position.z) <= MEDIC.healRange;
-        // 玩家（秦野）
-        const pr = player.hp / 100;
+        // 玩家（当前操控角色）
+        const pr = player.hp / (player.maxHp || 100);
         if(pr < hurtRatio && inHealRange(player.pos)){ hurtRatio = pr; hurt = player; }
         allies.forEach(o=>{
           if(o === a || allyOut(o)) return;
@@ -2856,14 +3023,14 @@ function updateAllies(dt){
           if(r < hurtRatio && inHealRange(o.group.position)){ hurtRatio = r; hurt = o; }
         });
         if(hurt){
-          const maxHp = hurt === player ? 100 : hurt.hpMax;
+          const maxHp = hurt === player ? (player.maxHp || 100) : hurt.hpMax;
           const amount = Math.min(MEDIC.healAmount, maxHp - hurt.hp);
           if(amount > 0){
             hurt.hp = Math.min(maxHp, hurt.hp + MEDIC.healAmount);
             const pos = hurt === player ? player.pos : hurt.group.position;
             spawnHealBurst(pos, 0x66ff99, 12);
             Sound.heal();
-            showMedNotice("阿琳 → " + (hurt === player ? "秦野" : hurt.name) + " 回血 +" + Math.round(amount) + " HP", "good");
+            showMedNotice("阿琳 → " + (hurt === player ? player.name : hurt.name) + " 回血 +" + Math.round(amount) + " HP", "good");
           }
         }
       }
@@ -2912,6 +3079,7 @@ function updateAllies(dt){
 
 function hurtPlayer(d){
   if(gameOver) return;
+  if(player.role === "tank") d *= 0.82;   // 老陈护甲减伤
   player.hp -= d;
   dmgAmt = 0.9;
   player.coverT = 2.0;   // 受伤后短暂时间，队友靠拢掩护
@@ -2959,7 +3127,7 @@ function updateWaves(dt){
         waveCleared = true;
         hackBuff = 3;
         safeDoor.open = true;
-        notice.textContent = "第 " + wave + " 波已肃清";
+        notice.textContent = "第 " + wave + " 波已肃清" + ((player.role === "support" || allies.some(a=>a.role === "support" && !allyOut(a))) ? " · 小凯黑入安全门" : "");
         notice.style.opacity = 1;
         Sound.waveClear();
         Sound.doorOpen();
@@ -3022,17 +3190,24 @@ function updateHUD(){
     else cls = "st-crit";
     el.classList.add(cls);
   };
-  setState("hpfill", "hptext", player.hp, 100, false);
-  const leadAva = $("hpAva"); if(leadAva) leadAva.style.background = squadById("leader").color;
-  const leadSt = $("leadst"); if(leadSt) leadSt.textContent = "正常";
+  setState("hpfill", "hptext", player.hp, player.maxHp || 100, false);
+  const leadAva = $("hpAva");
+  if(leadAva){ leadAva.textContent = (player.name || "?")[0]; leadAva.style.background = squadById(player.id).color; }
+  const hpNameEl = $("hpName"); if(hpNameEl) hpNameEl.textContent = player.name;
+  const leadSt = $("leadst"); if(leadSt) leadSt.textContent = "YOU";
   const fillIds = ["mate1fill","mate2fill","mate3fill"];
   const numIds   = ["mate1hp","mate2hp","mate3hp"];
   const avaIds   = ["mate1ava","mate2ava","mate3ava"];
   const stIds    = ["mate1st","mate2st","mate3st"];
+  const nameIds  = ["mate1name","mate2name","mate3name"];
   allies.forEach((a,i)=>{
     setState(fillIds[i], numIds[i], a.hp, a.hpMax, allyOut(a));
     const ava = $(avaIds[i]);
-    if(ava){ const cfg = squadById(a.id); if(cfg) ava.style.background = cfg.color; }
+    if(ava){
+      ava.textContent = (a.name || "?")[0];
+      const cfg = squadById(a.id); if(cfg) ava.style.background = cfg.color;
+    }
+    const nm = $(nameIds[i]); if(nm) nm.textContent = a.name;
     const st = $(stIds[i]);
     if(st){
       const reviving = allies.some(o=>o.rescueId === a.id && o.rescueT > 0)
@@ -3051,7 +3226,7 @@ function updateHUD(){
       const cds = h.reviveCd > 0 ? "复活冷却 " + Math.ceil(h.reviveCd) + "s"
         : (waveRevives >= MEDIC.deadRevivePerWave ? "本波复活已满"
         : (h.medkits > 0 ? "复活就绪" : "医疗包耗尽"));
-      medInfo.textContent = "阿琳 · 医疗包 ×" + h.medkits + " · " + cds;
+      medInfo.textContent = (h === player ? "你（阿琳）" : "阿琳") + " · 医疗包 ×" + h.medkits + " · " + cds;
     }
   }
   $("wave").textContent = wave;
@@ -3060,8 +3235,67 @@ function updateHUD(){
   $("mag").textContent = ammo.mag;
 }
 
+// ---------- 选择操控角色 ----------
+const ROLE_INFO = {
+  leader:  "均衡突击：标准移速，正面火力输出。",
+  healer:  "医疗位：每秒自愈 4 HP；每 2.5 秒给 5 米内最残血队友回 12 HP；靠近倒地队友救起，消耗医疗包可复活阵亡队友。",
+  tank:    "重装肉盾：160 HP，自带减伤，移速稍慢，顶在前面吸引火力。",
+  support: "黑客辅助：清完一波后自动黑入安全门，全队射击/装填冷却加快 3 秒。"
+};
+let roleSelectChapter = null, roleSelectChoice = "leader";
+function renderRoleCards(){
+  const grid = $("roleGrid"); if(!grid) return;
+  grid.innerHTML = PLAYER_ROLES.map(id=>{
+    const sc = squadById(id), rs = ROLE_STATS[id];
+    const sel = id === roleSelectChoice;
+    return `<button type="button" class="role-card${sel ? " selected" : ""}" data-role="${id}">
+      <span class="rc-name">${sc ? sc.name : id}</span>
+      <span class="rc-role">${sc ? sc.role + " · " + sc.tag : ""}</span>
+      <span class="rc-hp">${rs ? rs.hpMax : 100} HP</span>
+      <span class="rc-desc">${ROLE_INFO[id] || ""}</span>
+      <span class="rc-sel">${sel ? "✓ 当前选择" : "点击选择"}</span>
+    </button>`;
+  }).join("");
+  const conf = $("roleConfirm");
+  if(conf){ const sc = squadById(roleSelectChoice); conf.textContent = "以 " + (sc ? sc.name : "秦野") + " 出战"; }
+}
+function openRoleSelect(chapterIdx){
+  roleSelectChapter = chapterIdx;
+  roleSelectChoice = (Campaign.save && Campaign.save.player) || "leader";
+  renderRoleCards();
+  const ov = $("roleOverlay");
+  if(ov){ ov.classList.add("show"); ov.setAttribute("aria-hidden", "false"); }
+  Sound.ensure();
+}
+function closeRoleSelect(){
+  const ov = $("roleOverlay");
+  if(ov){ ov.classList.remove("show"); ov.setAttribute("aria-hidden", "true"); }
+  roleSelectChapter = null;
+}
+
 // ---------- 输入 ----------
 function bindInput(){
+  // 选人界面事件
+  const roleGridEl = $("roleGrid");
+  if(roleGridEl) roleGridEl.addEventListener("click", e=>{
+    const card = e.target.closest(".role-card");
+    if(!card) return;
+    roleSelectChoice = card.dataset.role;
+    renderRoleCards();
+    Sound.ensure(); Sound.uiClick();
+  });
+  const roleConfirmEl = $("roleConfirm");
+  if(roleConfirmEl) roleConfirmEl.addEventListener("click", ()=>{
+    Sound.ensure(); Sound.uiClick();
+    Campaign.save.player = roleSelectChoice;
+    writeSave();
+    const idx = roleSelectChapter != null ? roleSelectChapter : Campaign.save.unlocked;
+    closeRoleSelect();
+    startChapter(idx);
+  });
+  const roleBackEl = $("roleBack");
+  if(roleBackEl) roleBackEl.addEventListener("click", ()=>{ Sound.uiClick(); closeRoleSelect(); });
+
   addEventListener("keydown", e=>{
     keys[e.code] = true;
     Sound.ensure();
@@ -3121,7 +3355,7 @@ function bindInput(){
 
   startBtn.addEventListener("click", ()=>{
     Sound.ensure(); Sound.uiClick();
-    startChapter(Campaign.save.unlocked);
+    openRoleSelect(Campaign.save.unlocked);
   });
   document.addEventListener("pointerlockchange", ()=>{
     locked = document.pointerLockElement === renderer.domElement;
@@ -3134,8 +3368,8 @@ function bindInput(){
     }
   });
 
-  $("endNext").addEventListener("click", ()=>{ Sound.ensure(); Sound.uiClick(); startChapter(Campaign.chapter+1); });
-  $("endRetry").addEventListener("click", ()=>{ Sound.ensure(); Sound.uiClick(); startChapter(Campaign.chapter); });
+  $("endNext").addEventListener("click", ()=>{ Sound.ensure(); Sound.uiClick(); openRoleSelect(Campaign.chapter+1); });
+  $("endRetry").addEventListener("click", ()=>{ Sound.ensure(); Sound.uiClick(); openRoleSelect(Campaign.chapter); });
   $("endMenu").addEventListener("click", ()=>{ Sound.uiClick(); backToMenu(); });
   $("introSkip").addEventListener("click", ()=>{ Sound.ensure(); Sound.uiClick(); finishIntro(); });
   $("dlgSkip").addEventListener("click", ()=>{ Sound.uiClick(); _dlgClose(); });
@@ -3176,7 +3410,7 @@ function renderMenu(){
     const btn = document.createElement("button");
     btn.className = "chapter-btn" + (unlocked ? " unlocked" : " locked") + (done ? " cleared" : "");
     btn.innerHTML = `<span>${ch.name}</span><span class="ch-st">${done ? "✓ 已通关" : (unlocked ? "可进入" : "🔒 未解锁")}</span>`;
-    if(unlocked){ btn.addEventListener("click", ()=>{ Sound.ensure(); Sound.uiClick(); startChapter(i); }); }
+    if(unlocked){ btn.addEventListener("click", ()=>{ Sound.ensure(); Sound.uiClick(); openRoleSelect(i); }); }
     list.appendChild(btn);
   });
   startBtn.textContent = allClear ? "重温战役" : (cleared === 0 ? "点击进入战场" : "继续战役");
@@ -3295,6 +3529,7 @@ function animate(){
     updateZombies(dt);
     updateAllies(dt);
     updatePlayerRescue(dt);
+    updatePlayerRoleAbilities(dt);
     updateWaves(dt);
     updateObjective(dt);
     checkSafehouse();
@@ -3348,13 +3583,7 @@ function init(){
   clock = new THREE.Clock();
   initCampaign();
   buildScene();
-  // 出战小队：阿琳（医疗·左后）、老陈（肉盾·前排）、小凯（辅助·右后）
-  buildAlly({ id:"healer",  name:"阿琳", role:"healer",  side:-1, color:0x5ad6a0, hpMax:100, dmg:12,
-    offset:new THREE.Vector3(-1.9, 0, 0.6) });
-  buildAlly({ id:"tank",   name:"老陈", role:"tank",   side:0,  color:0xc98a4a, hpMax:160, dmg:18,
-    offset:new THREE.Vector3(0, 0, -1.6) });
-  buildAlly({ id:"support",name:"小凯", role:"support",side:1,  color:0x5aa6d9, hpMax:90,  dmg:15,
-    offset:new THREE.Vector3(1.9, 0, 0.6) });
+  applySquadRole(Campaign.save.player || "leader");
   camera.position.set(player.pos.x, 1.7, player.pos.z);
   camera.rotation.set(player.pitch, player.yaw, 0);
   bindInput();
@@ -3369,6 +3598,10 @@ window.__L4D_TEST__ = {
   hurtAlly, updateAllies, updatePlayerRescue, updateHUD,
   setAllyDown, setAllyDead, reviveAlly, canReviveDead, canReviveDeadWith, healer, allyOut, nearestAliveTarget,
   applyChapterMap, mapDefForChapter, findNavPath, lineClear, buildNavGrid, updateObjective, spawnZombie,
+  applySquadRole, updatePlayerRoleAbilities, openRoleSelect, closeRoleSelect, renderRoleCards,
+  hurtPlayer, updateWaves,
+  get hackBuff(){ return hackBuff; },
+  get roleSelectChoice(){ return roleSelectChoice; },
   checkSafehouse, debugSetQueue(n){ spawnQueue = n; },
   get waveNow(){ return wave; },
   get campaign(){ return Campaign; },
