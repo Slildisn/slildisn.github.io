@@ -106,7 +106,6 @@
   #startBtn{ pointer-events:auto; cursor:pointer; border:1px solid #ffd76a; background:transparent;
     color:#ffd76a; font-family:inherit; font-size:18px; letter-spacing:2px; padding:12px 34px; border-radius:8px; }
   #startBtn:hover{ background:#ffd76a; color:#111; }
-  #result{ font-size:22px; color:#ff8a8a; display:none; }
 
   /* ===== 选择操控角色 ===== */
   #roleOverlay{ position:fixed; inset:0; z-index:45; display:none; align-items:center; justify-content:center;
@@ -529,9 +528,9 @@ const WORLD = 36;                 // 地图半边长（扩大后各章路线更�
 let scene, camera, renderer, clock;
 let locked = false, gameOver = false, started = false, paused = false;
 let hudTimer = 0;
-const LOW_END = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)
-  || (navigator.deviceMemory && navigator.deviceMemory <= 4);
 const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+const LOW_END = (navigator.deviceMemory && navigator.deviceMemory <= 2)
+  || (IS_TOUCH && (navigator.hardwareConcurrency || 8) <= 4);
 if(IS_TOUCH) document.body.classList.add("touch");
 
 // 触控状态
@@ -545,7 +544,7 @@ let safeDoor = { group:null, panel:null, lamp:null, open:false, slide:0 };
 let extractRing = null, extractDisc = null, extractBeam = null, extractLight = null, extractSprite = null;
 let extractSpriteOpen = null, extractSpriteLocked = null;
 let extractOpen = false;
-let extractRadioShown = false, extractWaitSince = 0;
+let extractRadioShown = false, extractWaitSince = 0, objectiveRadioShown = false;
 let dmgAmt = 0;
 const STICK_R = 48;
 
@@ -1782,7 +1781,7 @@ function resetChapterState(){
   specialKills = 0; downCount = 0; rescueCount = 0; chapterStart = 0;
   waveCleared = false; hackBuff = 0;
   gameOver = false; paused = false; fireHeld = false;
-  extractRadioShown = false; extractWaitSince = 0;
+  extractRadioShown = false; extractWaitSince = 0; objectiveRadioShown = false;
   player.hp = player.maxHp || 100; player.slowT = 0; player.burnT = 0;
   player.down = false; player.dead = false; player.state = "normal"; player.downT = 0;
   player.healCd = 0;
@@ -1852,7 +1851,6 @@ function finishIntro(){
   Campaign.phase = "combat";
   started = true;
   Sound.startBgm();
-  radioShow(curChapter().objective);
   const beginBattle = ()=>{
     if(Campaign.phase !== "combat") return;
     if(IS_TOUCH){ enterGame(); }
@@ -1924,6 +1922,7 @@ function checkSafehouse(){
           a.rescueT = 0; a.rescueId = null;
         });
         extractWaitSince = 0;
+        showMedNotice("队友已被引导进入撤离圈", "good");
         if(exHint) exHint.style.opacity = 0;
         reachSafehouse();
         return;
@@ -2064,6 +2063,59 @@ function noiseTex(base, vary=20, size=32){
   t.colorSpace = THREE.SRGBColorSpace;
   NOISE_TEX_CACHE.set(cacheKey, t);
   return t;
+}
+
+// 子弹遮挡：只有高过弹道高度的障碍才挡子弹；矮掩体可以让玩家/队友从上方射击
+function obstacleTop(o){
+  switch(o.render){
+    case "building": return 20;
+    case "rock": return 4.8;
+    case "wall": return 4.6;
+    case "shelf": return 2.0;
+    case "ruin": return 3.0;
+    case "pillar": return 3.0;
+    case "lamp": return 4.2;
+    case "barrier": return 0.9;
+    case "barrel": return 0.9;
+    case "crate": return 1.4;
+    case "car": return 1.3;
+    case "water": return 0.05;
+    default: return 20;
+  }
+}
+function pointBlockedAtHeight(x, z, y, r){
+  if(y <= 0.05) return false;
+  for(const o of obstacles){
+    let hit;
+    if(o.kind === "circle"){
+      hit = Math.hypot(x-o.x, z-o.z) < o.r + r;
+    } else {
+      const cx = Math.max(o.x-o.hw, Math.min(x, o.x+o.hw));
+      const cz = Math.max(o.z-o.hd, Math.min(z, o.z+o.hd));
+      hit = Math.hypot(x-cx, z-cz) < r;
+    }
+    if(!hit) continue;
+    // 车：车身只有 1.3m，驾驶舱局部 1.825m
+    if(o.render === "car"){
+      if(y <= 1.3) return true;
+      const cw = o.hw*0.75 + r, cd = o.hd*0.55 + r;
+      if(Math.abs(x-o.x) <= cw && Math.abs(z-o.z) <= cd && y <= 1.825) return true;
+      continue;
+    }
+    if(y <= obstacleTop(o)) return true;
+  }
+  return false;
+}
+function bulletLineBlocked(x1, z1, x2, z2, radius, eyeY){
+  const dx = x2-x1, dz = z2-z1;
+  const d = Math.hypot(dx, dz);
+  const steps = Math.max(1, Math.ceil(d/0.4));
+  for(let i = 0; i <= steps; i++){
+    const t = i/steps, x = x1+dx*t, z = z1+dz*t;
+    if(Math.abs(x) > WORLD-1.3 || Math.abs(z) > WORLD-1.3) return true;
+    if(pointBlockedAtHeight(x, z, eyeY, radius)) return true;
+  }
+  return false;
 }
 
 // ---------- 场景搭建 ----------
@@ -2381,8 +2433,8 @@ function findZombie(obj){
 function wallBlockDistance(from, dir, maxD, radius){
   const step = 0.3;
   for(let d = step; d <= maxD; d += step){
-    const x = from.x + dir.x*d, z = from.z + dir.z*d;
-    if(Math.abs(x) > WORLD-1.3 || Math.abs(z) > WORLD-1.3 || pointBlocked(x, z, radius || 0.05)) return d;
+    const x = from.x + dir.x*d, z = from.z + dir.z*d, y = from.y + dir.y*d;
+    if(Math.abs(x) > WORLD-1.3 || Math.abs(z) > WORLD-1.3 || pointBlockedAtHeight(x, z, y, radius || 0.05)) return d;
   }
   return maxD;
 }
@@ -2523,6 +2575,17 @@ function killZombie(zmb){
 let flashLight = null, flashTime = 0;
 let tracer = null, tracerLife = 0;
 let allyTracers = [], allyTracerIdx = 0, zombieFlashMat = null;
+function updateZombieFlash(zmb, dt){
+  if(zmb.flash > 0){
+    zmb.flash -= dt;
+    if(!zombieFlashMat) zombieFlashMat = new THREE.MeshLambertMaterial({ color:0xff8a6a, emissive:0x552222 });
+    zmb.group.traverse(o=>{ if(o.isMesh) o.material = zombieFlashMat; });
+    zmb._flashed = true;
+  } else if(zmb._flashed){
+    zmb.group.traverse(o=>{ if(o.isMesh && o.userData.baseMat) o.material = o.userData.baseMat; });
+    zmb._flashed = false;
+  }
+}
 function spawnAllyTracer(from, to){
   while(allyTracers.length < 4){
     const geo = new THREE.BufferGeometry().setFromPoints([from, to]);
@@ -2721,11 +2784,14 @@ function updateZombies(dt){
         zmb.pounceWind = 0.35;
         zmb.pounceTarget = tp.clone(); zmb.pounceTarget.y = 0;
         Sound.pounce(zmb.group.position);
-      } else if(zmb.ability === "spit" && dist > 6 && dist < 11 && zmb.skillCd <= 0){
+      } else if(zmb.ability === "spit" && dist > 6 && dist < 11 && zmb.skillCd <= 0
+                && !bulletLineBlocked(zmb.group.position.x, zmb.group.position.z, tp.x, tp.z, 0.15, 1.3)){
         zmb.skillCd = 3.5;
         Sound.spit(zmb.group.position);
         if(target.type === "player") player.burnT = 2.0; else hurtAlly(target.obj, zmb.dmgAlly);
-        spawnTracer(zmb.group.position.clone(), tp.clone());
+        const sFrom = zmb.group.position.clone(); sFrom.y = 1.3;
+        const sTo = tp.clone(); sTo.y = target.type === "player" ? 1.2 : 1.1;
+        spawnTracer(sFrom, sTo);
       } else if(zmb.ability === "tank"){
         // 重装巨怪：周期咆哮 + 沉重脚步
         if(zmb.roarCd <= 0){ Sound.giantRoar(zmb.group.position); zmb.roarCd = 5; }
@@ -2733,7 +2799,7 @@ function updateZombies(dt){
       }
     }
 
-    if(zmb.pounceWind > 0){ zmb.group.lookAt(tp.x, 0, tp.z); return; }
+    if(zmb.pounceWind > 0){ updateZombieFlash(zmb, dt); zmb.group.lookAt(tp.x, 0, tp.z); return; }
     if(dist > 1.1){
       // 被建筑挡住时沿导航网格绕路
       if(!lineClear(zmb.group.position.x, zmb.group.position.z, tp.x, tp.z, 0.45)){
@@ -2779,15 +2845,7 @@ function updateZombies(dt){
         else { hurtAlly(target.obj, zmb.dmgAlly); }
       }
     }
-    if(zmb.flash > 0){
-      zmb.flash -= dt;
-      if(!zombieFlashMat) zombieFlashMat = new THREE.MeshLambertMaterial({ color:0xff8a6a, emissive:0x552222 });
-      zmb.group.traverse(o=>{ if(o.isMesh) o.material = zombieFlashMat; });
-      zmb._flashed = true;
-    } else if(zmb._flashed){
-      zmb.group.traverse(o=>{ if(o.isMesh && o.userData.baseMat) o.material = o.userData.baseMat; });
-      zmb._flashed = false;
-    }
+    updateZombieFlash(zmb, dt);
   });
   // 丧尸之间互相分离，避免尸潮叠成一坨
   const zAlive = zombies.filter(z=> !z.dead && z.dying < 0);
@@ -3291,15 +3349,29 @@ function updateAllies(dt){
     // 自动射击最近丧尸：按角色伤害；黑入 buff 期间冷却更快
     // 正在执行救援任务的队友不能同时攻击
     a.shootCd -= dt;
-    if(!rescueTarget && nearest && a.shootCd <= 0
-       && lineClear(a.group.position.x, a.group.position.z, nearest.group.position.x, nearest.group.position.z, 0.08)){
-      const base = a.role === "tank" ? 0.7 : a.role === "healer" ? 0.6 : 0.5;
-      a.shootCd = base * (hackBuff > 0 ? 0.8 : 1);
-      damageZombie(nearest, a.dmg, nearest.group.position);
-      Sound.allyShoot(a.group.position);
-      if(a.muzzleFlash){ a.muzzleFlash.visible = true; a.flashT = 0.06; }
-      spawnAllyTracer(new THREE.Vector3(a.group.position.x, 1.15, a.group.position.z),
-                      nearest.group.position.clone().setY(1.2));
+    if(!rescueTarget && nearest && a.shootCd <= 0){
+      // 在射程内按距离挑第一个有视线的目标，而不是最近一只被挡就整队停火
+      const candidates = zombies
+        .filter(z=>!z.dead && z.group.position.distanceTo(a.group.position) < 16)
+        .sort((p,q)=>p.group.position.distanceTo(a.group.position)-q.group.position.distanceTo(a.group.position));
+      let fireTarget = null;
+      for(let ci=0; ci<candidates.length && ci<5; ci++){
+        const z = candidates[ci];
+        if(!bulletLineBlocked(a.group.position.x, a.group.position.z, z.group.position.x, z.group.position.z, 0.08, 1.45)){
+          fireTarget = z; break;
+        }
+      }
+      if(fireTarget){
+        const base = a.role === "tank" ? 0.7 : a.role === "healer" ? 0.6 : 0.5;
+        a.shootCd = base * (hackBuff > 0 ? 0.8 : 1);
+        damageZombie(fireTarget, a.dmg, fireTarget.group.position);
+        Sound.allyShoot(a.group.position);
+        if(a.muzzleFlash){ a.muzzleFlash.visible = true; a.flashT = 0.06; }
+        spawnAllyTracer(new THREE.Vector3(a.group.position.x, 1.15, a.group.position.z),
+                        fireTarget.group.position.clone().setY(1.2));
+      } else {
+        a.shootCd = 0.12;   // 全被挡住时降低重试频率
+      }
     }
   });
 
@@ -3608,6 +3680,7 @@ function bindInput(){
   });
   addEventListener("mousedown", e=>{
     if(Campaign.dlg.active || paused || gameOver || Campaign.phase !== "combat") return;
+    if(e.target && e.target.closest && e.target.closest("button")) return;
     if(locked && e.button === 0){ fireHeld = true; playerShoot(); }
   });
   addEventListener("mouseup", e=>{
@@ -3684,6 +3757,11 @@ function enterGame(){
   overlay.classList.add("hidden");
   hud.classList.remove("hidden");
   if(!started){ started = true; }
+  // 目标无线电等 HUD 显示后再播，避免开场对白期间悄悄过期
+  if(Campaign.phase === "combat" && !objectiveRadioShown && curChapter()){
+    objectiveRadioShown = true;
+    radioShow(curChapter().objective);
+  }
 }
 
 // 主菜单进度与章节选择
@@ -3715,7 +3793,7 @@ function renderMenu(){
 
 function pauseGame(){
   if(gameOver || paused) return;
-  if(Campaign.phase === "menu" || Campaign.phase === "intro") return;
+  if(Campaign.phase !== "combat") return;
   paused = true; fireHeld = false;
   if(document.pointerLockElement) document.exitPointerLock();
   overlay.classList.remove("hidden");
@@ -3728,8 +3806,9 @@ function resumeGame(){
   else { try{ renderer.domElement.requestPointerLock(); }catch(_){} }
 }
 function togglePause(){
-  if(Campaign.phase === "menu" || Campaign.phase === "intro" || gameOver) return;
-  if(paused) resumeGame(); else pauseGame();
+  if(paused){ resumeGame(); return; }
+  if(gameOver || Campaign.phase !== "combat") return;
+  pauseGame();
 }
 
 function backToMenu(){
