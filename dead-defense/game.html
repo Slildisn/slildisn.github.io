@@ -1246,9 +1246,9 @@ function buildMap(def){
   extractLight = new THREE.PointLight(0xff5a4a, 0.9, 14);
   extractLight.position.set(sh.x, 2.6, sh.z); add(extractLight);
   extractSpriteLocked = signTexture("撤离圈 · 未开启", "#ff5a4a");
-  extractSpriteOpen = signTexture("进入撤离圈", "#7dffb0");
+  extractSpriteOpen = signTexture("全员进入撤离圈", "#7dffb0");
   extractSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: extractSpriteLocked, transparent:true, depthWrite:false }));
-  extractSprite.scale.set(4.6, 1.7, 1);
+  extractSprite.scale.set(5.4, 1.9, 1);
   extractSprite.position.set(sh.x, 3.5, sh.z);
   add(extractSprite);
 
@@ -1864,14 +1864,25 @@ function checkSafehouse(){
   const exHint = $("extractHint");
   if(cleared){
     if(!Campaign.clearShown){ Campaign.clearShown = true; showClearNotice(); }
+    // 全员进圈：玩家 + 所有还能行动的队友都在圈内才过关（倒地/阵亡不计入，避免卡关）
+    const active = allies.filter(a=>!allyOut(a));
+    const inside = active.filter(a=>Math.hypot(a.group.position.x-sh.x, a.group.position.z-sh.z) <= sh.radius);
+    const missing = active.filter(a=>inside.indexOf(a) < 0);
     if(d <= sh.radius){
-      if(exHint) exHint.style.opacity = 0;
-      reachSafehouse();   // 玩家走进撤离圈即触发，队友自动跟随，不要求全员进圈
+      if(missing.length === 0){
+        if(exHint) exHint.style.opacity = 0;
+        reachSafehouse();
+        return;
+      }
+      if(exHint){
+        exHint.textContent = "等待全部队友进入撤离圈（" + (inside.length + 1) + "/" + (active.length + 1) + "）：" + missing.map(a=>a.name).join("、");
+        exHint.style.opacity = 1;
+      }
       return;
     }
     if(exHint){
       if(d <= sh.radius + 5){
-        exHint.textContent = "安全撤离圈已开启 · 走进圆圈撤离";
+        exHint.textContent = "安全撤离圈已开启 · 全员进圈才能撤离";
         exHint.style.opacity = 1;
       } else exHint.style.opacity = 0;
     }
@@ -3001,6 +3012,18 @@ function updateAllies(dt){
       }
     }
 
+    // 清场后：所有能行动的 AI 队友主动走到撤离圈内，等玩家进来一起撤离
+    if(extractOpen && !rescueTarget){
+      const ch0 = curChapter(), sh0 = ch0 && ch0.safehouse;
+      if(sh0){
+        const slotAngles = { leader: 0, healer: Math.PI/2, tank: Math.PI, support: -Math.PI/2 };
+        const rr = Math.min(sh0.radius * 0.55, 1.5);
+        const sang = slotAngles[a.role] || 0;
+        target.set(sh0.x + Math.cos(sang)*rr, 0, sh0.z + Math.sin(sang)*rr);
+        a.group.lookAt(sh0.x, 0, sh0.z);
+      }
+    }
+
     // 救援覆盖：跑向倒地/阵亡目标，靠近后读条；离开范围进度清零
     if(rescueTarget){
       const rt = rescueTarget;
@@ -3147,8 +3170,8 @@ function startWave(n){
     // 过一波补一个医疗包，最多 5 个；冷却不重置
     if(n > 1) h.medkits = Math.min(MEDIC.maxKits, h.medkits + MEDIC.kitsPerWave);
   }
-  // 4 人火力，怪物数量提升约 25%，避免过于简单
-  spawnQueue = Math.round((4 + n*2) * 1.25);
+  // 4 人火力，基础数量提升约 25% 后整体 ×3，尸潮更密集
+  spawnQueue = Math.round((4 + n*2) * 1.25 * 3);
   betweenWaves = 0; spawnTimer = 0; waveCleared = false;
   safeDoor.open = false;
   Sound.startBgm();
