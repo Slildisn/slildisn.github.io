@@ -3430,7 +3430,9 @@ function backToMenu(){
 
 function updateOrientation(){
   const portrait = innerWidth < innerHeight;
-  $("rotateHint").classList.toggle("show", portrait && IS_TOUCH);
+  // ?nohint=1 仅供截图/调试时在竖屏下关闭横握提示
+  const noHint = /[?&]nohint=1/.test(location.search);
+  $("rotateHint").classList.toggle("show", portrait && IS_TOUCH && !noHint);
 }
 
 // ---------- 触控绑定 ----------
