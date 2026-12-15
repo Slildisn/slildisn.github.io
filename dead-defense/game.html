@@ -1439,7 +1439,8 @@ function steerAvoid(a, target, dt, sp, radius){
 const player = {
   pos: new THREE.Vector3(0, 0, 6),
   id: "leader", name: "秦野", role: "leader", maxHp: 100,
-  hp: 100, yaw: Math.PI, pitch: 0, recoil: 0,
+  hp: 100, down: false, dead: false, state: "normal", downT: 0,
+  yaw: Math.PI, pitch: 0, recoil: 0,
   speed: 6, runMul: 1.6, radius: 0.5,
   slowT: 0, burnT: 0, coverT: 0,
   vy: 0, onGround: true,  // 跳跃：垂直速度 / 是否落地
@@ -1447,6 +1448,8 @@ const player = {
   reviveCd: 0,                 // 主角复活阵亡队友的急救冷却
   medkits: 0, healCd: 0        // 玩家操控阿琳时的医疗包 / 周期回血计时
 };
+// 让玩家对象也能被队友救援逻辑当作“倒地目标”处理
+player.group = { position: player.pos, rotation: { z: 0 } };
 const GRAVITY = 18, JUMP_V = 6.5;
 const keys = {};
 let zombies = [], allies = [];
@@ -1739,6 +1742,7 @@ function resetChapterState(){
   specialKills = 0; downCount = 0; rescueCount = 0; chapterStart = 0;
   waveCleared = false; hackBuff = 0;
   player.hp = player.maxHp || 100; player.slowT = 0; player.burnT = 0;
+  player.down = false; player.dead = false; player.state = "normal"; player.downT = 0;
   player.healCd = 0;
   player.medkits = player.role === "healer" ? MEDIC.startKits : 0;
   const mStart = currentMap && currentMap.start ? currentMap.start : { x:0, z:6, yaw:Math.PI };
@@ -1844,7 +1848,7 @@ function setExtractVisual(open){
 
 // ---- 安全屋判定与结算 ----
 function checkSafehouse(){
-  if(Campaign.phase !== "combat") return;
+  if(Campaign.phase !== "combat" || player.down || player.dead) return;
   const ch = curChapter();
   const sh = ch.safehouse;
   const d = Math.hypot(player.pos.x-sh.x, player.pos.z-sh.z);
@@ -2301,6 +2305,7 @@ function findZombie(obj){
 }
 
 function playerShoot(){
+  if(player.down || player.dead) return;
   // 正在救援/复活队友时不能同时开枪
   if(player.rescueT > 0) return;
   const now = performance.now()/1000;
@@ -2349,6 +2354,7 @@ function flashHitmark(){
 }
 
 function startReload(){
+  if(player.down || player.dead) return;
   if(ammo.reloading || ammo.mag === ammo.magSize) return;
   ammo.reloading = true;
   ammo.reloadEnd = performance.now()/1000 + (hackBuff > 0 ? 1.0 : 1.2) * (leaderBuff > 0 ? 0.65 : 1);
@@ -2475,6 +2481,17 @@ function updateSparks(dt){
 
 // ---------- 玩家移动 ----------
 function updatePlayer(dt){
+  if(player.down){
+    player.downT += dt;
+    if(player.downT >= MEDIC.downBleed || !allies.some(a=>!allyOut(a))){
+      player.dead = true; player.down = false; player.state = "dead";
+      showMedNotice(player.downT >= MEDIC.downBleed ? "你失血过多倒下了" : "队友都倒下了，无人能来救你", "bad");
+      endGame();
+      return;
+    }
+    camera.position.set(player.pos.x, 0.75 + player.pos.y, player.pos.z);
+    return;
+  }
   // 特感状态：拖拽减速 / 酸液灼烧
   if(player.slowT > 0) player.slowT -= dt;
   if(player.burnT > 0){ player.burnT -= dt; hurtPlayer(4*dt); }
@@ -2519,13 +2536,16 @@ function updatePlayer(dt){
 
 // ---------- 丧尸 AI ----------
 function nearestAliveTarget(zmb){
-  let best = { type:"player", obj:player, dist: player.pos.distanceTo(zmb.group.position) };
+  let best = null;
+  if(!player.down && !player.dead){
+    best = { type:"player", obj:player, dist: player.pos.distanceTo(zmb.group.position) };
+  }
   allies.forEach(a=>{
     if(allyOut(a)) return;
     const d = a.group.position.distanceTo(zmb.group.position);
-    if(d < best.dist) best = { type:"ally", obj:a, dist:d };
+    if(!best || d < best.dist) best = { type:"ally", obj:a, dist:d };
   });
-  return best;
+  return best || { type:"player", obj:player, dist: player.pos.distanceTo(zmb.group.position) };
 }
 
 function updateZombies(dt){
@@ -2693,6 +2713,17 @@ function canReviveDeadWith(target, rescuer){
   }
   return !!(rescuer && rescuer.role === "healer" && !allyOut(rescuer) && rescuer.medkits > 0 && rescuer.reviveCd <= 0);
 }
+function setPlayerDown(){
+  if(player.down || player.dead) return;
+  player.down = true; player.state = "down"; player.downT = 0;
+  player.hp = 0; player.rescueT = 0; player.rescueId = null;
+  player.slowT = 0; player.burnT = 0; player.vy = 0; player.onGround = true;
+  fireHeld = false;
+  downCount++;
+  Sound.allyDown();
+  showMedNotice("你倒下了！等待队友救援", "bad");
+  spawnHealBurst(player.pos, 0xff6a6a, 8);
+}
 function setAllyDown(a){
   if(allyOut(a)) return;
   a.hp = 0; a.down = true; a.dead = false; a.state = "down"; a.downT = 0;
@@ -2713,6 +2744,7 @@ function setAllyDead(a){
 }
 function reviveAlly(target, by){
   if(!target || !allyOut(target)) return false;
+  const tMax = target.hpMax || target.maxHp || 100;
   if(target.dead){
     if(!canReviveDeadWith(target, by)) return false;
     if(by === player){
@@ -2722,19 +2754,19 @@ function reviveAlly(target, by){
         player.reviveCd = MEDIC.otherDeadReviveCd;
       }
       waveRevives++;
-      target.hp = Math.max(1, Math.round(target.hpMax * MEDIC.deadReviveHealRatio));
+      target.hp = Math.max(1, Math.round(tMax * MEDIC.deadReviveHealRatio));
       showMedNotice("你消耗" + (player.role === "healer" ? "医疗包" : "急救冷却") + "，" + target.name + " 已复活（" + target.hp + " HP）", "good");
     } else if(by.role === "healer"){
       by.medkits--; by.reviveCd = MEDIC.deadReviveCd; waveRevives++;
-      target.hp = Math.max(1, Math.round(target.hpMax * MEDIC.deadReviveHealRatio));
+      target.hp = Math.max(1, Math.round(tMax * MEDIC.deadReviveHealRatio));
       showMedNotice(by.name + " 消耗医疗包，" + target.name + " 已复活（" + target.hp + " HP）", "good");
     } else {
       by.reviveCd = MEDIC.otherDeadReviveCd; waveRevives++;
-      target.hp = Math.max(1, Math.round(target.hpMax * MEDIC.deadReviveHealRatio));
+      target.hp = Math.max(1, Math.round(tMax * MEDIC.deadReviveHealRatio));
       showMedNotice(by.name + " 消耗急救冷却，" + target.name + " 已复活（" + target.hp + " HP）", "good");
     }
   } else {
-    target.hp = Math.max(1, Math.round(target.hpMax * MEDIC.downRescueHealRatio));
+    target.hp = Math.max(1, Math.round(tMax * MEDIC.downRescueHealRatio));
     showMedNotice(target.name + " 已被救起（" + target.hp + " HP）", "good");
   }
   target.down = false; target.dead = false; target.state = "normal"; target.downT = 0;
@@ -2749,6 +2781,10 @@ function reviveAlly(target, by){
 }
 function nearestOutAlly(fromPos, kind){
   let best = null, bd = Infinity;
+  if(kind === "down" && player.down){
+    const d = player.pos.distanceTo(fromPos);
+    if(d < bd){ bd = d; best = player; }
+  }
   allies.forEach(o=>{
     if(!allyOut(o)) return;
     if(kind === "down" && !o.down) return;
@@ -2762,6 +2798,14 @@ function nearestOutAlly(fromPos, kind){
 function updatePlayerRescue(dt){
   if(player.reviveCd > 0) player.reviveCd = Math.max(0, player.reviveCd - dt);
   const hint = $("rescueHint");
+  if(player.down){
+    if(hint){
+      hint.textContent = "你倒下了！等待队友救援 " + Math.max(0, Math.ceil(MEDIC.downBleed - player.downT)) + "s";
+      hint.style.opacity = 1;
+    }
+    player.rescueT = 0; player.rescueId = null;
+    return;
+  }
   let target = null, bd = 2.0;
   allies.forEach(o=>{
     if(!allyOut(o)) return;
@@ -2819,7 +2863,7 @@ function updatePlayerRescue(dt){
 // 玩家操控阿琳 / 小凯时的主动/被动能力提示
 function updatePlayerRoleAbilities(dt){
   if(leaderBuff > 0) leaderBuff = Math.max(0, leaderBuff - dt);
-  if(player.role === "healer"){
+  if(player.role === "healer" && !player.down){
     // 持续自愈
     if(player.hp > 0 && player.hp < player.maxHp){
       player.hp = Math.min(player.maxHp, player.hp + MEDIC.selfRegen * dt);
@@ -2931,7 +2975,8 @@ function updateAllies(dt){
       if(!rescueTarget && canReviveDead(a)) rescueTarget = nearestOutAlly(a.group.position, "dead");
     } else {
       rescueTarget = nearestOutAlly(a.group.position, "down");
-      if(rescueTarget && rescueTarget.group.position.distanceTo(a.group.position) > 14) rescueTarget = null;
+      // 玩家倒地时不限制 14 米距离，队友会跨图赶来救
+      if(rescueTarget && rescueTarget !== player && rescueTarget.group.position.distanceTo(a.group.position) > 14) rescueTarget = null;
       // 阿琳阵亡时，队友也能靠近复活她（消耗急救冷却，受每波上限约束）
       if(!rescueTarget){
         const h = healer();
@@ -3083,7 +3128,7 @@ function updateAllies(dt){
         // 只治疗阿琳附近的伤者（5 米内），远处的人要先靠近
         const inHealRange = p => Math.hypot(p.x - a.group.position.x, p.z - a.group.position.z) <= MEDIC.healRange;
         // 玩家（当前操控角色）
-        const pr = player.hp / (player.maxHp || 100);
+        const pr = (player.down || player.dead) ? 1 : player.hp / (player.maxHp || 100);
         if(pr < hurtRatio && inHealRange(player.pos)){ hurtRatio = pr; hurt = player; }
         allies.forEach(o=>{
           if(o === a || allyOut(o)) return;
@@ -3146,13 +3191,21 @@ function updateAllies(dt){
 }
 
 function hurtPlayer(d){
-  if(gameOver) return;
+  if(gameOver || player.down || player.dead) return;
   if(player.role === "tank") d *= 0.82;   // 老陈护甲减伤
   player.hp -= d;
   dmgAmt = 0.9;
   player.coverT = 2.0;   // 受伤后短暂时间，队友靠拢掩护
   Sound.hurt();
-  if(player.hp <= 0){ player.hp = 0; endGame(); }
+  if(player.hp <= 0){
+    player.hp = 0;
+    if(allies.some(a=>!allyOut(a))){
+      setPlayerDown();   // 还有能行动的队友 → 玩家倒地，等队友救
+    } else {
+      player.dead = true; player.state = "dead";
+      endGame();
+    }
+  }
 }
 function hurtAlly(a, d){
   if(!a || allyOut(a)) return;
@@ -3261,11 +3314,11 @@ function updateHUD(){
     else cls = "st-crit";
     el.classList.add(cls);
   };
-  setState("hpfill", "hptext", player.hp, player.maxHp || 100, false);
+  setState("hpfill", "hptext", player.hp, player.maxHp || 100, player.down || player.dead);
   const leadAva = $("hpAva");
   if(leadAva){ leadAva.textContent = (player.name || "?")[0]; leadAva.style.background = squadById(player.id).color; }
   const hpNameEl = $("hpName"); if(hpNameEl) hpNameEl.textContent = player.name;
-  const leadSt = $("leadst"); if(leadSt) leadSt.textContent = "YOU";
+  const leadSt = $("leadst"); if(leadSt) leadSt.textContent = player.down ? "倒地" : "正常";
   const fillIds = ["mate1fill","mate2fill","mate3fill"];
   const numIds   = ["mate1hp","mate2hp","mate3hp"];
   const avaIds   = ["mate1ava","mate2ava","mate3ava"];
@@ -3292,7 +3345,11 @@ function updateHUD(){
   const medInfo = $("medInfo");
   if(medInfo && h){
     if(allyOut(h)){
-      medInfo.textContent = h.dead ? "阿琳已阵亡 · 队友或你靠近复活" : "阿琳倒地 · 等待队友或你救援";
+      if(h === player){
+        medInfo.textContent = h.dead ? "你（阿琳）已阵亡" : "你（阿琳）倒地 · 等待队友救援";
+      } else {
+        medInfo.textContent = h.dead ? "阿琳已阵亡 · 队友或你靠近复活" : "阿琳倒地 · 等待队友或你救援";
+      }
     } else {
       const cds = h.reviveCd > 0 ? "复活冷却 " + Math.ceil(h.reviveCd) + "s"
         : (waveRevives >= MEDIC.deadRevivePerWave ? "本波复活已满"
@@ -3673,7 +3730,7 @@ window.__L4D_TEST__ = {
   setAllyDown, setAllyDead, reviveAlly, canReviveDead, canReviveDeadWith, healer, allyOut, nearestAliveTarget,
   applyChapterMap, mapDefForChapter, findNavPath, lineClear, buildNavGrid, updateObjective, spawnZombie,
   applySquadRole, updatePlayerRoleAbilities, openRoleSelect, closeRoleSelect, renderRoleCards,
-  hurtPlayer, updateWaves, killZombie, setOrder, clearOrder,
+  hurtPlayer, updateWaves, killZombie, setOrder, clearOrder, updatePlayer,
   get leaderBuff(){ return leaderBuff; },
   get hackBuff(){ return hackBuff; },
   get roleSelectChoice(){ return roleSelectChoice; },
