@@ -148,8 +148,8 @@
       "objective": "推进街区，启动公寓应急闸门，击退尸潮后进入安全屋",
       "wavesToClear": 2,
       "safehouse": {
-        "x": 5,
-        "z": -22,
+        "x": 6,
+        "z": -33.3,
         "radius": 2.4,
         "label": "公寓安全屋",
         "lines": [
@@ -194,8 +194,8 @@
       "wavesToClear": 3,
       "safehouse": {
         "x": 0,
-        "z": -22.2,
-        "radius": 2.2,
+        "z": -33.4,
+        "radius": 2.4,
         "label": "地铁出口安全屋",
         "lines": [
           {
@@ -237,8 +237,8 @@
       "wavesToClear": 3,
       "safehouse": {
         "x": 0,
-        "z": -21.8,
-        "radius": 2.4,
+        "z": -33.2,
+        "radius": 2.6,
         "label": "仓库安全屋",
         "lines": [
           {
@@ -280,8 +280,8 @@
       "wavesToClear": 4,
       "safehouse": {
         "x": 0,
-        "z": -21.2,
-        "radius": 2.4,
+        "z": -32.6,
+        "radius": 2.6,
         "label": "天台撤离点",
         "lines": [
           {

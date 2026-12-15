@@ -427,7 +427,7 @@
 </div>
 
 <script src="https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script type="application/json" id="campaign-data">{"meta":{"title":"像素余烬：死寂防线 · 求生致敬战役","version":"2.0.0","note":"改文案/数值只动本文件；HTML 内联副本需与本文件保持一致。"},"squad":[{"id":"leader","name":"秦野","role":"突击队长","tag":"输出","color":"#e05a5a","accent":"#ffd76a","catchphrase":"跟紧我，别落单。","safehouseLine":"先喘口气，下一段路我来开路。","desc":"队伍的主心骨，正面顶住尸潮，是全队的火力输出核心。"},{"id":"healer","name":"阿琳","role":"战地护士","tag":"医疗","color":"#5ad6a0","accent":"#b8f5d8","catchphrase":"受伤的先退到我身后。","safehouseLine":"急救包我都备着，先处理伤口。","desc":"战地护士，缓慢自愈并优先治疗附近（5 米内）血量比例最低的队友（包括秦野）；会冲去救援倒地队友，消耗医疗包复活阵亡队友（有冷却与每波次数上限）；她倒地或阵亡时其他队友和主角也能靠近救起/复活（恢复 40%~45% 血量，受冷却与每波上限约束）。"},{"id":"tank","name":"老陈","role":"重装老兵","tag":"肉盾","color":"#c98a4a","accent":"#ffd0a0","catchphrase":"你们躲我后面。","safehouseLine":"防线我来顶，你们只管输出。","desc":"退伍老兵，护甲厚重、血量最高，习惯顶在队伍最前方吸引火力。"},{"id":"support","name":"小凯","role":"极客黑客","tag":"辅助","color":"#5aa6d9","accent":"#b8e0f5","catchphrase":"门和系统我来破解。","safehouseLine":"安全门我黑开了，快走。","desc":"退役黑客，输出中等；肃清一波后会黑入安全门、加快全队技能冷却。"},{"id":"radio","name":"林晚","role":"无线电撤离指挥官","tag":"指挥","color":"#7fd6a0","accent":"#c0f0d8","catchphrase":"收到，坐标已标记。","safehouseLine":"安全屋坐标发你们了，快进去。","desc":"后方指挥中心的撤离指挥官 NPC，不随队作战，通过无线电通报路线、尸潮动向与撤离接应点，全队听她的指令行动。"}],"specials":[{"id":"spitter","name":"喷吐者","ability":"spit","skin":"#7a8a4a","cloth":"#3e4a2a","sx":0.95,"sy":1,"hpMul":0.9,"speedMul":1,"dmg":6,"dmgAlly":8,"triggerWave":2,"desc":"远距离喷吐酸液，在地面留下灼烧区域，踩上去持续掉血。"},{"id":"drafter","name":"拖拽者","ability":"drag","skin":"#6a5a6a","cloth":"#3a2f3a","sx":1.1,"sy":1,"hpMul":1.1,"speedMul":0.8,"dmg":10,"dmgAlly":12,"triggerWave":3,"desc":"近身扑抱拖拽，缠住目标并拖慢移动，需要尽快挣脱。"},{"id":"pouncer","name":"扑跃者","ability":"pounce","skin":"#8a7a5a","cloth":"#4a3a2a","sx":0.85,"sy":1.05,"hpMul":0.8,"speedMul":1.5,"dmg":8,"dmgAlly":9,"triggerWave":2,"desc":"助跑后远距离扑跃，直接扑到目标身上造成重击。"},{"id":"quiet","name":"静默者","ability":"stealth","skin":"#5a6a6a","cloth":"#2a3030","sx":0.9,"sy":1.05,"hpMul":0.9,"speedMul":1.2,"dmg":9,"dmgAlly":10,"triggerWave":3,"desc":"半透明隐身悄悄逼近，贴身时才显形突袭。"},{"id":"giant","name":"重装巨怪","ability":"tank","skin":"#4a5a3a","cloth":"#26221e","sx":1.5,"sy":1.25,"hpMul":3.2,"speedMul":0.6,"dmg":18,"dmgAlly":20,"triggerWave":4,"desc":"血厚皮糙的巨型感染者，近战重击毁灭性高，优先集火。"}],"chapters":[{"id":"ch1","name":"第一章 · 死寂街区","subtitle":"L 形街区 · 小巷 · 公寓入口","color":"#ffd76a","brief":"疫情爆发后的第七天。你们从死寂街区入口出发：沿横街一路向东，穿过小巷与报废车辆，再拐进竖街向北，找到公寓入口。清掉沿路尸潮后，启动入口的应急闸门——警报会引来最后一波尸潮，顶住它，再带着队伍进入公寓安全屋。","objective":"推进街区，启动公寓应急闸门，击退尸潮后进入安全屋","wavesToClear":2,"safehouse":{"x":5,"z":-22,"radius":2.4,"label":"公寓安全屋","lines":[{"who":"radio","text":"安全屋就在你们正前方，进门就算脱离接触。"},{"who":"healer","text":"门我来守，你们先进去！"}]},"specials":["spitter","pouncer"],"introLines":[{"who":"leader","text":"都检查好武器，跟紧我。"},{"who":"tank","text":"后路我看着，前面交给你。"}],"endLines":[{"who":"radio","text":"收到，全员进入安全屋，第一章安全。"}]},{"id":"ch2","name":"第二章 · 地下铁","subtitle":"长条隧道 · 站台 · 售票厅","color":"#9fd0ff","brief":"地下通道是穿过封锁线的近路。售票厅之后的站台被立柱切开，再往前是一条狭长的隧道。清掉站台上的尸潮，启动应急闸门，警报会引来最后一波尸潮——顶住它，然后沿隧道冲到出口。","objective":"清出站台，启动应急闸门，击退尸潮后穿过隧道撤离","wavesToClear":3,"safehouse":{"x":0,"z":-22.2,"radius":2.2,"label":"地铁出口安全屋","lines":[{"who":"radio","text":"出口就在隧道尽头，进门就算脱离接触。"},{"who":"healer","text":"门我来守，你们先进去！"}]},"specials":["spitter","pouncer","drafter","quiet"],"introLines":[{"who":"leader","text":"商业街地形乱，互相照应。"}],"endLines":[{"who":"radio","text":"全员抵达撤离点，继续下一段。"}]},{"id":"ch3","name":"第三章 · 废弃商场","subtitle":"十字走廊 · 中庭 · 货架迷宫 · 仓库","color":"#c0f0d8","brief":"商场的四个方向都塌了，只剩中间的中庭和南北通道还能走。货架把中庭摆成了迷宫，东西两翼可以绕路和找掩体。清掉尸潮后到北侧仓库卷帘门启动机关，顶住最后一波尸潮，再进入仓库安全屋。","objective":"穿过中庭与货架迷宫，启动仓库卷帘门，击退尸潮后进入仓库","wavesToClear":3,"safehouse":{"x":0,"z":-21.8,"radius":2.4,"label":"仓库安全屋","lines":[{"who":"radio","text":"仓库安全屋已清空，卷帘门在你们身后。"},{"who":"healer","text":"都进来了？我关门。"}]},"specials":["drafter","quiet","pouncer","giant"],"introLines":[{"who":"tank","text":"桥上风大，听我口令再推进。"}],"endLines":[{"who":"radio","text":"通过封锁线，离城外不远了。"}]},{"id":"ch4","name":"第四章 · 跨海大桥与天台","subtitle":"长桥推进 · 桥面路障 · 天台直升机坪","color":"#ff9a9a","brief":"最后一段路。引桥接上跨海长桥，桥面只有路障和几辆报废车当掩体，退路是海。冲到桥对面的天台，清掉尸潮后启动直升机坪的撤离信标，顶住最后一波尸潮，到接应点登机撤离。","objective":"推进跨海长桥，启动天台撤离信标，击退尸潮后到接应点撤离","wavesToClear":4,"safehouse":{"x":0,"z":-21.2,"radius":2.4,"label":"天台撤离点","lines":[{"who":"radio","text":"接应点就在天台停机坪，登机撤离。"},{"who":"leader","text":"最后一程，谁都别倒下。"}]},"specials":["spitter","drafter","pouncer","quiet","giant"],"introLines":[{"who":"leader","text":"最后一程，谁都别倒下。"}],"endLines":[{"who":"radio","text":"全员登船，撤离成功——你们撑到了最后。"}]}]}</script>
+<script type="application/json" id="campaign-data">{"meta":{"title":"像素余烬：死寂防线 · 求生致敬战役","version":"2.0.0","note":"改文案/数值只动本文件；HTML 内联副本需与本文件保持一致。"},"squad":[{"id":"leader","name":"秦野","role":"突击队长","tag":"输出","color":"#e05a5a","accent":"#ffd76a","catchphrase":"跟紧我，别落单。","safehouseLine":"先喘口气，下一段路我来开路。","desc":"队伍的主心骨，正面顶住尸潮，是全队的火力输出核心。"},{"id":"healer","name":"阿琳","role":"战地护士","tag":"医疗","color":"#5ad6a0","accent":"#b8f5d8","catchphrase":"受伤的先退到我身后。","safehouseLine":"急救包我都备着，先处理伤口。","desc":"战地护士，缓慢自愈并优先治疗附近（5 米内）血量比例最低的队友（包括秦野）；会冲去救援倒地队友，消耗医疗包复活阵亡队友（有冷却与每波次数上限）；她倒地或阵亡时其他队友和主角也能靠近救起/复活（恢复 40%~45% 血量，受冷却与每波上限约束）。"},{"id":"tank","name":"老陈","role":"重装老兵","tag":"肉盾","color":"#c98a4a","accent":"#ffd0a0","catchphrase":"你们躲我后面。","safehouseLine":"防线我来顶，你们只管输出。","desc":"退伍老兵，护甲厚重、血量最高，习惯顶在队伍最前方吸引火力。"},{"id":"support","name":"小凯","role":"极客黑客","tag":"辅助","color":"#5aa6d9","accent":"#b8e0f5","catchphrase":"门和系统我来破解。","safehouseLine":"安全门我黑开了，快走。","desc":"退役黑客，输出中等；肃清一波后会黑入安全门、加快全队技能冷却。"},{"id":"radio","name":"林晚","role":"无线电撤离指挥官","tag":"指挥","color":"#7fd6a0","accent":"#c0f0d8","catchphrase":"收到，坐标已标记。","safehouseLine":"安全屋坐标发你们了，快进去。","desc":"后方指挥中心的撤离指挥官 NPC，不随队作战，通过无线电通报路线、尸潮动向与撤离接应点，全队听她的指令行动。"}],"specials":[{"id":"spitter","name":"喷吐者","ability":"spit","skin":"#7a8a4a","cloth":"#3e4a2a","sx":0.95,"sy":1,"hpMul":0.9,"speedMul":1,"dmg":6,"dmgAlly":8,"triggerWave":2,"desc":"远距离喷吐酸液，在地面留下灼烧区域，踩上去持续掉血。"},{"id":"drafter","name":"拖拽者","ability":"drag","skin":"#6a5a6a","cloth":"#3a2f3a","sx":1.1,"sy":1,"hpMul":1.1,"speedMul":0.8,"dmg":10,"dmgAlly":12,"triggerWave":3,"desc":"近身扑抱拖拽，缠住目标并拖慢移动，需要尽快挣脱。"},{"id":"pouncer","name":"扑跃者","ability":"pounce","skin":"#8a7a5a","cloth":"#4a3a2a","sx":0.85,"sy":1.05,"hpMul":0.8,"speedMul":1.5,"dmg":8,"dmgAlly":9,"triggerWave":2,"desc":"助跑后远距离扑跃，直接扑到目标身上造成重击。"},{"id":"quiet","name":"静默者","ability":"stealth","skin":"#5a6a6a","cloth":"#2a3030","sx":0.9,"sy":1.05,"hpMul":0.9,"speedMul":1.2,"dmg":9,"dmgAlly":10,"triggerWave":3,"desc":"半透明隐身悄悄逼近，贴身时才显形突袭。"},{"id":"giant","name":"重装巨怪","ability":"tank","skin":"#4a5a3a","cloth":"#26221e","sx":1.5,"sy":1.25,"hpMul":3.2,"speedMul":0.6,"dmg":18,"dmgAlly":20,"triggerWave":4,"desc":"血厚皮糙的巨型感染者，近战重击毁灭性高，优先集火。"}],"chapters":[{"id":"ch1","name":"第一章 · 死寂街区","subtitle":"L 形街区 · 小巷 · 公寓入口","color":"#ffd76a","brief":"疫情爆发后的第七天。你们从死寂街区入口出发：沿横街一路向东，穿过小巷与报废车辆，再拐进竖街向北，找到公寓入口。清掉沿路尸潮后，启动入口的应急闸门——警报会引来最后一波尸潮，顶住它，再带着队伍进入公寓安全屋。","objective":"推进街区，启动公寓应急闸门，击退尸潮后进入安全屋","wavesToClear":2,"safehouse":{"x":6,"z":-33.3,"radius":2.4,"label":"公寓安全屋","lines":[{"who":"radio","text":"安全屋就在你们正前方，进门就算脱离接触。"},{"who":"healer","text":"门我来守，你们先进去！"}]},"specials":["spitter","pouncer"],"introLines":[{"who":"leader","text":"都检查好武器，跟紧我。"},{"who":"tank","text":"后路我看着，前面交给你。"}],"endLines":[{"who":"radio","text":"收到，全员进入安全屋，第一章安全。"}]},{"id":"ch2","name":"第二章 · 地下铁","subtitle":"长条隧道 · 站台 · 售票厅","color":"#9fd0ff","brief":"地下通道是穿过封锁线的近路。售票厅之后的站台被立柱切开，再往前是一条狭长的隧道。清掉站台上的尸潮，启动应急闸门，警报会引来最后一波尸潮——顶住它，然后沿隧道冲到出口。","objective":"清出站台，启动应急闸门，击退尸潮后穿过隧道撤离","wavesToClear":3,"safehouse":{"x":0,"z":-33.4,"radius":2.4,"label":"地铁出口安全屋","lines":[{"who":"radio","text":"出口就在隧道尽头，进门就算脱离接触。"},{"who":"healer","text":"门我来守，你们先进去！"}]},"specials":["spitter","pouncer","drafter","quiet"],"introLines":[{"who":"leader","text":"商业街地形乱，互相照应。"}],"endLines":[{"who":"radio","text":"全员抵达撤离点，继续下一段。"}]},{"id":"ch3","name":"第三章 · 废弃商场","subtitle":"十字走廊 · 中庭 · 货架迷宫 · 仓库","color":"#c0f0d8","brief":"商场的四个方向都塌了，只剩中间的中庭和南北通道还能走。货架把中庭摆成了迷宫，东西两翼可以绕路和找掩体。清掉尸潮后到北侧仓库卷帘门启动机关，顶住最后一波尸潮，再进入仓库安全屋。","objective":"穿过中庭与货架迷宫，启动仓库卷帘门，击退尸潮后进入仓库","wavesToClear":3,"safehouse":{"x":0,"z":-33.2,"radius":2.6,"label":"仓库安全屋","lines":[{"who":"radio","text":"仓库安全屋已清空，卷帘门在你们身后。"},{"who":"healer","text":"都进来了？我关门。"}]},"specials":["drafter","quiet","pouncer","giant"],"introLines":[{"who":"tank","text":"桥上风大，听我口令再推进。"}],"endLines":[{"who":"radio","text":"通过封锁线，离城外不远了。"}]},{"id":"ch4","name":"第四章 · 跨海大桥与天台","subtitle":"长桥推进 · 桥面路障 · 天台直升机坪","color":"#ff9a9a","brief":"最后一段路。引桥接上跨海长桥，桥面只有路障和几辆报废车当掩体，退路是海。冲到桥对面的天台，清掉尸潮后启动直升机坪的撤离信标，顶住最后一波尸潮，到接应点登机撤离。","objective":"推进跨海长桥，启动天台撤离信标，击退尸潮后到接应点撤离","wavesToClear":4,"safehouse":{"x":0,"z":-32.6,"radius":2.6,"label":"天台撤离点","lines":[{"who":"radio","text":"接应点就在天台停机坪，登机撤离。"},{"who":"leader","text":"最后一程，谁都别倒下。"}]},"specials":["spitter","drafter","pouncer","quiet","giant"],"introLines":[{"who":"leader","text":"最后一程，谁都别倒下。"}],"endLines":[{"who":"radio","text":"全员登船，撤离成功——你们撑到了最后。"}]}]}</script>
 <script>
 /* ============================================================
    尸潮防线 · 写实 3D 第一人称丧尸生存原型
@@ -437,7 +437,7 @@
 "use strict";
 
 // ---------- 基础状态 ----------
-const WORLD = 26;                 // 竞技场半边长
+const WORLD = 36;                 // 地图半边长（扩大后各章路线更长）
 let scene, camera, renderer, clock;
 let locked = false, gameOver = false, started = false;
 const IS_TOUCH = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
@@ -539,306 +539,286 @@ const LEGACY_MAP = {
   spawns: null
 };
 const CHAPTER_MAP_CH1 = {
-  id:"ch1", legacy:false,
-  palette: CHAPTER_TINTS.ch1,
-  start:{ x:-19, z:12.5, yaw:-Math.PI/2 },
-  safehouse:{ x:5, z:-22, radius:2.4, doorX:5, doorZ:-23.2 },
+  id:"ch1", legacy:false, palette: CHAPTER_TINTS.ch1,
+  autoFill:true, fillRender:"building",
+  start:{ x:-30, z:14, yaw:-Math.PI/2 },
+  safehouse:{ x:6, z:-33.3, radius:2.4, doorX:6, doorZ:-35.0 },
   zones:[
-    { x:-7, z:12.5, w:30, d:10, color:"#2b3340" },   // 横街 A：x -22..8
-    { x:5, z:-5, w:10, d:30, color:"#2b3340" },      // 竖街 B：z -20..10
-    { x:-2, z:-6.5, w:4, d:5, color:"#363f4c" },     // 西侧小巷
-    { x:12, z:-0.5, w:4, d:5, color:"#363f4c" },     // 东侧小巷
-    { x:5, z:-21.75, w:6, d:3.5, color:"#3b4553" }   // 公寓入口大厅
+    { x:-10, z:14, w:44, d:12, color:"#2b3340" },   // 横街 x -32..12, z 8..20
+    { x:6, z:-4, w:12, d:48, color:"#2b3340" },     // 竖街 x 0..12, z -28..20
+    { x:-4, z:-12, w:8, d:8, color:"#363f4c" },     // 西侧小巷
+    { x:16, z:-8, w:8, d:8, color:"#363f4c" },      // 东侧小巷
+    { x:6, z:-32, w:12, d:8, color:"#3b4553" }      // 公寓大厅
   ],
   obstacles:[
-    // ---- 建筑体块（留出 L 形街道与两条小巷） ----
-    { kind:"rect", render:"building", x:0, z:21.75, hw:26, hd:4.25 },
-    { kind:"rect", render:"building", x:-24, z:-4.25, hw:2, hd:21.75 },
-    { kind:"rect", render:"building", x:-13, z:-9.25, hw:9, hd:16.75 },
-    { kind:"rect", render:"building", x:-2, z:-17.5, hw:2, hd:8.5 },
-    { kind:"rect", render:"building", x:-2, z:1.75, hw:2, hd:5.75 },
-    { kind:"rect", render:"building", x:20, z:-9.25, hw:6, hd:16.75 },
-    { kind:"rect", render:"building", x:12, z:-14.5, hw:2, hd:11.5 },
-    { kind:"rect", render:"building", x:12, z:4.75, hw:2, hd:2.75 },
-    { kind:"rect", render:"building", x:17, z:13.75, hw:9, hd:3.75 },
-    { kind:"rect", render:"building", x:18, z:8.75, hw:8, hd:1.25 },
-    { kind:"rect", render:"building", x:1, z:-23, hw:1, hd:3 },
-    { kind:"rect", render:"building", x:9, z:-23, hw:1, hd:3 },
-    { kind:"rect", render:"building", x:5, z:-24.75, hw:3, hd:1.25 },
-    // ---- 掩体：报废车 / 路障 / 路灯 / 木箱 / 油桶 ----
-    { kind:"rect", render:"car", x:-14, z:11.2, hw:1.1, hd:1.9 },
-    { kind:"rect", render:"car", x:-8, z:15.0, hw:1.1, hd:1.9 },
-    { kind:"rect", render:"car", x:-2.5, z:10.4, hw:1.1, hd:1.9 },
-    { kind:"rect", render:"car", x:2.3, z:3.0, hw:1.1, hd:1.9 },
-    { kind:"rect", render:"car", x:7.7, z:-6.0, hw:1.1, hd:1.9 },
-    { kind:"rect", render:"car", x:2.6, z:-13.0, hw:1.1, hd:1.9 },
-    { kind:"rect", render:"barrier", x:-16, z:14.6, hw:0.65, hd:0.45 },
-    { kind:"rect", render:"barrier", x:-5, z:16.0, hw:0.65, hd:0.45 },
-    { kind:"rect", render:"barrier", x:8.1, z:5.4, hw:0.45, hd:0.65 },
-    { kind:"rect", render:"barrier", x:1.9, z:-3.6, hw:0.45, hd:0.65 },
-    { kind:"rect", render:"barrier", x:2.6, z:-21.2, hw:0.4, hd:0.5 },
-    { kind:"circle", render:"lamp", x:-17, z:8.4, r:0.3 },
-    { kind:"circle", render:"lamp", x:-11, z:16.6, r:0.3 },
-    { kind:"circle", render:"lamp", x:-4.5, z:8.5, r:0.3 },
-    { kind:"circle", render:"lamp", x:9.2, z:9.0, r:0.3 },
-    { kind:"circle", render:"lamp", x:0.9, z:-1.0, r:0.3 },
-    { kind:"circle", render:"lamp", x:9.2, z:-10.5, r:0.3 },
-    { kind:"circle", render:"crate", x:-12, z:12.6, r:0.62 },
-    { kind:"circle", render:"crate", x:6.4, z:8.8, r:0.62 },
-    { kind:"circle", render:"crate", x:7.8, z:-16, r:0.6 },
-    { kind:"circle", render:"barrel", x:-6.5, z:11.6, r:0.42 },
-    { kind:"circle", render:"barrel", x:2.6, z:-8.2, r:0.42 },
-    { kind:"circle", render:"barrel", x:8.6, z:-1.5, r:0.42 }
+    // 报废车 / 路障 / 路灯 / 木箱 / 油桶
+    { kind:"rect", render:"car", x:-25, z:11, hw:1.2, hd:1.9 },
+    { kind:"rect", render:"car", x:-16, z:17, hw:1.2, hd:1.9 },
+    { kind:"rect", render:"car", x:-7, z:10.5, hw:1.2, hd:1.9 },
+    { kind:"rect", render:"car", x:8.5, z:3, hw:1.2, hd:1.9 },
+    { kind:"rect", render:"car", x:9, z:-9, hw:1.2, hd:1.9 },
+    { kind:"rect", render:"car", x:8.5, z:-21, hw:1.2, hd:1.9 },
+    { kind:"rect", render:"barrier", x:-30, z:17, hw:0.7, hd:0.45 },
+    { kind:"rect", render:"barrier", x:-20, z:9, hw:0.7, hd:0.45 },
+    { kind:"rect", render:"barrier", x:-11, z:18.5, hw:0.7, hd:0.45 },
+    { kind:"rect", render:"barrier", x:-3, z:12, hw:0.7, hd:0.45 },
+    { kind:"rect", render:"barrier", x:2, z:7, hw:0.45, hd:0.7 },
+    { kind:"rect", render:"barrier", x:10, z:-6, hw:0.45, hd:0.7 },
+    { kind:"rect", render:"barrier", x:2.5, z:-29, hw:0.45, hd:0.6 },
+    { kind:"circle", render:"lamp", x:-28, z:19, r:0.3 },
+    { kind:"circle", render:"lamp", x:-18, z:8.5, r:0.3 },
+    { kind:"circle", render:"lamp", x:-9, z:19, r:0.3 },
+    { kind:"circle", render:"lamp", x:-1, z:8.5, r:0.3 },
+    { kind:"circle", render:"lamp", x:11, z:15, r:0.3 },
+    { kind:"circle", render:"lamp", x:1, z:4, r:0.3 },
+    { kind:"circle", render:"lamp", x:11, z:-12, r:0.3 },
+    { kind:"circle", render:"lamp", x:1, z:-24, r:0.3 },
+    { kind:"circle", render:"crate", x:-23, z:14.5, r:0.62 },
+    { kind:"circle", render:"crate", x:-13, z:12.5, r:0.62 },
+    { kind:"circle", render:"crate", x:-5, z:15.5, r:0.62 },
+    { kind:"circle", render:"crate", x:4, z:15.5, r:0.62 },
+    { kind:"circle", render:"crate", x:4.5, z:-12, r:0.55 },
+    { kind:"circle", render:"crate", x:4, z:-24, r:0.55 },
+    { kind:"circle", render:"crate", x:-4, z:-14, r:0.5 },
+    { kind:"circle", render:"crate", x:16, z:-10, r:0.5 },
+    { kind:"circle", render:"barrel", x:-21, z:16, r:0.42 },
+    { kind:"circle", render:"barrel", x:-1, z:16, r:0.42 },
+    { kind:"circle", render:"barrel", x:10.5, z:10, r:0.42 },
+    { kind:"circle", render:"barrel", x:8, z:-2, r:0.42 },
+    { kind:"circle", render:"barrel", x:2.5, z:-19, r:0.42 }
   ],
   spawns:[
-    { x:-21.4, z:12.5 },   // 街道入口
-    { x:-2.0, z:-6.5 },    // 西侧小巷口
-    { x:12.0, z:-0.5 },    // 东侧小巷口
-    { x:9.3, z:6.8 },      // 商铺破窗
-    { x:-18, z:16.8 },     // 街角
-    { x:1.1, z:-15.0 }     // 通道口
+    { x:-31, z:10.5 }, { x:-20, z:19 }, { x:-4, z:-12 },
+    { x:16, z:-8 }, { x:1.5, z:-26 }, { x:10.5, z:5 }
   ],
   lights:[
-    { x:-17, z:8.4, color:0xcfe4ff, i:0.85, d:16, h:4.0 },
-    { x:-11, z:16.6, color:0xcfe4ff, i:0.85, d:16, h:4.0 },
-    { x:9.2, z:9.0, color:0xcfe4ff, i:0.85, d:16, h:4.0 },
-    { x:0.9, z:-1.0, color:0xcfe4ff, i:0.85, d:16, h:4.0 },
-    { x:9.2, z:-10.5, color:0xcfe4ff, i:0.85, d:16, h:4.0 }
+    { x:-28, z:19, color:0xcfe4ff, i:0.85, d:18, h:4.0 },
+    { x:-18, z:8.5, color:0xcfe4ff, i:0.85, d:18, h:4.0 },
+    { x:-9, z:19, color:0xcfe4ff, i:0.85, d:18, h:4.0 },
+    { x:11, z:15, color:0xcfe4ff, i:0.85, d:18, h:4.0 },
+    { x:1, z:4, color:0xcfe4ff, i:0.85, d:18, h:4.0 },
+    { x:11, z:-12, color:0xcfe4ff, i:0.85, d:18, h:4.0 },
+    { x:6, z:-32, color:0x9fd8ff, i:0.8, d:16, h:4.0 }
   ],
   emergency:[
-    { x:5, z:-20.3, color:0xff6a55, i:0.7, d:10, h:3.1 },
-    { x:-21.6, z:7.9, color:0xff6a55, i:0.5, d:9, h:2.7 },
-    { x:12.5, z:1.9, color:0xff6a55, i:0.5, d:9, h:2.7 }
+    { x:0, z:8.2, color:0xff6a55, i:0.55, d:10, h:2.8 },
+    { x:1, z:-28, color:0xff6a55, i:0.55, d:10, h:2.8 },
+    { x:12, z:20, color:0xff6a55, i:0.5, d:10, h:2.8 }
   ],
   signs:[
-    { x:-21.4, z:12.5, yaw:Math.PI/2, text:"安全出口 →", color:"#57e389", y:2.8, w:3.2 },
-    { x:-8, z:7.55, yaw:0, text:"↑ 公寓入口", color:"#57e389", y:2.6, w:3.0 },
-    { x:5, z:-20.1, yaw:0, text:"安全出口 ↑", color:"#57e389", y:2.9, w:3.4 },
-    { x:5, z:-23.45, yaw:Math.PI, text:"☤ 安全屋", color:"#57e389", y:3.3, w:3.0 },
-    { x:9.85, z:-4.5, yaw:-Math.PI/2, text:"别回头…", color:"#ff5a5a", y:2.0, w:2.4 }
+    { x:-31, z:14, yaw:Math.PI/2, text:"安全出口 →", color:"#57e389", y:2.8, w:3.2 },
+    { x:-6, z:7.8, yaw:0, text:"↑ 公寓入口", color:"#57e389", y:2.6, w:3.0 },
+    { x:6, z:-28.2, yaw:0, text:"安全出口 ↑", color:"#57e389", y:2.9, w:3.4 },
+    { x:6, z:-35.2, yaw:Math.PI, text:"☤ 安全屋", color:"#57e389", y:3.3, w:3.0 },
+    { x:19.9, z:-8, yaw:-Math.PI/2, text:"别回头…", color:"#ff5a5a", y:2.0, w:2.4 }
   ],
-  objective:{ x:5, z:-18.6, radius:2.2, hold:1.5, requiresWave:2,
-    label:"启动公寓应急闸门", hint:"清完这一波后，前往公寓入口启动应急闸门" }
+  objective:{ x:6, z:-25.5, radius:2.2, hold:1.5, requiresWave:2,
+    label:"启动公寓应急闸门", hint:"清完这一波后，沿竖街往北，到公寓入口启动应急闸门" }
 };
-MAP_DEFS.ch1 = CHAPTER_MAP_CH1;
 
+// ---------- 第二章 · 地下铁（加长版） ----------
 const CHAPTER_MAP_CH2 = {
   id:"ch2", legacy:false, palette: CHAPTER_TINTS.ch2,
-  start:{ x:0, z:20, yaw:0 },
-  safehouse:{ x:0, z:-22.2, radius:2.2, doorX:0, doorZ:-24.2 },
+  autoFill:true, fillRender:"rock",
+  start:{ x:0, z:31, yaw:0 },
+  safehouse:{ x:0, z:-33.4, radius:2.4, doorX:0, doorZ:-35.0 },
   zones:[
-    { x:0, z:17.5, w:10, d:9, color:"#30301f" },     // 售票厅
-    { x:0, z:10.5, w:6, d:5, color:"#2c2c1c" },      // 通道
-    { x:0, z:3, w:12, d:10, color:"#3a3a24" },       // 站台
-    { x:0, z:-11, w:5, d:18, color:"#23231a" },      // 长条隧道
-    { x:0, z:-22.25, w:8, d:4.5, color:"#35351f" }   // 出口大厅
+    { x:0, z:30, w:16, d:12, color:"#30301f" },      // 售票厅
+    { x:0, z:18, w:8, d:12, color:"#2c2c1c" },       // 通道
+    { x:0, z:6, w:16, d:12, color:"#3a3a24" },       // 站台
+    { x:0, z:-14, w:8, d:28, color:"#23231a" },      // 长条隧道
+    { x:0, z:-32, w:16, d:8, color:"#35351f" }       // 出口大厅
   ],
   obstacles:[
-    // 岩壁/建筑填充
-    { kind:"rect", render:"rock", x:0, z:24, hw:26, hd:2 },
-    { kind:"rect", render:"rock", x:-15.5, z:17.5, hw:10.5, hd:4.5 },
-    { kind:"rect", render:"rock", x:15.5, z:17.5, hw:10.5, hd:4.5 },
-    { kind:"rect", render:"rock", x:-14.5, z:10.5, hw:11.5, hd:2.5 },
-    { kind:"rect", render:"rock", x:14.5, z:10.5, hw:11.5, hd:2.5 },
-    { kind:"rect", render:"rock", x:-16, z:3, hw:10, hd:5 },
-    { kind:"rect", render:"rock", x:16, z:3, hw:10, hd:5 },
-    { kind:"rect", render:"rock", x:-14.25, z:-11, hw:11.75, hd:9 },
-    { kind:"rect", render:"rock", x:14.25, z:-11, hw:11.75, hd:9 },
-    { kind:"rect", render:"rock", x:-15, z:-22.25, hw:11, hd:2.25 },
-    { kind:"rect", render:"rock", x:15, z:-22.25, hw:11, hd:2.25 },
-    { kind:"rect", render:"rock", x:0, z:-25.25, hw:26, hd:0.75 },
-    // 站台立柱（绕柱空间）
-    { kind:"circle", render:"pillar", x:-4.5, z:0, r:0.5 },
-    { kind:"circle", render:"pillar", x:4.5, z:0, r:0.5 },
-    { kind:"circle", render:"pillar", x:-4.5, z:3, r:0.5 },
-    { kind:"circle", render:"pillar", x:4.5, z:3, r:0.5 },
-    { kind:"circle", render:"pillar", x:-4.5, z:6, r:0.5 },
-    { kind:"circle", render:"pillar", x:4.5, z:6, r:0.5 },
+    // 站台立柱
+    { kind:"circle", render:"pillar", x:-6, z:2, r:0.5 },
+    { kind:"circle", render:"pillar", x:6, z:2, r:0.5 },
+    { kind:"circle", render:"pillar", x:-6, z:6, r:0.5 },
+    { kind:"circle", render:"pillar", x:6, z:6, r:0.5 },
+    { kind:"circle", render:"pillar", x:-6, z:10, r:0.5 },
+    { kind:"circle", render:"pillar", x:6, z:10, r:0.5 },
     // 售票亭 + 闸机
-    { kind:"rect", render:"shelf", x:-3.2, z:15.5, hw:1.2, hd:0.8 },
-    { kind:"rect", render:"barrier", x:2.6, z:14.5, hw:1.2, hd:0.35 },
-    // 站台 & 隧道掩体
-    { kind:"circle", render:"crate", x:-5.2, z:4.5, r:0.5 },
-    { kind:"circle", render:"crate", x:5.2, z:-0.5, r:0.5 },
-    { kind:"circle", render:"barrel", x:-5.3, z:-1.2, r:0.42 },
-    { kind:"circle", render:"crate", x:1.9, z:-6.0, r:0.45 },
-    { kind:"circle", render:"crate", x:-1.9, z:-12.0, r:0.45 },
-    { kind:"circle", render:"crate", x:1.9, z:-16.0, r:0.45 },
-    { kind:"circle", render:"barrel", x:-3.0, z:-22.4, r:0.42 },
-    { kind:"circle", render:"barrel", x:3.0, z:-21.4, r:0.42 }
+    { kind:"rect", render:"shelf", x:-4.5, z:26, hw:1.2, hd:0.8 },
+    { kind:"rect", render:"barrier", x:3, z:25, hw:1.2, hd:0.35 },
+    // 掩体
+    { kind:"circle", render:"crate", x:-7, z:4, r:0.55 },
+    { kind:"circle", render:"crate", x:7, z:8, r:0.55 },
+    { kind:"circle", render:"barrel", x:-7.5, z:11, r:0.42 },
+    { kind:"circle", render:"barrel", x:7.5, z:0.6, r:0.42 },
+    { kind:"circle", render:"crate", x:2.6, z:-4, r:0.45 },
+    { kind:"circle", render:"crate", x:-2.6, z:-10, r:0.45 },
+    { kind:"circle", render:"crate", x:2.6, z:-16, r:0.45 },
+    { kind:"circle", render:"crate", x:-2.6, z:-22, r:0.45 },
+    { kind:"circle", render:"crate", x:2.5, z:19, r:0.45 },
+    { kind:"circle", render:"crate", x:-4.5, z:-31.5, r:0.5 },
+    { kind:"circle", render:"crate", x:4.5, z:-30.5, r:0.5 }
   ],
   spawns:[
-    { x:-4.4, z:20.8 }, { x:4.4, z:20.8 },
-    { x:5.4, z:7.3 }, { x:-5.4, z:1.8 },
-    { x:0, z:-19.2 }, { x:1.8, z:-11.0 }
+    { x:-6.4, z:33 }, { x:6.4, z:33 },
+    { x:7.4, z:10 }, { x:-7.4, z:2 },
+    { x:0, z:-27 }, { x:2.4, z:-18 }
   ],
   lights:[
-    { x:-4, z:4, color:0xffe6a8, i:0.8, d:15, h:3.6 },
-    { x:4, z:0, color:0xffe6a8, i:0.8, d:15, h:3.6 },
-    { x:0, z:-10, color:0xcfe4ff, i:0.85, d:14, h:3.4 },
-    { x:0, z:-18, color:0xcfe4ff, i:0.85, d:14, h:3.4 },
-    { x:0, z:18, color:0xffe6a8, i:0.8, d:14, h:3.6 }
+    { x:0, z:30, color:0xffe6a8, i:0.8, d:16, h:3.6 },
+    { x:-4, z:6, color:0xffe6a8, i:0.8, d:16, h:3.6 },
+    { x:4, z:2, color:0xffe6a8, i:0.8, d:16, h:3.6 },
+    { x:0, z:-8, color:0xcfe4ff, i:0.85, d:16, h:3.4 },
+    { x:0, z:-20, color:0xcfe4ff, i:0.85, d:16, h:3.4 },
+    { x:0, z:-32, color:0x9fd8ff, i:0.8, d:16, h:3.6 }
   ],
   emergency:[
-    { x:0, z:-6, color:0xff6a55, i:0.55, d:9, h:2.8 },
-    { x:5.7, z:-20.2, color:0xff6a55, i:0.5, d:9, h:2.8 }
+    { x:0, z:-4, color:0xff6a55, i:0.55, d:10, h:2.8 },
+    { x:7.6, z:-30, color:0xff6a55, i:0.5, d:10, h:2.8 }
   ],
   signs:[
-    { x:0, z:13.4, yaw:0, text:"↑ 站台", color:"#57e389", y:2.8, w:2.6 },
-    { x:-5.8, z:-22.2, yaw:Math.PI/2, text:"安全出口 ↑", color:"#57e389", y:2.7, w:2.8 },
-    { x:2.35, z:-9.5, yaw:-Math.PI/2, text:"别停下", color:"#ff5a5a", y:2.0, w:2.0 }
+    { x:0, z:23.8, yaw:0, text:"↑ 站台", color:"#57e389", y:2.8, w:2.6 },
+    { x:-7.8, z:-23, yaw:Math.PI/2, text:"隧道尽头 ↑", color:"#57e389", y:2.8, w:2.8 },
+    { x:2.35, z:-7, yaw:-Math.PI/2, text:"别停下", color:"#ff5a5a", y:2.0, w:2.0 }
   ],
-  objective:{ x:0, z:4, radius:2.0, hold:1.5, requiresWave:3,
+  objective:{ x:0, z:6, radius:2.2, hold:1.5, requiresWave:3,
     label:"启动站台应急闸门", hint:"清完这一波后，到站台中央启动应急闸门" }
 };
 
-// ---------- 第三章 · 废弃商场 ----------
+// ---------- 第三章 · 废弃商场（加长版） ----------
 const CHAPTER_MAP_CH3 = {
   id:"ch3", legacy:false, palette: CHAPTER_TINTS.ch3,
-  start:{ x:0, z:20.5, yaw:0 },
-  safehouse:{ x:0, z:-21.8, radius:2.4, doorX:0, doorZ:-23.6 },
+  autoFill:true, fillRender:"wall",
+  start:{ x:0, z:31, yaw:0 },
+  safehouse:{ x:0, z:-33.2, radius:2.6, doorX:0, doorZ:-35.0 },
   zones:[
-    { x:0, z:19, w:10, d:6, color:"#2b2233" },       // 入口大厅
-    { x:0, z:12.5, w:6, d:7, color:"#2a2132" },      // 南走廊
-    { x:0, z:1.5, w:20, d:15, color:"#3a2846" },     // 中庭
-    { x:-16, z:1, w:12, d:6, color:"#33253f" },      // 西翼走廊
-    { x:16, z:1, w:12, d:6, color:"#33253f" },       // 东翼走廊
-    { x:0, z:-10, w:6, d:8, color:"#2a2132" },       // 北走廊
-    { x:0, z:-19, w:24, d:10, color:"#3a3040" }      // 仓库
+    { x:0, z:30, w:16, d:12, color:"#2b2233" },      // 入口大厅
+    { x:0, z:18, w:8, d:12, color:"#2a2132" },       // 南走廊
+    { x:0, z:2, w:32, d:20, color:"#3a2846" },       // 中庭
+    { x:-26, z:4, w:20, d:8, color:"#33253f" },      // 西翼走廊
+    { x:26, z:4, w:20, d:8, color:"#33253f" },       // 东翼走廊
+    { x:0, z:-14, w:8, d:12, color:"#2a2132" },      // 北走廊
+    { x:0, z:-28, w:32, d:16, color:"#3a3040" }      // 仓库
   ],
   obstacles:[
-    // 外墙填充
-    { kind:"rect", render:"wall", x:0, z:24, hw:26, hd:2 },
-    { kind:"rect", render:"wall", x:-15.5, z:19, hw:10.5, hd:3 },
-    { kind:"rect", render:"wall", x:15.5, z:19, hw:10.5, hd:3 },
-    { kind:"rect", render:"wall", x:-14.5, z:12.5, hw:11.5, hd:3.5 },
-    { kind:"rect", render:"wall", x:14.5, z:12.5, hw:11.5, hd:3.5 },
-    { kind:"rect", render:"wall", x:-24, z:1.5, hw:2, hd:7.5 },
-    { kind:"rect", render:"wall", x:-16, z:-4, hw:6, hd:2 },
-    { kind:"rect", render:"wall", x:-16, z:6.5, hw:6, hd:2.5 },
-    { kind:"rect", render:"wall", x:24, z:1.5, hw:2, hd:7.5 },
-    { kind:"rect", render:"wall", x:16, z:-4, hw:6, hd:2 },
-    { kind:"rect", render:"wall", x:16, z:6.5, hw:6, hd:2.5 },
-    { kind:"rect", render:"wall", x:-14.5, z:-10, hw:11.5, hd:4 },
-    { kind:"rect", render:"wall", x:14.5, z:-10, hw:11.5, hd:4 },
-    { kind:"rect", render:"wall", x:-19, z:-19, hw:7, hd:5 },
-    { kind:"rect", render:"wall", x:19, z:-19, hw:7, hd:5 },
-    { kind:"rect", render:"wall", x:0, z:-25, hw:26, hd:1 },
     // 中庭货架迷宫
-    { kind:"rect", render:"shelf", x:-5.5, z:5.5, hw:3.4, hd:0.45 },
-    { kind:"rect", render:"shelf", x:5.5, z:5.5, hw:3.4, hd:0.45 },
-    { kind:"rect", render:"shelf", x:0, z:2.2, hw:3.4, hd:0.45 },
-    { kind:"rect", render:"shelf", x:-5.5, z:-1.6, hw:3.4, hd:0.45 },
-    { kind:"rect", render:"shelf", x:5.5, z:-1.6, hw:3.4, hd:0.45 },
-    // 两翼走廊货架
-    { kind:"rect", render:"shelf", x:-16, z:1, hw:0.45, hd:0.3 },
-    { kind:"rect", render:"shelf", x:16, z:1, hw:0.45, hd:0.3 },
-    // 仓库货架与掩体
-    { kind:"rect", render:"shelf", x:-6, z:-17.8, hw:0.45, hd:2.4 },
-    { kind:"rect", render:"shelf", x:6, z:-17.8, hw:0.45, hd:2.4 },
-    { kind:"circle", render:"crate", x:-3.0, z:12.5, r:0.6 },
-    { kind:"circle", render:"crate", x:2.6, z:11.2, r:0.55 },
-    { kind:"circle", render:"crate", x:-8.0, z:7.6, r:0.55 },
-    { kind:"circle", render:"crate", x:8.0, z:7.6, r:0.55 },
-    { kind:"circle", render:"crate", x:-9.2, z:-4.6, r:0.55 },
-    { kind:"circle", render:"crate", x:9.2, z:-4.6, r:0.55 },
-    { kind:"circle", render:"crate", x:-20.0, z:3.2, r:0.5 },
-    { kind:"circle", render:"crate", x:20.0, z:-1.2, r:0.5 },
-    { kind:"circle", render:"crate", x:-10.0, z:-21.0, r:0.55 },
-    { kind:"circle", render:"crate", x:10.0, z:-16.0, r:0.55 },
-    { kind:"circle", render:"barrel", x:2.4, z:-9.8, r:0.42 },
-    { kind:"circle", render:"barrel", x:-2.4, z:-19.0, r:0.42 }
+    { kind:"rect", render:"shelf", x:-10, z:8, hw:5, hd:0.5 },
+    { kind:"rect", render:"shelf", x:10, z:8, hw:5, hd:0.5 },
+    { kind:"rect", render:"shelf", x:0, z:2, hw:5, hd:0.5 },
+    { kind:"rect", render:"shelf", x:-10, z:-4, hw:5, hd:0.5 },
+    { kind:"rect", render:"shelf", x:10, z:-4, hw:5, hd:0.5 },
+    // 两翼走廊掩体
+    { kind:"circle", render:"crate", x:-30, z:1.5, r:0.55 },
+    { kind:"circle", render:"crate", x:-23, z:6.5, r:0.55 },
+    { kind:"circle", render:"crate", x:30, z:6.5, r:0.55 },
+    { kind:"circle", render:"crate", x:23, z:1.5, r:0.55 },
+    // 入口/走廊掩体
+    { kind:"circle", render:"crate", x:-6, z:29, r:0.55 },
+    { kind:"circle", render:"crate", x:6, z:28, r:0.55 },
+    { kind:"circle", render:"crate", x:-2.8, z:21, r:0.45 },
+    { kind:"circle", render:"crate", x:2.8, z:15.5, r:0.45 },
+    { kind:"circle", render:"barrel", x:2.6, z:-10, r:0.42 },
+    { kind:"circle", render:"barrel", x:-2.6, z:-15, r:0.42 },
+    // 仓库货架
+    { kind:"rect", render:"shelf", x:-10, z:-28, hw:0.5, hd:5 },
+    { kind:"rect", render:"shelf", x:10, z:-28, hw:0.5, hd:5 },
+    { kind:"rect", render:"shelf", x:0, z:-24, hw:5, hd:0.4 },
+    { kind:"circle", render:"crate", x:-14, z:-22, r:0.55 },
+    { kind:"circle", render:"crate", x:14, z:-34, r:0.55 },
+    { kind:"circle", render:"barrel", x:14, z:-20, r:0.42 }
   ],
   spawns:[
-    { x:-4.4, z:20.8 }, { x:4.4, z:20.8 },
-    { x:-21.2, z:1.0 }, { x:21.2, z:1.0 },
-    { x:2.4, z:-10.8 }, { x:-10.2, z:-20.5 }, { x:10.2, z:-16.0 },
-    { x:9.2, z:-5.2 }
+    { x:-6.4, z:33 }, { x:6.4, z:33 },
+    { x:-34, z:4 }, { x:34, z:4 },
+    { x:2.4, z:-16 }, { x:-14, z:-31 }, { x:14, z:-25 },
+    { x:14, z:-6 }
   ],
   lights:[
-    { x:0, z:2, color:0xff7ad9, i:0.85, d:17, h:4.0 },
-    { x:-16, z:1, color:0xd59bff, i:0.75, d:14, h:3.6 },
-    { x:16, z:1, color:0xd59bff, i:0.75, d:14, h:3.6 },
-    { x:0, z:-19, color:0xffb066, i:0.8, d:16, h:3.8 },
-    { x:0, z:19, color:0xff7ad9, i:0.75, d:14, h:3.6 }
+    { x:0, z:30, color:0xff7ad9, i:0.8, d:16, h:3.6 },
+    { x:-10, z:6, color:0xff7ad9, i:0.85, d:18, h:4.0 },
+    { x:10, z:0, color:0xff7ad9, i:0.85, d:18, h:4.0 },
+    { x:-26, z:4, color:0xd59bff, i:0.75, d:16, h:3.6 },
+    { x:26, z:4, color:0xd59bff, i:0.75, d:16, h:3.6 },
+    { x:0, z:-28, color:0xffb066, i:0.8, d:18, h:3.8 }
   ],
   emergency:[
-    { x:0, z:-5.6, color:0xff6a55, i:0.55, d:9, h:2.8 },
-    { x:-5.8, z:-22.8, color:0xff6a55, i:0.5, d:9, h:2.8 }
+    { x:0, z:-7.6, color:0xff6a55, i:0.55, d:10, h:2.8 },
+    { x:7.6, z:-33, color:0xff6a55, i:0.5, d:10, h:2.8 }
   ],
   signs:[
-    { x:0, z:15.8, yaw:0, text:"中庭 →", color:"#57e389", y:2.8, w:2.6 },
-    { x:-9.4, z:6.6, yaw:Math.PI/2, text:"仓库 ↑", color:"#57e389", y:2.7, w:2.6 },
-    { x:3.0, z:-5.6, yaw:0, text:"别进仓库", color:"#ff5a5a", y:2.0, w:2.6 }
+    { x:0, z:23.8, yaw:0, text:"中庭 ↑", color:"#57e389", y:2.8, w:2.6 },
+    { x:-15.6, z:4.2, yaw:Math.PI/2, text:"仓库 ↑", color:"#57e389", y:2.7, w:2.6 },
+    { x:3.0, z:-9.5, yaw:0, text:"别进仓库", color:"#ff5a5a", y:2.0, w:2.6 }
   ],
-  objective:{ x:0, z:-12.8, radius:1.9, hold:1.6, requiresWave:3,
+  objective:{ x:0, z:-18.4, radius:2.0, hold:1.6, requiresWave:3,
     label:"启动商场消防卷帘", hint:"清完这一波后，沿北走廊到仓库卷帘处启动机关" }
 };
 
-// ---------- 第四章 · 跨海大桥与天台 ----------
+// ---------- 第四章 · 跨海大桥与天台（加长版） ----------
 const CHAPTER_MAP_CH4 = {
   id:"ch4", legacy:false, palette: CHAPTER_TINTS.ch4,
-  start:{ x:0, z:20, yaw:0 },
-  safehouse:{ x:0, z:-21.2, radius:2.4, doorX:0, doorZ:-23.2 },
-  pad:{ x:0, z:-19.2, r:4.4 },
+  autoFill:true, fillRender:"building",
+  fillClass:(x, z) => (Math.abs(x) > 8 && z > -12 && z < 24) ? 1 : 0,
+  start:{ x:0, z:31, yaw:0 },
+  safehouse:{ x:0, z:-32.6, radius:2.6, doorX:0, doorZ:-35.0 },
+  pad:{ x:0, z:-28, r:6 },
   zones:[
-    { x:0, z:19, w:12, d:6, color:"#33231e" },       // 引桥入口
-    { x:0, z:4, w:10, d:24, color:"#26201d" },       // 长桥桥面
-    { x:0, z:-16, w:20, d:16, color:"#3a2a24" }      // 天台
+    { x:0, z:30, w:16, d:12, color:"#33231e" },      // 引桥入口
+    { x:0, z:6, w:16, d:36, color:"#26201d" },       // 跨海长桥 x -8..8, z -12..24
+    { x:0, z:-24, w:32, d:24, color:"#3a2a24" }      // 天台
   ],
   obstacles:[
-    // 建筑/侧边填充
-    { kind:"rect", render:"building", x:0, z:24, hw:26, hd:2 },
-    { kind:"rect", render:"building", x:-16, z:19, hw:10, hd:3 },
-    { kind:"rect", render:"building", x:16, z:19, hw:10, hd:3 },
-    { kind:"rect", render:"water", x:-15.5, z:4, hw:10.5, hd:12 },
-    { kind:"rect", render:"water", x:15.5, z:4, hw:10.5, hd:12 },
-    { kind:"rect", render:"rock", x:-18, z:-16, hw:8, hd:8 },
-    { kind:"rect", render:"rock", x:18, z:-16, hw:8, hd:8 },
-    { kind:"rect", render:"building", x:0, z:-25, hw:26, hd:1 },
-    // 桥面路障 / 报废车
-    { kind:"rect", render:"barrier", x:0, z:14, hw:1.0, hd:0.35 },
-    { kind:"rect", render:"car", x:2.2, z:9, hw:1.2, hd:1.9 },
-    { kind:"rect", render:"barrier", x:0, z:6, hw:1.0, hd:0.35 },
-    { kind:"rect", render:"car", x:2.2, z:2, hw:1.2, hd:1.9 },
-    { kind:"rect", render:"barrier", x:0, z:-2, hw:1.0, hd:0.35 },
-    { kind:"rect", render:"car", x:2.2, z:-5, hw:1.2, hd:1.9 },
+    // 引桥 / 桥面路障与报废车
+    { kind:"rect", render:"barrier", x:0, z:20, hw:1.0, hd:0.35 },
+    { kind:"rect", render:"car", x:4.5, z:16, hw:1.2, hd:1.9 },
+    { kind:"rect", render:"barrier", x:0, z:11, hw:1.0, hd:0.35 },
+    { kind:"rect", render:"car", x:4.5, z:6, hw:1.2, hd:1.9 },
+    { kind:"rect", render:"barrier", x:0, z:1, hw:1.0, hd:0.35 },
+    { kind:"rect", render:"car", x:4.5, z:-4, hw:1.2, hd:1.9 },
+    { kind:"rect", render:"barrier", x:0, z:-9, hw:1.0, hd:0.35 },
+    { kind:"circle", render:"lamp", x:-7.3, z:20, r:0.3 },
+    { kind:"circle", render:"lamp", x:7.3, z:14, r:0.3 },
+    { kind:"circle", render:"lamp", x:-7.3, z:8, r:0.3 },
+    { kind:"circle", render:"lamp", x:7.3, z:2, r:0.3 },
+    { kind:"circle", render:"lamp", x:-7.3, z:-4, r:0.3 },
+    { kind:"circle", render:"lamp", x:7.3, z:-9, r:0.3 },
+    { kind:"circle", render:"crate", x:-6, z:28, r:0.55 },
+    { kind:"circle", render:"crate", x:6, z:28, r:0.55 },
+    { kind:"circle", render:"barrel", x:-7, z:22, r:0.42 },
+    { kind:"circle", render:"barrel", x:7, z:7, r:0.42 },
+    { kind:"circle", render:"barrel", x:-7, z:-1, r:0.42 },
     // 天台空调机组 / 掩体
-    { kind:"rect", render:"crate", x:-6.5, z:-12.5, hw:1.4, hd:1.1 },
-    { kind:"rect", render:"crate", x:6.5, z:-14.5, hw:1.4, hd:1.1 },
-    { kind:"rect", render:"crate", x:-6.5, z:-21.0, hw:1.4, hd:1.1 },
-    { kind:"rect", render:"crate", x:6.5, z:-21.0, hw:1.4, hd:1.1 },
-    { kind:"circle", render:"barrel", x:-3.0, z:-9.5, r:0.42 },
-    { kind:"circle", render:"barrel", x:3.0, z:-21.5, r:0.42 },
-    { kind:"circle", render:"barrel", x:-8.5, z:-10.2, r:0.42 },
-    { kind:"circle", render:"barrel", x:8.5, z:-18.0, r:0.42 }
+    { kind:"rect", render:"crate", x:-11, z:-17, hw:1.5, hd:1.1 },
+    { kind:"rect", render:"crate", x:11, z:-21, hw:1.5, hd:1.1 },
+    { kind:"rect", render:"crate", x:-11, z:-31, hw:1.5, hd:1.1 },
+    { kind:"rect", render:"crate", x:11, z:-32, hw:1.5, hd:1.1 },
+    { kind:"circle", render:"barrel", x:-4, z:-13, r:0.42 },
+    { kind:"circle", render:"barrel", x:4, z:-14, r:0.42 },
+    { kind:"circle", render:"barrel", x:-13, z:-25, r:0.42 },
+    { kind:"circle", render:"barrel", x:13, z:-27, r:0.42 }
   ],
   spawns:[
-    { x:-5.4, z:21.0 }, { x:5.4, z:21.0 },
-    { x:3.3, z:10.5 }, { x:-3.3, z:-4.0 },
-    { x:-8.5, z:-10.5 }, { x:8.5, z:-13.0 }
+    { x:-6.4, z:33 }, { x:6.4, z:33 },
+    { x:6.4, z:22 }, { x:-6.4, z:4 }, { x:6.4, z:-8 },
+    { x:-13, z:-14 }, { x:13, z:-16 }
   ],
   lights:[
-    { x:0, z:19, color:0xffb066, i:0.8, d:15, h:3.6 },
-    { x:0, z:10, color:0xffb066, i:0.75, d:14, h:3.4 },
-    { x:0, z:1, color:0xffb066, i:0.75, d:14, h:3.4 },
-    { x:0, z:-8.5, color:0xff9870, i:0.8, d:15, h:3.6 },
-    { x:0, z:-19, color:0xffd76a, i:0.85, d:18, h:4.2 }
+    { x:0, z:30, color:0xffb066, i:0.8, d:16, h:3.6 },
+    { x:0, z:18, color:0xffb066, i:0.75, d:16, h:3.4 },
+    { x:0, z:8, color:0xffb066, i:0.75, d:16, h:3.4 },
+    { x:0, z:-2, color:0xffb066, i:0.75, d:16, h:3.4 },
+    { x:0, z:-12, color:0xff9870, i:0.8, d:16, h:3.6 },
+    { x:0, z:-28, color:0xffd76a, i:0.85, d:20, h:4.2 }
   ],
   emergency:[
-    { x:-9.6, z:-18, color:0xff5a3a, i:0.6, d:10, h:3.0 },
-    { x:9.6, z:-18, color:0xff5a3a, i:0.6, d:10, h:3.0 }
+    { x:-15, z:-30, color:0xff5a3a, i:0.6, d:11, h:3.0 },
+    { x:15, z:-30, color:0xff5a3a, i:0.6, d:11, h:3.0 }
   ],
   signs:[
-    { x:0, z:16.6, yaw:0, text:"跨海大桥 ↑", color:"#57e389", y:2.8, w:2.8 },
-    { x:-9.4, z:-9.2, yaw:Math.PI/2, text:"天台撤离点 ↑", color:"#57e389", y:2.8, w:3.0 },
-    { x:3.0, z:-22.9, yaw:Math.PI, text:"撤离", color:"#57e389", y:3.4, w:2.2 },
-    { x:3.6, z:5.0, yaw:-Math.PI/2, text:"别回头", color:"#ff5a5a", y:2.0, w:2.2 }
+    { x:0, z:23.8, yaw:0, text:"跨海大桥 ↑", color:"#57e389", y:2.8, w:2.8 },
+    { x:-7.6, z:2, yaw:Math.PI/2, text:"天台撤离点 ↑", color:"#57e389", y:2.8, w:3.0 },
+    { x:3.0, z:-35.2, yaw:Math.PI, text:"撤离", color:"#57e389", y:3.4, w:2.2 },
+    { x:2.4, z:9, yaw:-Math.PI/2, text:"别回头", color:"#ff5a5a", y:2.0, w:2.2 }
   ],
-  objective:{ x:0, z:-17.0, radius:2.0, hold:1.6, requiresWave:4,
+  objective:{ x:0, z:-22.5, radius:2.5, hold:1.6, requiresWave:4,
     label:"启动天台撤离信标", hint:"清完这一波后，推进到天台中央启动撤离信标" }
 };
 
+MAP_DEFS.ch1 = CHAPTER_MAP_CH1;
 MAP_DEFS.ch2 = CHAPTER_MAP_CH2;
 MAP_DEFS.ch3 = CHAPTER_MAP_CH3;
 MAP_DEFS.ch4 = CHAPTER_MAP_CH4;
@@ -951,10 +931,59 @@ function randomPointInMap(def){
   return null;
 }
 
+// 用 4 米网格把「playable 区域（zones）」之外全部填成墙，
+// 这样每章只需描述可走区域，不会留下能走出地图的缝隙。
+function autoFillObstacles(def){
+  const zones = def.zones || [];
+  const cell = 4, n = Math.round(WORLD*2 / cell);
+  const inZone = (x, z) => zones.some(q =>
+    x > q.x - q.w/2 && x < q.x + q.w/2 && z > q.z - q.d/2 && z < q.z + q.d/2);
+  const classOf = (x, z) => def.fillClass ? def.fillClass(x, z) : 0;
+  const blocked = [], klass = [];
+  for(let r = 0; r < n; r++){
+    blocked[r] = []; klass[r] = [];
+    for(let c = 0; c < n; c++){
+      const x = -WORLD + (c+0.5)*cell, z = -WORLD + (r+0.5)*cell;
+      blocked[r][c] = !inZone(x, z);
+      klass[r][c] = blocked[r][c] ? classOf(x, z) : -1;
+    }
+  }
+  const used = blocked.map(row => row.map(() => false));
+  const out = [];
+  for(let r = 0; r < n; r++){
+    for(let c = 0; c < n; c++){
+      if(!blocked[r][c] || used[r][c]) continue;
+      const k = klass[r][c];
+      let c2 = c;
+      while(c2 < n && blocked[r][c2] && !used[r][c2] && klass[r][c2] === k) c2++;
+      let r2 = r + 1;
+      while(r2 < n){
+        let ok = true;
+        for(let cc = c; cc < c2; cc++){
+          if(!blocked[r2][cc] || used[r2][cc] || klass[r2][cc] !== k){ ok = false; break; }
+        }
+        if(!ok) break;
+        r2++;
+      }
+      for(let rr = r; rr < r2; rr++) for(let cc = c; cc < c2; cc++) used[rr][cc] = true;
+      out.push({
+        kind:"rect",
+        render: k === 1 ? "water" : (def.fillRender || "building"),
+        x: -WORLD + (c + c2)/2 * cell,
+        z: -WORLD + (r + r2)/2 * cell,
+        hw: (c2 - c) * cell / 2,
+        hd: (r2 - r) * cell / 2
+      });
+    }
+  }
+  return out;
+}
+
 function buildMap(def){
   if(mapGroup){ scene.remove(mapGroup); disposeGroup(mapGroup); mapGroup = null; }
   currentMap = def;
-  obstacles = def.obstacles;
+  const fillers = def.autoFill ? autoFillObstacles(def) : [];
+  obstacles = fillers.length ? def.obstacles.concat(fillers) : def.obstacles;
   objectiveBeacon = null;
   const g = new THREE.Group(); mapGroup = g; scene.add(g);
   const add = m => { g.add(m); return m; };
@@ -962,7 +991,7 @@ function buildMap(def){
 
   // 环境色调
   if(pal.sky != null){ scene.background = new THREE.Color(pal.sky); }
-  if(pal.fog != null){ scene.fog = new THREE.Fog(pal.fog, 12, 52); }
+  if(pal.fog != null){ scene.fog = new THREE.Fog(pal.fog, 14, 86); }
 
   // 地面
   const groundTex = mapTex(pal.ground || "#474136", 24); groundTex.repeat.set(14, 14);
@@ -1818,7 +1847,7 @@ function noiseTex(base, vary=20, size=32){
 function buildScene(){
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x14161c);
-  scene.fog = new THREE.Fog(0x14161c, 12, 52);
+  scene.fog = new THREE.Fog(0x14161c, 14, 86);
 
   camera = new THREE.PerspectiveCamera(74, innerWidth/innerHeight, 0.1, 100);
   camera.rotation.order = "YXZ";
@@ -1838,9 +1867,9 @@ function buildScene(){
   dir.position.set(10, 16, 6);
   dir.castShadow = true;
   dir.shadow.mapSize.set(1024, 1024);
-  dir.shadow.camera.left = -30; dir.shadow.camera.right = 30;
-  dir.shadow.camera.top = 30; dir.shadow.camera.bottom = -30;
-  dir.shadow.camera.far = 60;
+  dir.shadow.camera.left = -44; dir.shadow.camera.right = 44;
+  dir.shadow.camera.top = 44; dir.shadow.camera.bottom = -44;
+  dir.shadow.camera.far = 90;
   scene.add(dir);
   // 冷色侧逆光：勾出墙体与掩体边缘轮廓
   const rim = new THREE.DirectionalLight(0x88aaff, 0.7);
