@@ -216,6 +216,9 @@
   #objectiveHint{ position:absolute; left:50%; top:44%; transform:translateX(-50%); font-size:15px; color:#9fe6ff;
     background:rgba(8,14,22,.66); border:1px solid rgba(102,217,255,.45); border-radius:8px; padding:6px 14px;
     opacity:0; transition:opacity .2s; z-index:30; white-space:nowrap; }
+  #extractHint{ position:absolute; left:50%; top:50%; transform:translateX(-50%); font-size:15px; color:#ffd0a0;
+    background:rgba(10,14,20,.72); border:1px solid rgba(255,158,110,.45); border-radius:8px; padding:6px 14px;
+    opacity:0; transition:opacity .2s; z-index:30; white-space:nowrap; }
   .dmg-num{ position:absolute; color:#ffd76a; font-size:14px; font-weight:bold; text-shadow:0 1px 2px #000;
     pointer-events:none; animation:floatUp .7s ease-out forwards; }
   @keyframes floatUp{ from{opacity:1; transform:translateY(0)} to{opacity:0; transform:translateY(-28px)} }
@@ -304,6 +307,7 @@
   <div id="medNotice"></div>
   <div id="rescueHint"></div>
   <div id="objectiveHint"></div>
+  <div id="extractHint"></div>
   <div id="status" class="panel">
     <div class="hp-row lead">
       <span class="hp-ava" id="hpAva">秦</span>
@@ -450,6 +454,10 @@ let flashOn = true, flashSpot = null, flashBeam = null, flashFill = null;
 let viewGun = null;
 // 安全门：门框 group + 可滑动门板 + 状态
 let safeDoor = { group:null, panel:null, lamp:null, open:false, slide:0 };
+// 安全撤离圈：红色锁定 / 绿色可进入；玩家进入即过关
+let extractRing = null, extractDisc = null, extractBeam = null, extractLight = null, extractSprite = null;
+let extractSpriteOpen = null, extractSpriteLocked = null;
+let extractOpen = false;
 let dmgAmt = 0;
 const STICK_R = 48;
 
@@ -1165,12 +1173,26 @@ function buildMap(def){
   doorLamp.position.set(0, 3.4, 0); doorGroup.add(doorLamp);
   add(doorGroup);
   safeDoor.group = doorGroup; safeDoor.panel = panel; safeDoor.lamp = doorLamp;
-  // 安全屋绿色光柱 / 点光，远处也能认出方向
-  const safeBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 6, 10, 1, true),
-    new THREE.MeshBasicMaterial({ color:0x57e389, transparent:true, opacity:0.2, depthWrite:false, side:THREE.DoubleSide }));
-  safeBeam.position.set(doorX, 3, doorZ + 0.4); add(safeBeam);
-  const safeLight = new THREE.PointLight(0x57e389, 0.75, 11);
-  safeLight.position.set(doorX, 2.6, doorZ + 0.8); add(safeLight);
+  // 安全撤离圈：终点安全区地上的发光圆圈（红色锁定 / 绿色可进入）
+  const exR = sh.radius || 2.4;
+  extractOpen = false;
+  extractRing = new THREE.Mesh(new THREE.RingGeometry(Math.max(0.8, exR-0.32), exR, 48),
+    new THREE.MeshBasicMaterial({ color:0xff5a4a, transparent:true, opacity:0.95, side:THREE.DoubleSide }));
+  extractRing.rotation.x = -Math.PI/2; extractRing.position.set(sh.x, 0.09, sh.z); add(extractRing);
+  extractDisc = new THREE.Mesh(new THREE.CircleGeometry(Math.max(0.6, exR-0.34), 40),
+    new THREE.MeshBasicMaterial({ color:0xff5a4a, transparent:true, opacity:0.14, depthWrite:false, side:THREE.DoubleSide }));
+  extractDisc.rotation.x = -Math.PI/2; extractDisc.position.set(sh.x, 0.08, sh.z); add(extractDisc);
+  extractBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 8, 16, 1, true),
+    new THREE.MeshBasicMaterial({ color:0xff5a4a, transparent:true, opacity:0.16, depthWrite:false, side:THREE.DoubleSide }));
+  extractBeam.position.set(sh.x, 4, sh.z); add(extractBeam);
+  extractLight = new THREE.PointLight(0xff5a4a, 0.9, 14);
+  extractLight.position.set(sh.x, 2.6, sh.z); add(extractLight);
+  extractSpriteLocked = signTexture("撤离圈 · 未开启", "#ff5a4a");
+  extractSpriteOpen = signTexture("进入撤离圈", "#7dffb0");
+  extractSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: extractSpriteLocked, transparent:true, depthWrite:false }));
+  extractSprite.scale.set(4.6, 1.7, 1);
+  extractSprite.position.set(sh.x, 3.5, sh.z);
+  add(extractSprite);
 
   // 天台直升机坪标记
   if(def.pad){
@@ -1661,6 +1683,8 @@ function resetChapterState(){
   objectiveState.done = false; objectiveState.holdT = 0;
   if(objectiveBeacon) objectiveBeacon.visible = true;
   const objHintReset = $("objectiveHint"); if(objHintReset) objHintReset.style.opacity = 0;
+  setExtractVisual(false);
+  const exHintReset = $("extractHint"); if(exHintReset) exHintReset.style.opacity = 0;
   player.vy = 0; player.onGround = true;
   safeDoor.open = false; safeDoor.slide = 0;
   Campaign.clearShown = false;
@@ -1722,6 +1746,20 @@ function finishIntro(){
   showDialogue(curChapter().introLines, ()=>{});
 }
 
+// ---- 安全撤离圈状态 ----
+function setExtractVisual(open){
+  extractOpen = open;
+  const col = open ? 0x57e389 : 0xff5a4a;
+  [extractRing, extractDisc, extractBeam].forEach(m=>{
+    if(m && m.material && m.material.color) m.material.color.setHex(col);
+  });
+  if(extractLight) extractLight.color.setHex(col);
+  if(extractSprite && extractSprite.material){
+    extractSprite.material.map = open ? extractSpriteOpen : extractSpriteLocked;
+    extractSprite.material.needsUpdate = true;
+  }
+}
+
 // ---- 安全屋判定与结算 ----
 function checkSafehouse(){
   if(Campaign.phase !== "combat") return;
@@ -1731,10 +1769,39 @@ function checkSafehouse(){
   const objectiveDone = !(currentMap && currentMap.objective) || objectiveState.done;
   const cleared = wave >= ch.wavesToClear && zombies.length===0 && spawnQueue===0 && objectiveDone;
   safeDoor.open = cleared;
+  if(extractOpen !== cleared) setExtractVisual(cleared);
+  // 清场后队友自动集合跟随，一起往撤离圈走
+  if(cleared && allyOrder !== "follow"){
+    allyOrder = "follow";
+    const fEl = $("orderFollow"), aEl = $("orderAssault"), boEl = $("btnOrder"), mEl = $("orderMenu");
+    if(fEl) fEl.classList.add("on");
+    if(aEl) aEl.classList.remove("on");
+    if(boEl) boEl.textContent = "集合";
+    if(mEl) mEl.classList.remove("open");
+  }
+  const exHint = $("extractHint");
   if(cleared){
     if(!Campaign.clearShown){ Campaign.clearShown = true; showClearNotice(); }
-    if(d <= sh.radius) reachSafehouse();
-    else radioShow("前往" + sh.label, 2600);
+    if(d <= sh.radius){
+      if(exHint) exHint.style.opacity = 0;
+      reachSafehouse();   // 玩家走进撤离圈即触发，队友自动跟随，不要求全员进圈
+      return;
+    }
+    if(exHint){
+      if(d <= sh.radius + 5){
+        exHint.textContent = "安全撤离圈已开启 · 走进圆圈撤离";
+        exHint.style.opacity = 1;
+      } else exHint.style.opacity = 0;
+    }
+    radioShow("前往" + sh.label, 2600);
+  } else if(exHint){
+    if(d <= sh.radius){
+      exHint.textContent = "撤离圈尚未开启：先清完尸潮" + (objectiveDone ? "" : "并完成机关目标");
+      exHint.style.opacity = 1;
+    } else if(d <= sh.radius + 5){
+      exHint.textContent = "撤离圈锁定中 · 清场后开启";
+      exHint.style.opacity = 1;
+    } else exHint.style.opacity = 0;
   }
 }
 
@@ -3310,6 +3377,8 @@ window.__L4D_TEST__ = {
   playerShoot, ammo,
   startWave, startChapter,
   get allyOrder(){ return allyOrder; },
+  get extractOpen(){ return extractOpen; },
+  get extractColor(){ return extractRing && extractRing.material ? extractRing.material.color.getHex() : null; },
   get zombies(){ return zombies; },
   get waveRevives(){ return waveRevives; },
   get rescueCount(){ return rescueCount; },
