@@ -4,7 +4,6 @@
     "version": "2.0.0",
     "note": "改文案/数值只动本文件；HTML 内联副本需与本文件保持一致。"
   },
-
   "squad": [
     {
       "id": "leader",
@@ -26,7 +25,7 @@
       "accent": "#b8f5d8",
       "catchphrase": "受伤的先退到我身后。",
       "safehouseLine": "急救包我都备着，先处理伤口。",
-      "desc": "医疗队的护士，自身可缓慢自愈，并优先给残血队友丢血包。"
+      "desc": "战地护士，缓慢自愈并优先治疗血量比例最低的队友；会冲去救援倒地队友，消耗医疗包复活阵亡队友（有冷却与每波次数上限），倒地后需要队友或主角救她。"
     },
     {
       "id": "tank",
@@ -53,16 +52,15 @@
     {
       "id": "radio",
       "name": "林晚",
-      "role": "无线电联络员",
-      "tag": "联络",
+      "role": "无线电撤离指挥官",
+      "tag": "指挥",
       "color": "#7fd6a0",
       "accent": "#c0f0d8",
       "catchphrase": "收到，坐标已标记。",
       "safehouseLine": "安全屋坐标发你们了，快进去。",
-      "desc": "后方联络员，通过无线电通报路线与尸潮。"
+      "desc": "后方指挥中心的撤离指挥官 NPC，不随队作战，通过无线电通报路线、尸潮动向与撤离接应点，全队听她的指令行动。"
     }
   ],
-
   "specials": [
     {
       "id": "spitter",
@@ -71,9 +69,9 @@
       "skin": "#7a8a4a",
       "cloth": "#3e4a2a",
       "sx": 0.95,
-      "sy": 1.0,
+      "sy": 1,
       "hpMul": 0.9,
-      "speedMul": 1.0,
+      "speedMul": 1,
       "dmg": 6,
       "dmgAlly": 8,
       "triggerWave": 2,
@@ -86,7 +84,7 @@
       "skin": "#6a5a6a",
       "cloth": "#3a2f3a",
       "sx": 1.1,
-      "sy": 1.0,
+      "sy": 1,
       "hpMul": 1.1,
       "speedMul": 0.8,
       "dmg": 10,
@@ -140,7 +138,6 @@
       "desc": "血厚皮糙的巨型感染者，近战重击毁灭性高，优先集火。"
     }
   ],
-
   "chapters": [
     {
       "id": "ch1",
@@ -153,20 +150,38 @@
       "safehouse": {
         "x": 0,
         "z": -23,
-        "radius": 3.0,
+        "radius": 3,
         "label": "安全屋",
         "lines": [
-          { "who": "radio", "text": "安全屋就在你们正前方，进门就算脱离接触。" },
-          { "who": "healer", "text": "门我来守，你们先进去！" }
+          {
+            "who": "radio",
+            "text": "安全屋就在你们正前方，进门就算脱离接触。"
+          },
+          {
+            "who": "healer",
+            "text": "门我来守，你们先进去！"
+          }
         ]
       },
-      "specials": ["spitter", "pouncer"],
+      "specials": [
+        "spitter",
+        "pouncer"
+      ],
       "introLines": [
-        { "who": "leader", "text": "都检查好武器，跟紧我。" },
-        { "who": "tank", "text": "后路我看着，前面交给你。" }
+        {
+          "who": "leader",
+          "text": "都检查好武器，跟紧我。"
+        },
+        {
+          "who": "tank",
+          "text": "后路我看着，前面交给你。"
+        }
       ],
       "endLines": [
-        { "who": "radio", "text": "收到，全员进入安全屋，第一章安全。" }
+        {
+          "who": "radio",
+          "text": "收到，全员进入安全屋，第一章安全。"
+        }
       ]
     },
     {
@@ -180,18 +195,32 @@
       "safehouse": {
         "x": 0,
         "z": -23,
-        "radius": 3.0,
+        "radius": 3,
         "label": "撤离点",
         "lines": [
-          { "who": "radio", "text": "撤离点标记好了，注意两侧店铺里的东西。" }
+          {
+            "who": "radio",
+            "text": "撤离点标记好了，注意两侧店铺里的东西。"
+          }
         ]
       },
-      "specials": ["spitter", "pouncer", "drafter", "quiet"],
+      "specials": [
+        "spitter",
+        "pouncer",
+        "drafter",
+        "quiet"
+      ],
       "introLines": [
-        { "who": "leader", "text": "商业街地形乱，互相照应。" }
+        {
+          "who": "leader",
+          "text": "商业街地形乱，互相照应。"
+        }
       ],
       "endLines": [
-        { "who": "radio", "text": "全员抵达撤离点，继续下一段。" }
+        {
+          "who": "radio",
+          "text": "全员抵达撤离点，继续下一段。"
+        }
       ]
     },
     {
@@ -205,18 +234,32 @@
       "safehouse": {
         "x": 0,
         "z": -23,
-        "radius": 3.0,
+        "radius": 3,
         "label": "桥头避难所",
         "lines": [
-          { "who": "radio", "text": "桥头避难所到了，巨怪别硬拼，拉开距离打。" }
+          {
+            "who": "radio",
+            "text": "桥头避难所到了，巨怪别硬拼，拉开距离打。"
+          }
         ]
       },
-      "specials": ["drafter", "quiet", "pouncer", "giant"],
+      "specials": [
+        "drafter",
+        "quiet",
+        "pouncer",
+        "giant"
+      ],
       "introLines": [
-        { "who": "tank", "text": "桥上风大，听我口令再推进。" }
+        {
+          "who": "tank",
+          "text": "桥上风大，听我口令再推进。"
+        }
       ],
       "endLines": [
-        { "who": "radio", "text": "通过封锁线，离城外不远了。" }
+        {
+          "who": "radio",
+          "text": "通过封锁线，离城外不远了。"
+        }
       ]
     },
     {
@@ -230,18 +273,33 @@
       "safehouse": {
         "x": 0,
         "z": -23,
-        "radius": 3.0,
+        "radius": 3,
         "label": "接应点",
         "lines": [
-          { "who": "radio", "text": "接应点就在前方，坚持住！" }
+          {
+            "who": "radio",
+            "text": "接应点就在前方，坚持住！"
+          }
         ]
       },
-      "specials": ["spitter", "drafter", "pouncer", "quiet", "giant"],
+      "specials": [
+        "spitter",
+        "drafter",
+        "pouncer",
+        "quiet",
+        "giant"
+      ],
       "introLines": [
-        { "who": "leader", "text": "最后一程，谁都别倒下。" }
+        {
+          "who": "leader",
+          "text": "最后一程，谁都别倒下。"
+        }
       ],
       "endLines": [
-        { "who": "radio", "text": "全员登船，撤离成功——你们撑到了最后。" }
+        {
+          "who": "radio",
+          "text": "全员登船，撤离成功——你们撑到了最后。"
+        }
       ]
     }
   ]

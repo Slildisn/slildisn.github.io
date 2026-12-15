@@ -43,6 +43,13 @@
   .hpfill.st-down{ background:#6b7180; }
   .hp-num{ font-size:14px; width:34px; text-align:right; flex:0 0 34px; color:#fff;
     text-shadow:0 1px 2px #000; }
+  .hp-state{ flex:0 0 40px; width:40px; font-size:11px; text-align:right; color:#8fa0c0; text-shadow:0 1px 2px #000; white-space:nowrap; }
+  .hp-state.st-normal{ color:#7fd6a0; }
+  .hp-state.st-down{ color:#ffd76a; }
+  .hp-state.st-dead{ color:#ff6a6a; }
+  .hp-state.st-reviving{ color:#7fdcff; }
+  .med-info{ margin-top:2px; padding-top:4px; border-top:1px solid rgba(120,132,170,.25);
+    font-size:11px; color:#b8f5d8; letter-spacing:.2px; white-space:nowrap; }
   #top{ right:calc(env(safe-area-inset-right,0px) + 16px);
     top:calc(env(safe-area-inset-top,0px) + 16px); text-align:right; font-size:15px; line-height:1.7; }
   #ammo{ margin-top:6px; padding-top:6px; border-top:1px solid var(--line); font-size:18px; }
@@ -163,6 +170,7 @@
     .hp-label{ width:44px; font-size:12px; }
     .hpbar{ height:9px; }
     .hp-num{ font-size:12px; width:28px; flex:0 0 28px; }
+    .hp-state{ flex:0 0 32px; width:32px; font-size:10px; }
     #stickZone{ bottom:calc(env(safe-area-inset-bottom,0px) + 16px); width:100px; height:100px; }
     #stickBase{ width:84px; height:84px; }
     #stickKnob{ width:40px; height:40px; }
@@ -198,6 +206,13 @@
   #hitmark.on{ opacity:1; }
   #waveNotice{ position:absolute; left:50%; top:22%; transform:translateX(-50%); color:#ffb36a;
     font-size:18px; letter-spacing:2px; opacity:0; transition:opacity .3s; text-shadow:0 1px 3px #000; white-space:nowrap; }
+  #medNotice{ position:absolute; left:50%; top:29%; transform:translateX(-50%); color:#b8f5d8;
+    font-size:15px; letter-spacing:1px; opacity:0; transition:opacity .3s; text-shadow:0 1px 3px #000; white-space:nowrap; z-index:30; }
+  #medNotice[data-tone="bad"]{ color:#ff8a8a; }
+  #medNotice[data-tone="good"]{ color:#7dffb0; }
+  #rescueHint{ position:absolute; left:50%; top:36%; transform:translateX(-50%); font-size:14px; color:#b8f5d8;
+    background:rgba(8,12,18,.65); border:1px solid rgba(120,220,160,.45); border-radius:8px; padding:5px 12px;
+    opacity:0; transition:opacity .2s; z-index:30; white-space:nowrap; }
   .dmg-num{ position:absolute; color:#ffd76a; font-size:14px; font-weight:bold; text-shadow:0 1px 2px #000;
     pointer-events:none; animation:floatUp .7s ease-out forwards; }
   @keyframes floatUp{ from{opacity:1; transform:translateY(0)} to{opacity:0; transform:translateY(-28px)} }
@@ -283,31 +298,38 @@
   <div id="waveNotice"></div>
   <div id="radioBar"></div>
   <div id="clearNotice">防线已守住</div>
+  <div id="medNotice"></div>
+  <div id="rescueHint"></div>
   <div id="status" class="panel">
     <div class="hp-row lead">
       <span class="hp-ava" id="hpAva">秦</span>
       <span class="hp-label">秦野<span class="you">YOU</span></span>
       <div class="hpbar"><div class="hpfill st-full" id="hpfill"></div></div>
       <span class="hp-num" id="hptext">100</span>
+      <span class="hp-state" id="leadst">正常</span>
     </div>
     <div class="hp-row">
       <span class="hp-ava" id="mate1ava">琳</span>
       <span class="hp-label">阿琳</span>
       <div class="hpbar"><div class="hpfill st-full" id="mate1fill"></div></div>
       <span class="hp-num" id="mate1hp">100</span>
+      <span class="hp-state" id="mate1st">正常</span>
     </div>
     <div class="hp-row">
       <span class="hp-ava" id="mate2ava">陈</span>
       <span class="hp-label">老陈</span>
       <div class="hpbar"><div class="hpfill st-full" id="mate2fill"></div></div>
       <span class="hp-num" id="mate2hp">160</span>
+      <span class="hp-state" id="mate2st">正常</span>
     </div>
     <div class="hp-row">
       <span class="hp-ava" id="mate3ava">凯</span>
       <span class="hp-label">小凯</span>
       <div class="hpbar"><div class="hpfill st-full" id="mate3fill"></div></div>
       <span class="hp-num" id="mate3hp">90</span>
+      <span class="hp-state" id="mate3st">正常</span>
     </div>
+    <div class="med-info" id="medInfo">阿琳 · 医疗包 ×3 · 复活就绪</div>
   </div>
   <div id="top" class="panel">
     <div>波次 <b id="wave">1</b></div>
@@ -342,14 +364,14 @@
     <p>四名幸存者穿越丧尸围困的废弃街区，一共四章。挺过尸潮、抵达安全屋，途中提防喷吐者、拖拽者、扑跃者、静默者与重装巨怪。</p>
     <div class="intro-chars">
       <div class="row"><span class="nm">秦野 · 突击队长</span>：队伍主心骨，正面顶住尸潮的火力输出核心。</div>
-      <div class="row"><span class="nm">阿琳 · 战地护士</span>：医疗位，缓慢自愈，并优先给残血队友丢血包。</div>
+      <div class="row"><span class="nm">阿琳 · 战地护士</span>：医疗位，缓慢自愈，优先治疗血量比例最低的队友；会冲去救援倒地队友，消耗医疗包复活阵亡队友（有冷却与每波上限）；她自己倒地后要靠队友或你救起。</div>
       <div class="row"><span class="nm">老陈 · 重装老兵</span>：肉盾位，护甲厚重血量最高，顶在最前方吸引火力。</div>
       <div class="row"><span class="nm">小凯 · 极客黑客</span>：辅助位，中等输出，肃清一波后黑入安全门、加快冷却。</div>
       <div class="row"><span class="nm">林晚 · 无线电撤离指挥官（NPC）</span>：不随队作战，在后方指挥中心通过无线电通报路线、尸潮与撤离接应点，全队听她的指令行动。</div>
     </div>
     <div class="keys">
       W A S D — 移动　·　鼠标 — 视角　·　左键 — 射击　·　空格 — 跳跃　·　R — 装填　·　F — 手电　·　Q — 集合　·　E — 进攻　·　Esc — 取消　·　Shift — 奔跑<br>
-      对话与开场字幕可点击跳过；紧急集合让队友绕开障碍围到你四周，全队进攻会先归队集合、就位后由队友在前冲锋、你在殿后跟随；再点同条指令或双击指令键即可取消，取消后队友各自自由行动；队友倒地后不再作战，撑到接应点撤离。
+      对话与开场字幕可点击跳过；紧急集合让队友绕开障碍围到你四周，全队进攻会先归队集合、就位后由队友在前冲锋、你在殿后跟随；再点同条指令或双击指令键即可取消，取消后队友各自自由行动；队友倒地后不再作战，阿琳会优先救援/复活；靠近倒地队友可协助救起，阿琳倒地时只能靠队友或你。
     </div>
     <div id="result"></div>
     <div class="menu-progress" id="menuProgress"></div>
@@ -401,7 +423,7 @@
 </div>
 
 <script src="https://fastly.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script type="application/json" id="campaign-data">{"meta":{"title":"像素余烬：死寂防线 · 求生致敬战役","version":"2.0.0","note":"改文案/数值只动本文件；HTML 内联副本需与本文件保持一致。"},"squad":[{"id":"leader","name":"秦野","role":"突击队长","tag":"输出","color":"#e05a5a","accent":"#ffd76a","catchphrase":"跟紧我，别落单。","safehouseLine":"先喘口气，下一段路我来开路。","desc":"队伍的主心骨，正面顶住尸潮，是全队的火力输出核心。"},{"id":"healer","name":"阿琳","role":"战地护士","tag":"医疗","color":"#5ad6a0","accent":"#b8f5d8","catchphrase":"受伤的先退到我身后。","safehouseLine":"急救包我都备着，先处理伤口。","desc":"医疗队的护士，自身可缓慢自愈，并优先给残血队友丢血包。"},{"id":"tank","name":"老陈","role":"重装老兵","tag":"肉盾","color":"#c98a4a","accent":"#ffd0a0","catchphrase":"你们躲我后面。","safehouseLine":"防线我来顶，你们只管输出。","desc":"退伍老兵，护甲厚重、血量最高，习惯顶在队伍最前方吸引火力。"},{"id":"support","name":"小凯","role":"极客黑客","tag":"辅助","color":"#5aa6d9","accent":"#b8e0f5","catchphrase":"门和系统我来破解。","safehouseLine":"安全门我黑开了，快走。","desc":"退役黑客，输出中等；肃清一波后会黑入安全门、加快全队技能冷却。"},{"id":"radio","name":"林晚","role":"无线电撤离指挥官","tag":"指挥","color":"#7fd6a0","accent":"#c0f0d8","catchphrase":"收到，坐标已标记。","safehouseLine":"安全屋坐标发你们了，快进去。","desc":"后方指挥中心的撤离指挥官 NPC，不随队作战，通过无线电通报路线、尸潮动向与撤离接应点，全队听她的指令行动。"}],"specials":[{"id":"spitter","name":"喷吐者","ability":"spit","skin":"#7a8a4a","cloth":"#3e4a2a","sx":0.95,"sy":1,"hpMul":0.9,"speedMul":1,"dmg":6,"dmgAlly":8,"triggerWave":2,"desc":"远距离喷吐酸液，在地面留下灼烧区域，踩上去持续掉血。"},{"id":"drafter","name":"拖拽者","ability":"drag","skin":"#6a5a6a","cloth":"#3a2f3a","sx":1.1,"sy":1,"hpMul":1.1,"speedMul":0.8,"dmg":10,"dmgAlly":12,"triggerWave":3,"desc":"近身扑抱拖拽，缠住目标并拖慢移动，需要尽快挣脱。"},{"id":"pouncer","name":"扑跃者","ability":"pounce","skin":"#8a7a5a","cloth":"#4a3a2a","sx":0.85,"sy":1.05,"hpMul":0.8,"speedMul":1.5,"dmg":8,"dmgAlly":9,"triggerWave":2,"desc":"助跑后远距离扑跃，直接扑到目标身上造成重击。"},{"id":"quiet","name":"静默者","ability":"stealth","skin":"#5a6a6a","cloth":"#2a3030","sx":0.9,"sy":1.05,"hpMul":0.9,"speedMul":1.2,"dmg":9,"dmgAlly":10,"triggerWave":3,"desc":"半透明隐身悄悄逼近，贴身时才显形突袭。"},{"id":"giant","name":"重装巨怪","ability":"tank","skin":"#4a5a3a","cloth":"#26221e","sx":1.5,"sy":1.25,"hpMul":3.2,"speedMul":0.6,"dmg":18,"dmgAlly":20,"triggerWave":4,"desc":"血厚皮糙的巨型感染者，近战重击毁灭性高，优先集火。"}],"chapters":[{"id":"ch1","name":"第一章 · 城郊突围","subtitle":"封锁线外的废弃街区","color":"#ffd76a","brief":"疫情爆发后的第七天。你们顺着废弃街区一路后撤，身后是源源不断的尸潮。前方南端有一间接应的安全屋，穿过去，活着进去。","objective":"挺过尸潮，抵达南端安全屋","wavesToClear":3,"safehouse":{"x":0,"z":-23,"radius":3,"label":"安全屋","lines":[{"who":"radio","text":"安全屋就在你们正前方，进门就算脱离接触。"},{"who":"healer","text":"门我来守，你们先进去！"}]},"specials":["spitter","pouncer"],"introLines":[{"who":"leader","text":"都检查好武器，跟紧我。"},{"who":"tank","text":"后路我看着，前面交给你。"}],"endLines":[{"who":"radio","text":"收到，全员进入安全屋，第一章安全。"}]},{"id":"ch2","name":"第二章 · 商业街废墟","subtitle":"翻倒的店铺与翻覆的车辆","color":"#9fd0ff","brief":"穿过街区是一条商业街，商铺残破、车辆横陈。巷子里藏着更难缠的感染者，小心别被拖进死角。","objective":"清出商业街，找到下一处撤离点","wavesToClear":4,"safehouse":{"x":0,"z":-23,"radius":3,"label":"撤离点","lines":[{"who":"radio","text":"撤离点标记好了，注意两侧店铺里的东西。"}]},"specials":["spitter","pouncer","drafter","quiet"],"introLines":[{"who":"leader","text":"商业街地形乱，互相照应。"}],"endLines":[{"who":"radio","text":"全员抵达撤离点，继续下一段。"}]},{"id":"ch3","name":"第三章 · 大桥封锁线","subtitle":"断桥之上的最后防线","color":"#c0f0d8","brief":"通往城外的大桥被路障封死，风很大，视野很糟。有巨型感染者在桥上游荡，保持距离，集火击破。","objective":"突破大桥封锁线","wavesToClear":4,"safehouse":{"x":0,"z":-23,"radius":3,"label":"桥头避难所","lines":[{"who":"radio","text":"桥头避难所到了，巨怪别硬拼，拉开距离打。"}]},"specials":["drafter","quiet","pouncer","giant"],"introLines":[{"who":"tank","text":"桥上风大，听我口令再推进。"}],"endLines":[{"who":"radio","text":"通过封锁线，离城外不远了。"}]},{"id":"ch4","name":"第四章 · 终局撤离","subtitle":"最后的接应点","color":"#ff9a9a","brief":"最后一段路。尸潮会比之前任何一波都密，特感也会倾巢而出。撑到接应点，活着撤离。","objective":"死守到接应点撤离","wavesToClear":5,"safehouse":{"x":0,"z":-23,"radius":3,"label":"接应点","lines":[{"who":"radio","text":"接应点就在前方，坚持住！"}]},"specials":["spitter","drafter","pouncer","quiet","giant"],"introLines":[{"who":"leader","text":"最后一程，谁都别倒下。"}],"endLines":[{"who":"radio","text":"全员登船，撤离成功——你们撑到了最后。"}]}]}</script>
+<script type="application/json" id="campaign-data">{"meta":{"title":"像素余烬：死寂防线 · 求生致敬战役","version":"2.0.0","note":"改文案/数值只动本文件；HTML 内联副本需与本文件保持一致。"},"squad":[{"id":"leader","name":"秦野","role":"突击队长","tag":"输出","color":"#e05a5a","accent":"#ffd76a","catchphrase":"跟紧我，别落单。","safehouseLine":"先喘口气，下一段路我来开路。","desc":"队伍的主心骨，正面顶住尸潮，是全队的火力输出核心。"},{"id":"healer","name":"阿琳","role":"战地护士","tag":"医疗","color":"#5ad6a0","accent":"#b8f5d8","catchphrase":"受伤的先退到我身后。","safehouseLine":"急救包我都备着，先处理伤口。","desc":"战地护士，缓慢自愈并优先治疗血量比例最低的队友；会冲去救援倒地队友，消耗医疗包复活阵亡队友（有冷却与每波次数上限），倒地后需要队友或主角救她。"},{"id":"tank","name":"老陈","role":"重装老兵","tag":"肉盾","color":"#c98a4a","accent":"#ffd0a0","catchphrase":"你们躲我后面。","safehouseLine":"防线我来顶，你们只管输出。","desc":"退伍老兵，护甲厚重、血量最高，习惯顶在队伍最前方吸引火力。"},{"id":"support","name":"小凯","role":"极客黑客","tag":"辅助","color":"#5aa6d9","accent":"#b8e0f5","catchphrase":"门和系统我来破解。","safehouseLine":"安全门我黑开了，快走。","desc":"退役黑客，输出中等；肃清一波后会黑入安全门、加快全队技能冷却。"},{"id":"radio","name":"林晚","role":"无线电撤离指挥官","tag":"指挥","color":"#7fd6a0","accent":"#c0f0d8","catchphrase":"收到，坐标已标记。","safehouseLine":"安全屋坐标发你们了，快进去。","desc":"后方指挥中心的撤离指挥官 NPC，不随队作战，通过无线电通报路线、尸潮动向与撤离接应点，全队听她的指令行动。"}],"specials":[{"id":"spitter","name":"喷吐者","ability":"spit","skin":"#7a8a4a","cloth":"#3e4a2a","sx":0.95,"sy":1,"hpMul":0.9,"speedMul":1,"dmg":6,"dmgAlly":8,"triggerWave":2,"desc":"远距离喷吐酸液，在地面留下灼烧区域，踩上去持续掉血。"},{"id":"drafter","name":"拖拽者","ability":"drag","skin":"#6a5a6a","cloth":"#3a2f3a","sx":1.1,"sy":1,"hpMul":1.1,"speedMul":0.8,"dmg":10,"dmgAlly":12,"triggerWave":3,"desc":"近身扑抱拖拽，缠住目标并拖慢移动，需要尽快挣脱。"},{"id":"pouncer","name":"扑跃者","ability":"pounce","skin":"#8a7a5a","cloth":"#4a3a2a","sx":0.85,"sy":1.05,"hpMul":0.8,"speedMul":1.5,"dmg":8,"dmgAlly":9,"triggerWave":2,"desc":"助跑后远距离扑跃，直接扑到目标身上造成重击。"},{"id":"quiet","name":"静默者","ability":"stealth","skin":"#5a6a6a","cloth":"#2a3030","sx":0.9,"sy":1.05,"hpMul":0.9,"speedMul":1.2,"dmg":9,"dmgAlly":10,"triggerWave":3,"desc":"半透明隐身悄悄逼近，贴身时才显形突袭。"},{"id":"giant","name":"重装巨怪","ability":"tank","skin":"#4a5a3a","cloth":"#26221e","sx":1.5,"sy":1.25,"hpMul":3.2,"speedMul":0.6,"dmg":18,"dmgAlly":20,"triggerWave":4,"desc":"血厚皮糙的巨型感染者，近战重击毁灭性高，优先集火。"}],"chapters":[{"id":"ch1","name":"第一章 · 城郊突围","subtitle":"封锁线外的废弃街区","color":"#ffd76a","brief":"疫情爆发后的第七天。你们顺着废弃街区一路后撤，身后是源源不断的尸潮。前方南端有一间接应的安全屋，穿过去，活着进去。","objective":"挺过尸潮，抵达南端安全屋","wavesToClear":3,"safehouse":{"x":0,"z":-23,"radius":3,"label":"安全屋","lines":[{"who":"radio","text":"安全屋就在你们正前方，进门就算脱离接触。"},{"who":"healer","text":"门我来守，你们先进去！"}]},"specials":["spitter","pouncer"],"introLines":[{"who":"leader","text":"都检查好武器，跟紧我。"},{"who":"tank","text":"后路我看着，前面交给你。"}],"endLines":[{"who":"radio","text":"收到，全员进入安全屋，第一章安全。"}]},{"id":"ch2","name":"第二章 · 商业街废墟","subtitle":"翻倒的店铺与翻覆的车辆","color":"#9fd0ff","brief":"穿过街区是一条商业街，商铺残破、车辆横陈。巷子里藏着更难缠的感染者，小心别被拖进死角。","objective":"清出商业街，找到下一处撤离点","wavesToClear":4,"safehouse":{"x":0,"z":-23,"radius":3,"label":"撤离点","lines":[{"who":"radio","text":"撤离点标记好了，注意两侧店铺里的东西。"}]},"specials":["spitter","pouncer","drafter","quiet"],"introLines":[{"who":"leader","text":"商业街地形乱，互相照应。"}],"endLines":[{"who":"radio","text":"全员抵达撤离点，继续下一段。"}]},{"id":"ch3","name":"第三章 · 大桥封锁线","subtitle":"断桥之上的最后防线","color":"#c0f0d8","brief":"通往城外的大桥被路障封死，风很大，视野很糟。有巨型感染者在桥上游荡，保持距离，集火击破。","objective":"突破大桥封锁线","wavesToClear":4,"safehouse":{"x":0,"z":-23,"radius":3,"label":"桥头避难所","lines":[{"who":"radio","text":"桥头避难所到了，巨怪别硬拼，拉开距离打。"}]},"specials":["drafter","quiet","pouncer","giant"],"introLines":[{"who":"tank","text":"桥上风大，听我口令再推进。"}],"endLines":[{"who":"radio","text":"通过封锁线，离城外不远了。"}]},{"id":"ch4","name":"第四章 · 终局撤离","subtitle":"最后的接应点","color":"#ff9a9a","brief":"最后一段路。尸潮会比之前任何一波都密，特感也会倾巢而出。撑到接应点，活着撤离。","objective":"死守到接应点撤离","wavesToClear":5,"safehouse":{"x":0,"z":-23,"radius":3,"label":"接应点","lines":[{"who":"radio","text":"接应点就在前方，坚持住！"}]},"specials":["spitter","drafter","pouncer","quiet","giant"],"introLines":[{"who":"leader","text":"最后一程，谁都别倒下。"}],"endLines":[{"who":"radio","text":"全员登船，撤离成功——你们撑到了最后。"}]}]}</script>
 <script>
 /* ============================================================
    尸潮防线 · 写实 3D 第一人称丧尸生存原型
@@ -554,7 +576,8 @@ const player = {
   hp: 100, yaw: Math.PI, pitch: 0, recoil: 0,
   speed: 6, runMul: 1.6, radius: 0.5,
   slowT: 0, burnT: 0, coverT: 0,
-  vy: 0, onGround: true   // 跳跃：垂直速度 / 是否落地
+  vy: 0, onGround: true,  // 跳跃：垂直速度 / 是否落地
+  rescueT: 0, rescueId: null   // 主角救援倒地队友的读条
 };
 const GRAVITY = 18, JUMP_V = 6.5;
 const keys = {};
@@ -571,6 +594,22 @@ let hackBuff = 0;      // 小凯黑入：全队射击冷却加快的剩余秒数
 let allyOrder = "follow";  // 队友指令：follow 集合 / assault 进攻 / idle 待命
 let assaultPhase = "rally"; // 进攻阶段：rally 先集合归队 / push 全队一起推进
 let assaultRallyT = 0;      // 全队就位持续时间（秒）
+let waveRevives = 0;        // 阿琳本波复活阵亡队友次数（每波重置）
+const MEDIC = {
+  maxKits: 5, startKits: 3, kitsPerWave: 1,
+  healInterval: 2.5, healAmount: 12, healRatio: 0.95,
+  selfRegen: 4.0,
+  downBleed: 20,
+  rescueRange: 1.9,
+  downRescueHealRatio: 0.35,
+  deadReviveHealRatio: 0.45,
+  deadReviveTime: 2.0,
+  downRescueTimeHealer: 1.5,
+  downRescueTimeAlly: 2.8,
+  downRescueTimePlayer: 2.2,
+  deadReviveCd: 12,
+  deadRevivePerWave: 2
+};
 const raycaster = new THREE.Raycaster();
 const UP = new THREE.Vector3(0,1,0);
 
@@ -720,6 +759,9 @@ const Sound = (()=>{
   function giantRoar(srcPos){ const s=spatial(srcPos); tone({ freq:140, freqEnd:60, dur:0.6, type:"sawtooth", vol:0.22*s.mul, pan:s.pan }); noise({ dur:0.5, vol:0.12*s.mul, freq:250, pan:s.pan }); }
   function allyDown(){ tone({ freq:500, freqEnd:180, dur:0.35, type:"triangle", vol:0.20 }); tone({ freq:300, freqEnd:120, dur:0.3, type:"triangle", vol:0.15, delay:0.05 }); }
   function rescue(){ tone({ freq:440, dur:0.12, type:"triangle", vol:0.18 }); tone({ freq:660, dur:0.18, type:"triangle", vol:0.18, delay:0.12 }); }
+  function heal(){ tone({ freq:880, dur:0.10, type:"sine", vol:0.12 }); tone({ freq:1175, dur:0.16, type:"sine", vol:0.10, delay:0.08 }); }
+  function revive(){ [523,659,784,1046].forEach((f,i)=>tone({ freq:f, dur:0.18, type:"triangle", vol:0.15, delay:i*0.09 })); }
+  function allyDead(){ tone({ freq:300, freqEnd:150, dur:0.5, type:"sawtooth", vol:0.18 }); }
   function doorOpen(){ tone({ freq:200, freqEnd:400, dur:0.3, type:"triangle", vol:0.14 }); noise({ dur:0.25, vol:0.07, freq:600 }); }
   function victory(){ [523,659,784,1046].forEach((f,i)=>tone({ freq:f, dur:0.22, type:"triangle", vol:0.18, delay:i*0.13 })); }
   function defeat(){ [330,262,196,131].forEach((f,i)=>tone({ freq:f, dur:0.3, type:"sawtooth", vol:0.14, delay:i*0.16 })); }
@@ -749,7 +791,7 @@ const Sound = (()=>{
   }
 
   return { ensure, setMuted, isMuted, shoot, reload, hit, kill, hurt, waveStart, waveClear,
-    spit, drag, pounce, whisper, spawnHint, giantStep, giantRoar, allyDown, rescue, doorOpen,
+    spit, drag, pounce, whisper, spawnHint, giantStep, giantRoar, allyDown, rescue, heal, revive, allyDead, doorOpen,
     victory, defeat, uiClick, startBgm, setBgmIntense, stopBgm, spatial };
 })();
 
@@ -835,8 +877,13 @@ function resetChapterState(){
     tank:    new THREE.Vector3(0, 0, -1.6),
     support: new THREE.Vector3(1.9, 0, 0.6)
   };
+  waveRevives = 0;
+  player.rescueT = 0; player.rescueId = null;
   allies.forEach(a=>{
-    a.hp = a.hpMax; a.down = false;
+    a.hp = a.hpMax; a.down = false; a.dead = false; a.state = "normal";
+    a.downT = 0; a.rescueT = 0; a.rescueId = null;
+    a.healCd = 0; a.reviveCd = 0;
+    a.medkits = a.role === "healer" ? MEDIC.startKits : 0;
     a.group.rotation.z = 0; a.group.position.y = 0;
     const off = (homeOff[a.role] || new THREE.Vector3(0, 0, 0.4)).clone();
     a.group.position.copy(off.applyAxisAngle(UP, player.yaw));
@@ -923,7 +970,7 @@ function showCampaignEnd(win){
   Sound.stopBgm();
   if(win) Sound.victory(); else Sound.defeat();
   const ch = curChapter();
-  const alive = allies.filter(a=>!a.down).length;
+  const alive = allies.filter(a=>!allyOut(a)).length;
   if(win){
     Campaign.save.cleared[Campaign.chapter] = true;
     Campaign.save.unlocked = Math.max(Campaign.save.unlocked,
@@ -1292,7 +1339,10 @@ function buildAlly(cfg){
   const a = {
     id: cfg.id, name: cfg.name, role: cfg.role, side: cfg.side,
     group:g, hp: cfg.hpMax, hpMax: cfg.hpMax, dmg: cfg.dmg,
-    shootCd:0, healCd:0, down:false,
+    shootCd:0, healCd:0, down:false, dead:false, state:"normal",
+    downT:0, rescueT:0, rescueId:null,
+    medkits: cfg.role === "healer" ? MEDIC.startKits : 0,
+    reviveCd:0,
     roamPos: new THREE.Vector3(), roamT: 0
   };
   g.position.copy(cfg.offset.clone().applyAxisAngle(UP, player.yaw));
@@ -1546,7 +1596,7 @@ function updatePlayer(dt){
   resolveCover(player.pos, 0.5);
   // 玩家与存活队友之间的推挤，避免走过去穿模重叠
   allies.forEach(a=>{
-    if(a.down) return;
+    if(allyOut(a)) return;
     const dx = player.pos.x-a.group.position.x, dz = player.pos.z-a.group.position.z;
     const d = Math.hypot(dx,dz), min = 0.9;
     if(d < min){
@@ -1569,7 +1619,7 @@ function updatePlayer(dt){
 function nearestAliveTarget(zmb){
   let best = { type:"player", obj:player, dist: player.pos.distanceTo(zmb.group.position) };
   allies.forEach(a=>{
-    if(a.down) return;
+    if(allyOut(a)) return;
     const d = a.group.position.distanceTo(zmb.group.position);
     if(d < best.dist) best = { type:"ally", obj:a, dist:d };
   });
@@ -1687,6 +1737,126 @@ const ALLY_FORMATION = {
   healer:  { angle: -2.25,         r: 3.0 },
   support: { angle:  2.25,         r: 3.0 }
 };
+function allyOut(a){ return !!(a && (a.down || a.dead)); }
+
+// ---------- 医疗与救援系统 ----------
+let medNoticeTimer = null;
+function showMedNotice(text, tone){
+  const n = $("medNotice"); if(!n) return;
+  n.textContent = text;
+  n.dataset.tone = tone || "";
+  n.style.opacity = 1;
+  clearTimeout(medNoticeTimer);
+  medNoticeTimer = setTimeout(()=>{ n.style.opacity = 0; }, 2300);
+}
+// 绿色 / 红色像素光效：复用枪口火花的粒子池
+function spawnHealBurst(pos, color, count){
+  if(!scene || !sparks) return;
+  const col = color || 0x66ff99;
+  const n = count || 12;
+  for(let i=0;i<n;i++){
+    const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, depthWrite: false });
+    const s = new THREE.Mesh(sparkGeo, mat);
+    s.position.set(pos.x + (Math.random()-0.5)*0.8,
+                   0.5 + Math.random()*1.3,
+                   pos.z + (Math.random()-0.5)*0.8);
+    s.userData.vel = new THREE.Vector3((Math.random()-0.5)*0.9, 1.1 + Math.random()*1.6, (Math.random()-0.5)*0.9);
+    s.userData.life = 0.45 + Math.random()*0.5;
+    s.userData.max = s.userData.life;
+    scene.add(s);
+    sparks.push(s);
+  }
+}
+function healer(){ return allies.find(a=>a.role === "healer"); }
+function canReviveDead(h){
+  return !!(h && !allyOut(h) && h.medkits > 0 && h.reviveCd <= 0 && waveRevives < MEDIC.deadRevivePerWave);
+}
+function setAllyDown(a){
+  if(allyOut(a)) return;
+  a.hp = 0; a.down = true; a.dead = false; a.state = "down"; a.downT = 0;
+  a.rescueT = 0; a.rescueId = null;
+  downCount++;
+  Sound.allyDown();
+  showMedNotice(a.name + " 倒地！需要救援", "bad");
+  spawnHealBurst(a.group.position, 0xff6a6a, 8);
+  a.group.rotation.z = Math.PI/2; a.group.position.y = 0.3;
+}
+function setAllyDead(a){
+  if(a.dead) return;
+  a.dead = true; a.down = false; a.state = "dead"; a.hp = 0;
+  a.rescueT = 0; a.rescueId = null;
+  Sound.allyDead();
+  showMedNotice(a.name + " 阵亡" + (a.role === "healer" ? "（无人能复活她）" : ""), "bad");
+  a.group.rotation.z = Math.PI/2; a.group.position.y = 0.12;
+}
+function reviveAlly(target, by){
+  if(!target || !allyOut(target)) return false;
+  if(target.dead){
+    if(!by || by.role !== "healer" || !canReviveDead(by)) return false;
+    by.medkits--; by.reviveCd = MEDIC.deadReviveCd; waveRevives++;
+    target.hp = Math.max(1, Math.round(target.hpMax * MEDIC.deadReviveHealRatio));
+    showMedNotice(by.name + " 消耗医疗包，" + target.name + " 已复活（" + target.hp + " HP）", "good");
+  } else {
+    target.hp = Math.max(1, Math.round(target.hpMax * MEDIC.downRescueHealRatio));
+    showMedNotice(target.name + " 已被救起（" + target.hp + " HP）", "good");
+  }
+  target.down = false; target.dead = false; target.state = "normal"; target.downT = 0;
+  target.rescueT = 0; target.rescueId = null;
+  target.group.rotation.z = 0; target.group.position.y = 0;
+  rescueCount++;
+  Sound.revive();
+  spawnHealBurst(target.group.position, 0x66ff99, 18);
+  allies.forEach(o=>{ if(o.rescueId === target.id){ o.rescueT = 0; o.rescueId = null; } });
+  if(player.rescueId === target.id){ player.rescueT = 0; player.rescueId = null; }
+  return true;
+}
+function nearestOutAlly(fromPos, kind){
+  let best = null, bd = Infinity;
+  allies.forEach(o=>{
+    if(!allyOut(o)) return;
+    if(kind === "down" && !o.down) return;
+    if(kind === "dead" && !o.dead) return;
+    const d = o.group.position.distanceTo(fromPos);
+    if(d < bd){ bd = d; best = o; }
+  });
+  return best;
+}
+// 主角靠近倒地队友自动读条救援（阵亡只能等阿琳的医疗包）
+function updatePlayerRescue(dt){
+  const hint = $("rescueHint");
+  let target = null, bd = 2.0;
+  allies.forEach(o=>{
+    if(!allyOut(o)) return;
+    const d = o.group.position.distanceTo(player.pos);
+    if(d < bd){ bd = d; target = o; }
+  });
+  if(!target){
+    player.rescueT = 0; player.rescueId = null;
+    if(hint) hint.style.opacity = 0;
+    return;
+  }
+  if(target.dead){
+    if(hint){
+      hint.textContent = target.name + " 已阵亡 · 需要阿琳的医疗包";
+      hint.style.opacity = 1;
+    }
+    player.rescueT = 0; player.rescueId = null;
+    return;
+  }
+  if(player.rescueId !== target.id){ player.rescueId = target.id; player.rescueT = 0; }
+  player.rescueT += dt;
+  const need = MEDIC.downRescueTimePlayer;
+  if(hint){
+    hint.textContent = "正在救援 " + target.name + "… " + Math.min(100, Math.round(player.rescueT / need * 100)) + "%";
+    hint.style.opacity = 1;
+  }
+  if(player.rescueT >= need){
+    reviveAlly(target, null);
+    player.rescueT = 0; player.rescueId = null;
+    if(hint) hint.style.opacity = 0;
+  }
+}
+
 function pickCoverPos(a){
   const f = ALLY_FORMATION[a.role] || { angle: 0, r: 2.8 };
   const ang = player.yaw + f.angle + (Math.random()-0.5)*0.7;
@@ -1714,11 +1884,25 @@ function pickCoverPos(a){
 
 function updateAllies(dt){
   if(player.coverT > 0) player.coverT -= dt;
+
+  // 阿琳复活冷却 + 倒地计时（倒地超时 → 阵亡）
   allies.forEach(a=>{
-    if(a.down) return;
+    if(a.role === "healer" && a.reviveCd > 0) a.reviveCd = Math.max(0, a.reviveCd - dt);
+    if(a.down){
+      a.downT += dt;
+      if(a.downT >= MEDIC.downBleed) setAllyDead(a);
+    }
+  });
+
+  allies.forEach(a=>{
+    // 倒地 / 阵亡：不作战、不自愈、不救人
+    if(allyOut(a)){
+      a.rescueT = 0; a.rescueId = null;
+      return;
+    }
 
     // 被动缓慢自愈（医疗位回复更快）
-    const regen = a.role === "healer" ? 4.0 : 1.5;
+    const regen = a.role === "healer" ? MEDIC.selfRegen : 1.5;
     if(a.hp < a.hpMax) a.hp = Math.min(a.hpMax, a.hp + regen*dt);
 
     // 找最近丧尸
@@ -1730,6 +1914,17 @@ function updateAllies(dt){
 
     const target = new THREE.Vector3();
     const distPlayer = a.group.position.distanceTo(player.pos);
+
+    // 救援任务：阿琳优先救倒地队友，其次复活阵亡（要医疗包+冷却+每波上限）；
+    // 其他队友只救倒地的；阿琳自己倒地/阵亡时由队友或主角来救。
+    let rescueTarget = null;
+    if(a.role === "healer"){
+      rescueTarget = nearestOutAlly(a.group.position, "down");
+      if(!rescueTarget && canReviveDead(a)) rescueTarget = nearestOutAlly(a.group.position, "dead");
+    } else {
+      rescueTarget = nearestOutAlly(a.group.position, "down");
+      if(rescueTarget && rescueTarget.group.position.distanceTo(a.group.position) > 14) rescueTarget = null;
+    }
 
     if(player.coverT > 0){
       // 玩家受击：按角色方位分流靠拢身侧掩护，避免扎堆背后
@@ -1744,7 +1939,7 @@ function updateAllies(dt){
         const ang = player.yaw + f.angle;
         target.set(player.pos.x + Math.cos(ang)*1.8, 0, player.pos.z + Math.sin(ang)*1.8);
         a.group.lookAt(player.pos.x, 0, player.pos.z);
-        const allReady = allies.every(o=>o.down || o.group.position.distanceTo(player.pos) < 2.6);
+        const allReady = allies.every(o=>allyOut(o) || o.rescueId || o.group.position.distanceTo(player.pos) < 2.6);
         if(allReady){ assaultRallyT += dt; if(assaultRallyT > 1.0) assaultPhase = "push"; }
         else assaultRallyT = 0;
       } else {
@@ -1793,11 +1988,32 @@ function updateAllies(dt){
       }
     }
 
+    // 救援覆盖：跑向倒地/阵亡目标，靠近后读条；离开范围进度清零
+    if(rescueTarget){
+      const rt = rescueTarget;
+      const dR = a.group.position.distanceTo(rt.group.position);
+      if(dR > 1.35) target.copy(rt.group.position);
+      else target.copy(a.group.position);
+      a.group.lookAt(rt.group.position.x, 0, rt.group.position.z);
+      if(dR <= MEDIC.rescueRange){
+        if(a.rescueId !== rt.id){ a.rescueId = rt.id; a.rescueT = 0; }
+        a.rescueT += dt;
+        const need = rt.dead ? MEDIC.deadReviveTime
+          : (a.role === "healer" ? MEDIC.downRescueTimeHealer : MEDIC.downRescueTimeAlly);
+        if(a.rescueT >= need && !reviveAlly(rt, a)){ a.rescueT = 0; a.rescueId = null; }
+      } else {
+        a.rescueT = 0; a.rescueId = null;
+      }
+    } else {
+      a.rescueT = 0; a.rescueId = null;
+    }
+
     // 朝目标移动（避障绕行；漫游慢走、回追稍快）
     const dist = target.clone().sub(a.group.position).length();
     if(dist > 0.4){
       let sp;
-      if(allyOrder === "idle") sp = 2.2;
+      if(rescueTarget) sp = 4.2;
+      else if(allyOrder === "idle") sp = 2.2;
       else if(allyOrder === "assault"){
         if(assaultPhase === "rally") sp = distPlayer > 7 ? 4.2 : 3.4; // 集结归队
         else sp = distPlayer > 14 ? 3.6 : 3.8;                     // 先锋前冲，掉队过远才补位
@@ -1815,18 +2031,31 @@ function updateAllies(dt){
     }
     a.group.position.y = 0;
 
-    // 医疗位：周期给最残血的存活队友丢血包
+    // 医疗位：周期给血量比例最低的队友（包括秦野）回血 / 丢血包
     if(a.role === "healer"){
       a.healCd -= dt;
       if(a.healCd <= 0){
-        let hurt = null, ratio = 1;
+        a.healCd = MEDIC.healInterval;
+        let hurt = null, hurtRatio = MEDIC.healRatio;
+        // 玩家（秦野）
+        const pr = player.hp / 100;
+        if(pr < hurtRatio){ hurtRatio = pr; hurt = player; }
         allies.forEach(o=>{
-          if(o === a || o.down) return;
-          const r = o.hp/o.hpMax;
-          if(r < ratio){ ratio = r; hurt = o; }
+          if(o === a || allyOut(o)) return;
+          const r = o.hp / o.hpMax;
+          if(r < hurtRatio){ hurtRatio = r; hurt = o; }
         });
-        if(hurt && ratio < 0.95) hurt.hp = Math.min(hurt.hpMax, hurt.hp + 12);
-        a.healCd = 2.5;
+        if(hurt){
+          const maxHp = hurt === player ? 100 : hurt.hpMax;
+          const amount = Math.min(MEDIC.healAmount, maxHp - hurt.hp);
+          if(amount > 0){
+            hurt.hp = Math.min(maxHp, hurt.hp + MEDIC.healAmount);
+            const pos = hurt === player ? player.pos : hurt.group.position;
+            spawnHealBurst(pos, 0x66ff99, 12);
+            Sound.heal();
+            showMedNotice("阿琳 → " + (hurt === player ? "秦野" : hurt.name) + " 回血 +" + Math.round(amount) + " HP", "good");
+          }
+        }
       }
     }
 
@@ -1843,10 +2072,10 @@ function updateAllies(dt){
   const MIN_SEP = 1.05;
   for(let i=0;i<allies.length;i++){
     const A = allies[i];
-    if(A.down) continue;
+    if(allyOut(A)) continue;
     for(let j=i+1;j<allies.length;j++){
       const B = allies[j];
-      if(B.down) continue;
+      if(allyOut(B)) continue;
       const dx = B.group.position.x - A.group.position.x;
       const dz = B.group.position.z - A.group.position.z;
       const d = Math.hypot(dx, dz);
@@ -1879,17 +2108,21 @@ function hurtPlayer(d){
   if(player.hp <= 0){ player.hp = 0; endGame(); }
 }
 function hurtAlly(a, d){
+  if(!a || allyOut(a)) return;
   a.hp -= d;
-  if(a.hp <= 0){ a.hp = 0;
-    if(!a.down){ downCount++; Sound.allyDown(); }
-    a.down = true;
-    a.group.rotation.z = Math.PI/2; a.group.position.y = 0.3;
-  }
+  if(a.hp <= 0) setAllyDown(a);
 }
 
 // ---------- 波次 ----------
 function startWave(n){
   wave = n;
+  waveRevives = 0;   // 每波重置「复活阵亡队友」次数上限
+  const h = healer();
+  if(h){
+    h.healCd = 0;
+    // 过一波补一个医疗包，最多 5 个；冷却不重置
+    if(n > 1) h.medkits = Math.min(MEDIC.maxKits, h.medkits + MEDIC.kitsPerWave);
+  }
   // 4 人火力，怪物数量提升约 25%，避免过于简单
   spawnQueue = Math.round((4 + n*2) * 1.25);
   betweenWaves = 0; spawnTimer = 0; waveCleared = false;
@@ -1944,14 +2177,36 @@ function updateHUD(){
   };
   setState("hpfill", "hptext", player.hp, 100, false);
   const leadAva = $("hpAva"); if(leadAva) leadAva.style.background = squadById("leader").color;
+  const leadSt = $("leadst"); if(leadSt) leadSt.textContent = "正常";
   const fillIds = ["mate1fill","mate2fill","mate3fill"];
   const numIds   = ["mate1hp","mate2hp","mate3hp"];
   const avaIds   = ["mate1ava","mate2ava","mate3ava"];
+  const stIds    = ["mate1st","mate2st","mate3st"];
   allies.forEach((a,i)=>{
-    setState(fillIds[i], numIds[i], a.hp, a.hpMax, a.down);
+    setState(fillIds[i], numIds[i], a.hp, a.hpMax, allyOut(a));
     const ava = $(avaIds[i]);
     if(ava){ const cfg = squadById(a.id); if(cfg) ava.style.background = cfg.color; }
+    const st = $(stIds[i]);
+    if(st){
+      const reviving = allies.some(o=>o.rescueId === a.id && o.rescueT > 0)
+        || (player.rescueId === a.id && player.rescueT > 0);
+      const label = reviving ? "复活中" : a.dead ? "阵亡" : a.down ? "倒地" : "正常";
+      st.textContent = label;
+      st.className = "hp-state " + (label === "正常" ? "st-normal" : label === "倒地" ? "st-down" : label === "阵亡" ? "st-dead" : "st-reviving");
+    }
   });
+  const h = healer();
+  const medInfo = $("medInfo");
+  if(medInfo && h){
+    if(allyOut(h)){
+      medInfo.textContent = h.dead ? "阿琳已阵亡 · 无法复活队友" : "阿琳倒地 · 等待救援";
+    } else {
+      const cds = h.reviveCd > 0 ? "复活冷却 " + Math.ceil(h.reviveCd) + "s"
+        : (waveRevives >= MEDIC.deadRevivePerWave ? "本波复活已满"
+        : (h.medkits > 0 ? "复活就绪" : "医疗包耗尽"));
+      medInfo.textContent = "阿琳 · 医疗包 ×" + h.medkits + " · " + cds;
+    }
+  }
   $("wave").textContent = wave;
   $("kills").textContent = kills;
   $("remain").textContent = zombies.length + spawnQueue;
@@ -2041,7 +2296,7 @@ function bindInput(){
 
   if(IS_TOUCH){
     document.querySelector(".keys").innerHTML =
-      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 跳跃 / 装填 / 手电 / 指令<br>指令可让队友紧急集合（绕开障碍到四周）或全队进攻（先集合，队友在前冲锋、你殿后跟随）；丧尸近身会攻击你和队友，队友倒地后不再作战。";
+      "左侧摇杆 — 移动　·　右侧滑动 — 视角　·　右下按钮 — 射击 / 跳跃 / 装填 / 手电 / 指令<br>指令可让队友紧急集合（绕开障碍到四周）或全队进攻（先集合，队友在前冲锋、你殿后跟随）；丧尸近身会攻击你和队友，队友倒地后不再作战；阿琳会优先救人和复活，靠近倒地队友可协助救起。";
   }
 }
 
@@ -2192,6 +2447,7 @@ function animate(){
     if(fireHeld) playerShoot();   // 按住连发，射速间隔由 playerShoot 内部 fireRate 控制
     updateZombies(dt);
     updateAllies(dt);
+    updatePlayerRescue(dt);
     updateWaves(dt);
     checkSafehouse();
     if(ammo.reloading && performance.now()/1000 >= ammo.reloadEnd){
@@ -2259,6 +2515,16 @@ function init(){
 }
 
 init();
+// 测试钩子：不影响游戏逻辑，供自动化验证使用
+window.__L4D_TEST__ = {
+  allies, player, MEDIC,
+  hurtAlly, updateAllies, updatePlayerRescue, updateHUD,
+  setAllyDown, setAllyDead, reviveAlly, canReviveDead, healer, allyOut, nearestAliveTarget,
+  startWave, startChapter,
+  get waveRevives(){ return waveRevives; },
+  get rescueCount(){ return rescueCount; },
+  get downCount(){ return downCount; }
+};
 })();
 </script>
 </body>
