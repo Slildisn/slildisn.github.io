@@ -10,7 +10,7 @@
 <meta property="og:title" content="王纳 · CYRENE">
 <meta property="og:description" content="你点开的那一刻，故事才算开始。">
 <meta property="og:image" content="assets/84467c43af.webp">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23ffc2dd'/%3E%3Cstop offset='1' stop-color='%239b7bff'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='32' cy='32' r='30' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232be585'/%3E%3Cstop offset='1' stop-color='%234a9eff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%23080f14'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='url(%23g)' stroke-width='9' stroke-linecap='round' stroke-dasharray='85 34' transform='rotate(-52 32 32)'/%3E%3Ccircle cx='45' cy='19' r='4' fill='%23ffffff'/%3E%3C/svg%3E">
 <style>
 /* ============================================================
    王纳 · CYRENE —— 手写样式，无框架
@@ -70,8 +70,27 @@ b{color:var(--fg)}
 }
 .nav.solid{border-bottom-color:var(--line);background:rgba(11,10,18,.82)}
 .nav-mark{
-  font-size:.78rem;letter-spacing:.42em;font-weight:600;
-  color:var(--rose);text-indent:.42em;
+  display:inline-flex;align-items:center;gap:10px;
+  text-decoration:none;color:inherit;
+  transition:filter .25s;
+}
+.nav-mark:hover,.nav-mark:focus-visible{color:inherit;filter:drop-shadow(0 0 7px rgba(43,229,133,.45))}
+.nav-logo{width:27px;height:27px;flex:none;display:block}
+.nav-brand{
+  font-size:.86rem;font-weight:700;letter-spacing:.14em;
+  color:#ffffff;white-space:nowrap;
+}
+.nav-brand b{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.7rem;font-weight:600;letter-spacing:.16em;
+  background:linear-gradient(90deg,#2be585,#4a9eff);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+@media (max-width:520px){
+  .nav-logo{width:23px;height:23px}
+  .nav-brand{font-size:.78rem;letter-spacing:.08em}
+  .nav-brand b{display:none}
 }
 .nav nav{display:flex;gap:clamp(14px,2.6vw,26px);font-size:.82rem;color:var(--dim)}
 .nav nav a{border:0;transition:color .2s}
@@ -3316,7 +3335,14 @@ body{padding-bottom:0}
 <canvas id="stars" aria-hidden="true"></canvas>
 
 <header class="nav">
-  <span class="nav-mark">CYRENE</span>
+  <a class="nav-mark" href="#top" aria-label="王纳 · CYRENE 返回首页">
+    <svg class="nav-logo" viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="navLG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2be585"/><stop offset="1" stop-color="#4a9eff"/></linearGradient></defs>
+      <circle cx="20" cy="20" r="13" fill="none" stroke="url(#navLG)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="58 24" transform="rotate(-52 20 20)"/>
+      <circle cx="30" cy="11" r="2.6" fill="#ffffff"/>
+    </svg>
+    <span class="nav-brand">王纳 <b>CYRENE</b></span>
+  </a>
   <nav>
     <a href="#game" data-open="game">小游戏</a>
     <a href="game.html">大乱斗</a>
