@@ -3166,6 +3166,81 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){
   .hero-games .hero-play{transition:none}
 }
+
+/* ============================================================
+   排版重做：路口区 + 页脚版权
+   ============================================================ */
+body{padding-bottom:0}
+.crossroad{
+  max-width:1060px;
+  padding:clamp(46px,8vw,80px) clamp(20px,4vw,44px) 10px;
+}
+.crossroad-head{margin:0 auto 26px;max-width:38em}
+.crossroad h2{font-size:clamp(1.55rem,4.6vw,2.15rem);margin-bottom:8px}
+.crossroad .sec-sub{font-size:.84rem}
+
+.roads{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  grid-auto-rows:auto;
+  align-items:stretch;
+}
+.road{
+  height:auto;
+  padding:20px;
+  border-radius:20px;
+  gap:10px;
+  overflow:hidden;
+}
+.road-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-bottom:2px;
+}
+.road-no{
+  padding:3px 9px;
+  border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--rose) 32%,transparent);
+  background:color-mix(in srgb,var(--rose) 8%,transparent);
+  font:600 .64rem/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.12em;
+  color:var(--rose);
+  opacity:1;
+}
+.road-tag{
+  font-size:.64rem;letter-spacing:.12em;color:var(--dim);
+  white-space:nowrap;
+}
+.road h3{font-size:1.1rem;letter-spacing:.03em}
+.road p{flex:1;font-size:.82rem;line-height:1.75}
+.road-go{
+  align-self:flex-start;
+  margin-top:8px;
+  padding:9px 18px;
+  font-size:.79rem;
+}
+
+.foot-copy{
+  margin:26px auto 0;
+  max-width:640px;
+  font:500 .56rem/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;
+  letter-spacing:.05em;
+  color:rgba(220,200,255,.52);
+  text-shadow:0 0 8px rgba(169,139,255,.32);
+}
+
+@media (max-width:760px){
+  .crossroad{padding-top:44px;padding-bottom:8px}
+  .crossroad-head{margin-bottom:18px}
+  .crossroad h2{font-size:1.45rem}
+  .crossroad .sec-sub{font-size:.78rem;line-height:1.7}
+  .roads{grid-template-columns:1fr;gap:10px}
+  .road{padding:15px 16px;border-radius:18px;gap:7px}
+  .road h3{font-size:1rem}
+  .road p{flex:none;font-size:.78rem;line-height:1.7}
+  .road-go{margin-top:5px;padding:8px 15px;font-size:.76rem}
+  .foot-copy{margin-top:22px;font-size:.5rem;padding:0 16px}
+}
 </style>
 </head>
 <body>
@@ -3242,7 +3317,6 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
 
 
 <div class="progress" id="progress" aria-hidden="true"></div>
-<div id="official-copyright">© 2024 CYRENE Studio. Designed &amp; Directed by CYRENE. All Rights Reserved.</div>
 <canvas id="stars" aria-hidden="true"></canvas>
 
 <header class="nav">
@@ -3359,19 +3433,19 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
     </div>
     <div class="roads">
       <article class="road hot">
-        <span class="road-no">01</span>
+        <div class="road-top"><span class="road-no">01</span><span class="road-tag">主打 · 回合制地牢</span></div>
         <h3>铁墓大乱斗</h3>
         <p>从灭霸开始。回合制地牢，十一个人各有各的打法；找到发光的光门往下走，每五层一座铁墓守着门——能走多深看你自己。</p>
         <a class="road-go" href="game.html">走这条路 <span aria-hidden="true">→</span></a>
       </article>
       <article class="road">
-        <span class="road-no">02</span>
+        <div class="road-top"><span class="road-no">02</span><span class="road-tag">互动 · 接住记忆</span></div>
         <h3>守夜 · 记忆回廊</h3>
         <p>接着落下来的记忆，躲开黑色的碎片。手比脑子快一点就行。</p>
         <button type="button" class="road-go" data-open="game">进去看看 <span aria-hidden="true">→</span></button>
       </article>
       <article class="road">
-        <span class="road-no">03</span>
+        <div class="road-top"><span class="road-no">03</span><span class="road-tag">对话 · 九个角色</span></div>
         <h3>窗户型号</h3>
         <p>和九个人里随便哪位聊两句，说错话也不会被赶走。</p>
         <button type="button" class="road-go" data-open="chat">推门进去 <span aria-hidden="true">→</span></button>
@@ -3487,8 +3561,7 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
 <footer class="foot">
   <p class="foot-line">王纳 · CYRENE</p>
   <p class="dim">你点开的那一刻，故事才算开始。</p>
-
-
+  <p class="foot-copy">© 2024 CYRENE Studio. Designed &amp; Directed by CYRENE. All Rights Reserved.</p>
 </footer>
 
 
