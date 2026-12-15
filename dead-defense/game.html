@@ -350,7 +350,7 @@
     <button id="btnJump" class="touchbtn">跳跃</button>
     <button id="btnOrder" class="touchbtn orderbtn">指令</button>
     <div id="orderMenu">
-      <button id="orderFollow" class="order-opt on">紧急集合</button>
+      <button id="orderFollow" class="order-opt">紧急集合</button>
       <button id="orderAssault" class="order-opt">全队进攻</button>
       <button id="orderCancel" class="order-opt cancel">取消指令</button>
     </div>
@@ -591,7 +591,7 @@ let waveCleared = false;   // 当前波次是否已肃清（用于绿光提示�
 const ammo = { mag: 30, magSize: 30, reloading: false, reloadEnd: 0, lastShot: 0, fireRate: 0.16 };
 let fireHeld = false;   // 射击键是否按住（长按连发）
 let hackBuff = 0;      // 小凯黑入：全队射击冷却加快的剩余秒数
-let allyOrder = "follow";  // 队友指令：follow 集合 / assault 进攻 / idle 待命
+let allyOrder = "idle";    // 队友指令：follow 集合 / assault 进攻 / idle 待命（开局默认无指令）
 let assaultPhase = "rally"; // 进攻阶段：rally 先集合归队 / push 全队一起推进
 let assaultRallyT = 0;      // 全队就位持续时间（秒）
 let waveRevives = 0;        // 阿琳本波复活阵亡队友次数（每波重置）
@@ -888,10 +888,10 @@ function resetChapterState(){
     const off = (homeOff[a.role] || new THREE.Vector3(0, 0, 0.4)).clone();
     a.group.position.copy(off.applyAxisAngle(UP, player.yaw));
   });
-  allyOrder = "follow";
+  allyOrder = "idle";   // 开局默认不开启紧急集合，队友自由行动，等玩家下令
   assaultPhase = "rally"; assaultRallyT = 0;
   const fEl = $("orderFollow"), aEl = $("orderAssault"), boEl = $("btnOrder"), mEl = $("orderMenu");
-  if(fEl) fEl.classList.add("on"); if(aEl) aEl.classList.remove("on");
+  if(fEl) fEl.classList.remove("on"); if(aEl) aEl.classList.remove("on");
   if(boEl) boEl.textContent = "指令"; if(mEl) mEl.classList.remove("open");
 }
 function startChapter(idx){
@@ -2521,6 +2521,7 @@ window.__L4D_TEST__ = {
   hurtAlly, updateAllies, updatePlayerRescue, updateHUD,
   setAllyDown, setAllyDead, reviveAlly, canReviveDead, healer, allyOut, nearestAliveTarget,
   startWave, startChapter,
+  get allyOrder(){ return allyOrder; },
   get waveRevives(){ return waveRevives; },
   get rescueCount(){ return rescueCount; },
   get downCount(){ return downCount; }
