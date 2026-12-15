@@ -2994,6 +2994,29 @@ body .road-go:focus-visible{outline:1px solid var(--rose);outline-offset:3px}
 @media (max-width:340px){
   .hero-games{grid-template-columns:1fr}
 }
+
+/* ---------- 首屏下方图标：网格布局 ---------- */
+.hero-links{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  width:100%;
+  max-width:960px;
+  margin-top:18px;
+  align-items:stretch;
+}
+.hero-links > *{
+  margin:0 !important;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  width:100%;min-width:0;
+  padding:9px 10px;
+  border-radius:12px;
+  font-size:.74rem;line-height:1.4;text-align:center;white-space:normal;
+}
+@media (max-width:720px){
+  .hero-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .hero-links > *{font-size:.7rem;padding:9px 8px}
+}
 </style>
 </head>
 <body>
