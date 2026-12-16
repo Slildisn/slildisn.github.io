@@ -32,6 +32,20 @@
     border-bottom: 1px solid rgba(255, 224, 168, 0.9);
     box-shadow: 0 6px 16px -14px rgba(122, 86, 44, 0.7);
   }
+  .hud-home {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+    padding: 6px 9px; border-radius: 999px; text-decoration: none;
+    font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap;
+    color: #7b4a1e; background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(179, 122, 52, .38);
+    box-shadow: 0 2px 6px -4px rgba(122, 86, 44, .6);
+    touch-action: manipulation;
+  }
+  .hud-home:active { transform: translateY(1px); background: #fff6e2; }
+  @media (max-width: 620px) {
+    .hud-home { padding: 6px 7px; font-size: 10px; }
+    .hud-home .home-long { display: none; }
+  }
   .hud-title {
     margin: 0; font-size: clamp(16px, 2.6vw, 26px); line-height: 1.1;
     color: #5c4326; letter-spacing: 0.04em; font-weight: 800;
@@ -426,6 +440,7 @@ body .bgm-orb{--theme-color:#ffcf5c;--theme-color-2:#8fd6b4;--glow-color:#ffcf5c
 <body>
 
 <div id="hud">
+  <a class="hud-home" href="https://slildisn.github.io/" aria-label="返回 CYRENE 主站" title="返回 CYRENE 主站">← <span class="home-long">CYRENE </span>主站</a>
   <h1 class="hud-title">母鸡大战公鸡</h1>
   <div class="hud-mid">
     <div class="hud-prep" id="prep-line" hidden>安全准备 15s</div>
