@@ -3421,6 +3421,131 @@ body.egg-open{ overflow:hidden; }
   .egg-card,.logo-egg{ animation-duration:.01s !important; }
 }
 </style>
+<style id="dino-egg-style">
+/* ---------- 名字彩蛋二：小恐龙 ---------- */
+.hero-title{
+  cursor:pointer;
+  user-select:none; -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+  transform-origin:50% 50%;
+  transition:filter .3s ease;
+}
+.hero-title.egg-charge{ animation:dinoNamePulse .32s ease; }
+.hero-title.name-egg-found .han{ animation:dinoNameGlow 4.8s ease-in-out infinite; }
+@keyframes dinoNamePulse{
+  0%{ transform:scale(1); filter:drop-shadow(0 0 0 rgba(43,229,133,0)); }
+  45%{ transform:scale(1.035); filter:drop-shadow(0 0 14px rgba(43,229,133,.55)) drop-shadow(0 0 26px rgba(74,158,255,.4)); }
+  100%{ transform:scale(1); filter:drop-shadow(0 0 0 rgba(43,229,133,0)); }
+}
+@keyframes dinoNameGlow{
+  0%,100%{ text-shadow:0 0 0 rgba(43,229,133,0); }
+  50%{ text-shadow:0 0 18px rgba(74,158,255,.45), 0 0 36px rgba(43,229,133,.25); }
+}
+
+.dino-egg{
+  position:fixed; inset:0; z-index:122;
+  display:flex; align-items:center; justify-content:center;
+  padding:clamp(12px,3vw,32px);
+  overflow:auto;
+  background:
+    radial-gradient(900px 560px at 50% 34%, rgba(74,158,255,.20), transparent 64%),
+    radial-gradient(700px 480px at 82% 82%, rgba(43,229,133,.14), transparent 62%),
+    rgba(5,14,25,.93);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  animation:eggVeilIn .4s ease both;
+}
+.dino-egg[hidden]{ display:none; }
+.dino-egg.egg-closing{ animation:eggVeilOut .3s ease both; }
+.dino-egg.egg-closing .dino-wrap{ animation:eggCardOut .28s ease both; }
+.dino-wrap{
+  position:relative; width:min(760px,100%);
+  padding:clamp(18px,3vw,30px) clamp(16px,3vw,34px) clamp(18px,2.8vw,24px);
+  border-radius:26px;
+  border:1px solid rgba(125,211,252,.28);
+  background:linear-gradient(160deg,rgba(12,30,48,.92),rgba(6,16,28,.96));
+  box-shadow:0 30px 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 70px rgba(74,158,255,.06);
+  text-align:center;
+  animation:eggCardIn .6s cubic-bezier(.18,.86,.28,1.06) both;
+}
+.dino-kicker{
+  margin:0 0 10px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.64rem; letter-spacing:.32em; text-transform:uppercase;
+  color:#7dd3fc;
+}
+.dino-kicker b{ color:#2be585; font-weight:600; }
+.dino-wrap h2{
+  margin:0 0 8px;
+  font-size:clamp(1.22rem,2.9vw,1.7rem);
+  letter-spacing:.05em; line-height:1.5; color:#ffffff;
+  text-shadow:0 0 22px rgba(125,211,252,.25);
+}
+.dino-sub{
+  margin:0 auto 14px; max-width:34em;
+  font-size:.78rem; line-height:1.8; color:var(--dim);
+}
+.dino-stage{
+  position:relative; border-radius:16px; overflow:hidden;
+  border:1px solid rgba(125,211,252,.2);
+  background:radial-gradient(120% 140% at 50% 0%, #0d2439 0%, #08192b 55%, #06131f 100%);
+  box-shadow:inset 0 0 40px rgba(0,0,0,.35);
+}
+#dinoCanvas{
+  display:block; width:100%; height:auto; aspect-ratio:720/260;
+  touch-action:none; cursor:pointer; outline:none;
+  image-rendering:pixelated;
+}
+.dino-hud{
+  position:absolute; left:14px; right:14px; top:12px;
+  display:flex; justify-content:space-between;
+  pointer-events:none;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.68rem; letter-spacing:.14em; color:rgba(186,230,253,.8);
+}
+.dino-hud b{ color:#5ff0b0; font-weight:600; margin-left:4px; }
+.dino-tip{
+  position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+  padding:4px 12px; border-radius:999px;
+  background:rgba(6,18,31,.72); border:1px solid rgba(125,211,252,.18);
+  font-size:.68rem; letter-spacing:.06em; color:rgba(214,236,255,.86);
+  white-space:nowrap; pointer-events:none;
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+}
+.dino-actions{ display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:16px; }
+.dino-btn{
+  appearance:none; cursor:pointer;
+  padding:11px 22px; border-radius:999px;
+  font:inherit; font-size:.8rem; font-weight:600; letter-spacing:.06em;
+  color:#cfe9ff;
+  background:rgba(125,211,252,.08);
+  border:1px solid rgba(125,211,252,.32);
+  transition:transform .2s ease, background .2s ease, border-color .2s ease;
+}
+.dino-btn:hover,.dino-btn:focus-visible{
+  background:rgba(125,211,252,.16);
+  border-color:rgba(125,211,252,.55);
+  transform:translateY(-1px);
+  outline:none;
+}
+.dino-btn:active{ transform:translateY(0) scale(.98); }
+.dino-sign{
+  margin:12px 0 0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.62rem; letter-spacing:.2em; color:rgba(147,178,201,.55);
+}
+@media (max-width:520px){
+  .dino-wrap{ padding:18px 14px 16px; border-radius:22px; }
+  .dino-sub{ font-size:.74rem; margin-bottom:10px; }
+  .dino-hud{ top:8px; left:10px; right:10px; font-size:.6rem; }
+  .dino-tip{ bottom:6px; font-size:.58rem; padding:3px 9px; }
+  .dino-sign{ margin-top:8px; font-size:.56rem; }
+  .dino-actions{ margin-top:12px; gap:8px; }
+  .dino-actions .egg-close{ padding:10px 20px; font-size:.78rem; }
+}
+@media (prefers-reduced-motion:reduce){
+  .dino-egg,.dino-wrap,.hero-title.egg-charge,.hero-title.name-egg-found .han{ animation:none !important; }
+}
+</style>
 </head>
 <body>
 <div class="boot" id="boot" aria-hidden="true">
@@ -3511,6 +3636,25 @@ body.egg-open{ overflow:hidden; }
     <p class="egg-sub" id="eggSub">你连点了 7 下左上角的光环——它听见了，<br>并把这句话送给你。</p>
     <p class="egg-sign">CYRENE HALO LINK · ESTABLISHED</p>
     <button type="button" class="egg-close" id="eggClose">收下这份相遇 ✦</button>
+  </div>
+</div>
+
+<!-- 名字彩蛋（连续点击主页大标题 10 次）：断网小恐龙 -->
+<div class="dino-egg" id="dinoEgg" hidden role="dialog" aria-modal="true" aria-labelledby="dinoTitle" aria-describedby="dinoSub">
+  <div class="dino-wrap">
+    <p class="dino-kicker">✦ <b>SECRET FOUND 02</b> · 断网小恐龙</p>
+    <h2 id="dinoTitle">和那只小恐龙，跑一段吧。</h2>
+    <p class="dino-sub" id="dinoSub">王纳的名字被你连点了 10 下，它从断网页里跑出来了。</p>
+    <div class="dino-stage">
+      <canvas id="dinoCanvas" width="720" height="260" tabindex="0" aria-label="小恐龙跑酷小游戏，点击画面或按空格跳跃"></canvas>
+      <div class="dino-hud"><span>得分 <b id="dinoScore">0</b></span><span>最高 <b id="dinoBest">0</b></span></div>
+      <div class="dino-tip" id="dinoTip">点击画面 / 空格 / ↑ 跳跃</div>
+    </div>
+    <div class="dino-actions">
+      <button type="button" class="dino-btn" id="dinoRestart">重新开始</button>
+      <button type="button" class="egg-close" id="dinoClose">回到首页</button>
+    </div>
+    <p class="dino-sign">CYRENE · OFFLINE MODE ACTIVATED</p>
   </div>
 </div>
 
@@ -6269,6 +6413,319 @@ body.egg-open{ overflow:hidden; }
   })
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && !egg.hidden) closeEgg()
+  })
+})()
+</script>
+<script>
+/* ---------- 名字彩蛋二：连点主页大标题 10 次，唤醒断网小恐龙 ---------- */
+(function () {
+  var title = document.querySelector('.hero-title')
+  var overlay = document.getElementById('dinoEgg')
+  var canvas = document.getElementById('dinoCanvas')
+  var scoreEl = document.getElementById('dinoScore')
+  var bestEl = document.getElementById('dinoBest')
+  var tipEl = document.getElementById('dinoTip')
+  var restartBtn = document.getElementById('dinoRestart')
+  var closeBtn = document.getElementById('dinoClose')
+  if (!title || !overlay || !canvas || !canvas.getContext) return
+
+  var ctx = canvas.getContext('2d')
+  var W = 720, H = 260, GROUND = 204
+  var BEST_KEY = 'cyrene_dino_best'
+  var FOUND_KEY = 'cyrene_name_egg'
+  var DINO_W = 44, DINO_H = 46
+
+  var dino = { x: 88, y: GROUND - DINO_H, vy: 0, onGround: true, legT: 0 }
+  var S = {
+    running: false, over: false, speed: 330, score: 0, best: 0,
+    obs: [], spawnGap: 200, t: 0, last: 0, raf: 0, shown: -1
+  }
+
+  try {
+    S.best = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0
+    if (localStorage.getItem(FOUND_KEY) === '1') title.classList.add('name-egg-found')
+  } catch (e) {}
+  bestEl.textContent = S.best
+
+  // 轻量 8-bit 音效
+  var actx = null
+  function tone(freq, dur, type, vol) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext
+      if (!AC) return
+      if (!actx) actx = new AC()
+      if (actx.state === 'suspended') actx.resume().catch(function () {})
+      var osc = actx.createOscillator()
+      var g = actx.createGain()
+      var t = actx.currentTime + 0.01
+      osc.type = type || 'square'
+      osc.frequency.setValueAtTime(freq, t)
+      g.gain.setValueAtTime(0.0001, t)
+      g.gain.exponentialRampToValueAtTime(vol || 0.045, t + 0.01)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+      osc.connect(g); g.connect(actx.destination)
+      osc.start(t); osc.stop(t + dur + 0.03)
+    } catch (e) {}
+  }
+
+  function reset() {
+    S.running = true; S.over = false
+    S.speed = 330; S.score = 0; S.obs = []; S.spawnGap = 330 * 0.92; S.t = 0; S.shown = -1
+    dino.y = GROUND - DINO_H; dino.vy = 0; dino.onGround = true; dino.legT = 0
+    scoreEl.textContent = '0'
+    tipEl.textContent = '点击画面 / 空格 / ↑ 跳跃'
+  }
+
+  function jump() {
+    if (S.over) {
+      reset()
+      tone(540, 0.08, 'square', 0.045)
+      return
+    }
+    if (!S.running) return
+    if (dino.onGround) {
+      dino.vy = -760
+      dino.onGround = false
+      tone(660, 0.07, 'square', 0.04)
+    }
+  }
+
+  function spawnObstacle() {
+    var r = Math.random()
+    var o
+    if (r < 0.52) o = { x: W + 30, w: 18, h: 34 }
+    else if (r < 0.80) o = { x: W + 30, w: 22, h: 50 }
+    else o = { x: W + 30, w: 34, h: 38 }
+    S.obs.push(o)
+  }
+
+  function endGame() {
+    S.over = true; S.running = false
+    var sc = Math.floor(S.score)
+    if (sc > S.best) {
+      S.best = sc
+      bestEl.textContent = S.best
+      try { localStorage.setItem(BEST_KEY, String(S.best)) } catch (e) {}
+    }
+    tipEl.textContent = '撞到了！点击画面 / 空格 再来一次'
+    tone(240, 0.16, 'sawtooth', 0.05)
+    setTimeout(function () { tone(170, 0.22, 'sawtooth', 0.04) }, 120)
+  }
+
+  function drawDino() {
+    var x = Math.round(dino.x), y = Math.round(dino.y)
+    var main = '#7dffc4', light = '#c9ffe8', dark = '#06131f'
+    ctx.fillStyle = main
+    // 尾巴
+    ctx.fillRect(x - 22, y + 20, 16, 8)
+    ctx.fillRect(x - 28, y + 14, 10, 8)
+    // 身体
+    ctx.fillRect(x, y + 12, 26, 24)
+    // 肚子高光
+    ctx.fillStyle = light
+    ctx.fillRect(x + 4, y + 28, 15, 4)
+    // 头 + 吻部
+    ctx.fillStyle = main
+    ctx.fillRect(x + 14, y, 24, 18)
+    ctx.fillRect(x + 34, y + 6, 8, 7)
+    ctx.fillStyle = light
+    ctx.fillRect(x + 16, y + 2, 8, 3)
+    // 眼睛
+    ctx.fillStyle = dark
+    ctx.fillRect(x + 30, y + 6, 4, 4)
+    // 小手
+    ctx.fillStyle = main
+    ctx.fillRect(x + 22, y + 23, 8, 4)
+    ctx.fillRect(x + 27, y + 25, 4, 6)
+    // 腿（跑动交替抬起）
+    var swing = Math.sin(dino.legT * 16)
+    var aH = (dino.onGround && swing > 0) ? 7 : 10
+    var bH = (dino.onGround && swing <= 0) ? 7 : 10
+    ctx.fillRect(x + 4, y + 36, 7, aH)
+    ctx.fillRect(x + 15, y + 36, 7, bH)
+    ctx.fillRect(x + 2, y + 36 + aH - 2, 9, 2)
+    ctx.fillRect(x + 15, y + 36 + bH - 2, 9, 2)
+  }
+
+  function drawCactus(o) {
+    var base = GROUND, x = Math.round(o.x)
+    ctx.fillStyle = '#57d3ff'
+    if (o.h >= 48) {
+      ctx.fillRect(x + 6, base - o.h, 10, o.h)
+      ctx.fillRect(x, base - o.h + 18, 6, 4); ctx.fillRect(x, base - o.h + 18, 4, 12)
+      ctx.fillRect(x + 16, base - o.h + 26, 6, 4); ctx.fillRect(x + 18, base - o.h + 26, 4, 16)
+    } else if (o.w >= 30) {
+      ctx.fillRect(x + 2, base - o.h, 8, o.h)
+      ctx.fillRect(x + 16, base - o.h + 4, 8, o.h - 4)
+      ctx.fillRect(x + 22, base - o.h + 16, 6, 4); ctx.fillRect(x + 24, base - o.h + 16, 4, 12)
+    } else {
+      ctx.fillRect(x + 4, base - o.h, 9, o.h)
+      ctx.fillRect(x, base - o.h + 12, 5, 4); ctx.fillRect(x, base - o.h + 12, 4, 10)
+      ctx.fillRect(x + 13, base - o.h + 16, 5, 4); ctx.fillRect(x + 14, base - o.h + 16, 4, 10)
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H)
+    // 星空
+    for (var i = 0; i < 16; i++) {
+      var sx = (i * 97 + 43) % W, sy = (i * 53 + 17) % 120
+      var tw = 0.12 + 0.1 * Math.sin(S.t * 2 + i * 1.7)
+      ctx.fillStyle = 'rgba(190,230,255,' + tw.toFixed(2) + ')'
+      ctx.fillRect(sx, sy, 2, 2)
+    }
+    // 远景云
+    ctx.fillStyle = 'rgba(125,211,252,.10)'
+    for (var c = 0; c < 3; c++) {
+      var cx = (c * 280 - S.t * 16) % (W + 200)
+      if (cx < -100) cx += W + 200
+      ctx.fillRect(cx, 46 + c * 26, 60, 4)
+      ctx.fillRect(cx + 12, 42 + c * 26, 34, 4)
+    }
+    // 地面
+    ctx.fillStyle = 'rgba(147,178,201,.55)'
+    ctx.fillRect(0, GROUND, W, 2)
+    ctx.fillStyle = 'rgba(147,178,201,.26)'
+    var off = (S.t * S.speed) % 80
+    for (var k = 0; k < 12; k++) {
+      var gx = k * 80 - off
+      ctx.fillRect(gx, GROUND + 10, 18, 2)
+      ctx.fillRect(gx + 36, GROUND + 20, 6, 2)
+    }
+    // 恐龙影子
+    ctx.fillStyle = 'rgba(0,0,0,.22)'
+    ctx.fillRect(dino.x - 2, GROUND + 3, 48, 3)
+    for (var j = 0; j < S.obs.length; j++) drawCactus(S.obs[j])
+    drawDino()
+    // 画布内得分（小字）
+    ctx.fillStyle = 'rgba(186,230,253,.35)'
+    ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace'
+    ctx.fillText('RUN // ' + String(Math.floor(S.score)).padStart(4, '0'), 14, 246)
+  }
+
+  function hits(o) {
+    var dl = dino.x - 2, dr = dino.x + 38, dt = dino.y + 4, db = GROUND - 2
+    var ol = o.x + 2, or = o.x + o.w - 2, ot = GROUND - o.h, ob = GROUND
+    return dr > ol && dl < or && db > ot && dt < ob
+  }
+
+  function loop(ts) {
+    S.raf = 0
+    if (overlay.hidden) return
+    if (!S.last) S.last = ts
+    var dt = Math.min(0.05, (ts - S.last) / 1000)
+    S.last = ts
+    if (S.running && !S.over) {
+      S.t += dt
+      S.score += dt * 10
+      var sc = Math.floor(S.score)
+      if (sc !== S.shown) { S.shown = sc; scoreEl.textContent = sc }
+      S.speed = 330 + Math.min(230, S.score * 0.7)
+      if (dino.onGround) dino.legT += dt
+      dino.vy += 2300 * dt
+      dino.y += dino.vy * dt
+      if (dino.y >= GROUND - DINO_H) {
+        dino.y = GROUND - DINO_H; dino.vy = 0; dino.onGround = true
+      }
+      S.spawnGap -= S.speed * dt
+      if (S.spawnGap <= 0) {
+        spawnObstacle()
+        S.spawnGap = S.speed * (0.82 + Math.random() * 0.58)
+      }
+      for (var i = S.obs.length - 1; i >= 0; i--) {
+        var o = S.obs[i]
+        o.x -= S.speed * dt
+        if (o.x < -60) { S.obs.splice(i, 1); continue }
+        if (hits(o)) { endGame(); break }
+      }
+    }
+    draw()
+    S.raf = requestAnimationFrame(loop)
+  }
+
+  function startLoop() {
+    if (S.raf) return
+    S.last = 0
+    S.raf = requestAnimationFrame(loop)
+  }
+  function stopLoop() {
+    if (S.raf) { cancelAnimationFrame(S.raf); S.raf = 0 }
+    S.last = 0
+  }
+
+  var closingTimer = 0
+  function openDino() {
+    if (!overlay.hidden) return
+    clearTimeout(closingTimer)
+    overlay.classList.remove('egg-closing')
+    overlay.hidden = false
+    document.body.classList.add('egg-open')
+    title.classList.add('name-egg-found')
+    try { localStorage.setItem(FOUND_KEY, '1') } catch (e) {}
+    reset()
+    startLoop()
+    tone(660, 0.08, 'square', 0.04)
+    setTimeout(function () { tone(880, 0.1, 'square', 0.04) }, 90)
+    setTimeout(function () { try { canvas.focus({ preventScroll: true }) } catch (e) {} }, 60)
+  }
+  function closeDino() {
+    if (overlay.hidden || overlay.classList.contains('egg-closing')) return
+    stopLoop()
+    overlay.classList.add('egg-closing')
+    document.body.classList.remove('egg-open')
+    closingTimer = setTimeout(function () {
+      overlay.hidden = true
+      overlay.classList.remove('egg-closing')
+    }, 300)
+    try { if (actx && actx.state !== 'closed') { actx.close(); actx = null } } catch (e) { actx = null }
+    try { title.focus({ preventScroll: true }) } catch (e) {}
+  }
+
+  // 连点大标题 10 次
+  var hitsN = 0, lastHit = 0, resetTimer = 0
+  title.addEventListener('click', function (e) {
+    var now = Date.now()
+    if (now - lastHit > 1500) hitsN = 0
+    lastHit = now
+    hitsN++
+    if (hitsN >= 10) {
+      hitsN = 0
+      clearTimeout(resetTimer)
+      title.classList.remove('egg-charge')
+      openDino()
+      return
+    }
+    title.classList.remove('egg-charge')
+    void title.offsetWidth
+    title.classList.add('egg-charge')
+    clearTimeout(resetTimer)
+    resetTimer = setTimeout(function () {
+      title.classList.remove('egg-charge')
+      hitsN = 0
+    }, 1500)
+  })
+
+  canvas.addEventListener('pointerdown', function (e) {
+    e.preventDefault()
+    jump()
+  })
+  restartBtn.addEventListener('click', function () {
+    reset()
+    try { canvas.focus({ preventScroll: true }) } catch (e) {}
+  })
+  closeBtn.addEventListener('click', closeDino)
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) closeDino()
+  })
+  document.addEventListener('keydown', function (e) {
+    if (overlay.hidden) return
+    if (e.key === 'Escape') { closeDino(); return }
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      var tag = e.target && e.target.tagName
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA') return
+      e.preventDefault()
+      jump()
+    }
   })
 })()
 </script>
