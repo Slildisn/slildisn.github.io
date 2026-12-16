@@ -3256,6 +3256,170 @@ body{padding-bottom:0}
   .road-go{margin-top:5px;padding:8px 15px;font-size:.76rem}
   .foot-copy{margin-top:22px;font-size:.5rem;padding:0 16px}
 }
+/* ---------- 导航 Logo 彩蛋 ---------- */
+.nav-mark{ -webkit-tap-highlight-color:transparent; }
+.nav-mark .nav-logo{
+  transition:transform .38s cubic-bezier(.2,.9,.25,1.45),filter .38s ease;
+  transform-origin:50% 46%;
+}
+.nav-mark.egg-charge .nav-logo{
+  transform:scale(1.22) rotate(-16deg);
+  filter:drop-shadow(0 0 8px rgba(43,229,133,.95)) drop-shadow(0 0 18px rgba(74,158,255,.7));
+}
+.nav-mark.egg-burst .nav-logo{ animation:eggLogoSpin .95s cubic-bezier(.18,.85,.28,1) both; }
+.nav-mark.egg-found .nav-logo{ animation:eggHaloIdle 4.6s ease-in-out infinite; }
+@keyframes eggLogoSpin{
+  0%{ transform:scale(1.2) rotate(0deg); filter:drop-shadow(0 0 12px #2be585) drop-shadow(0 0 34px #4a9eff) brightness(1.35); }
+  60%{ transform:scale(1.7) rotate(320deg); filter:drop-shadow(0 0 18px #2be585) drop-shadow(0 0 46px #4a9eff) brightness(1.5); }
+  100%{ transform:scale(1) rotate(360deg); filter:drop-shadow(0 0 6px rgba(74,158,255,.6)); }
+}
+@keyframes eggHaloIdle{
+  0%,100%{ filter:drop-shadow(0 0 3px rgba(43,229,133,.25)); }
+  50%{ filter:drop-shadow(0 0 9px rgba(74,158,255,.72)) drop-shadow(0 0 16px rgba(43,229,133,.35)); }
+}
+
+.logo-egg{
+  position:fixed; inset:0; z-index:120;
+  display:flex; align-items:center; justify-content:center;
+  padding:clamp(18px,4vw,36px);
+  overflow:hidden;
+  background:
+    radial-gradient(900px 620px at 50% 44%, rgba(43,229,133,.20), transparent 62%),
+    radial-gradient(780px 540px at 76% 16%, rgba(74,158,255,.26), transparent 60%),
+    radial-gradient(620px 500px at 14% 86%, rgba(125,211,252,.14), transparent 62%),
+    rgba(5,14,25,.92);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  animation:eggVeilIn .45s ease both;
+}
+.logo-egg[hidden]{ display:none; }
+.logo-egg.egg-closing{ animation:eggVeilOut .34s ease both; }
+.logo-egg.egg-closing .egg-card{ animation:eggCardOut .3s ease both; }
+@keyframes eggVeilIn{ from{opacity:0} to{opacity:1} }
+@keyframes eggVeilOut{ from{opacity:1} to{opacity:0} }
+
+.egg-halo{
+  position:absolute; width:min(84vw,620px); aspect-ratio:1;
+  display:grid; place-items:center; pointer-events:none;
+  opacity:.92;
+}
+.egg-halo svg{
+  width:100%; height:100%;
+  animation:eggHaloSpin 16s linear infinite;
+  filter:drop-shadow(0 0 26px rgba(43,229,133,.55)) drop-shadow(0 0 70px rgba(74,158,255,.4));
+}
+.egg-halo::before,
+.egg-halo::after{
+  content:""; position:absolute; border-radius:50%; pointer-events:none;
+}
+.egg-halo::before{
+  inset:12%; border:1px solid rgba(125,211,252,.18);
+  animation:eggHaloPulse 3.6s ease-in-out infinite;
+}
+.egg-halo::after{
+  inset:26%; border:1px dashed rgba(43,229,133,.25);
+  animation:eggHaloSpin 22s linear infinite reverse;
+}
+@keyframes eggHaloSpin{ to{ transform:rotate(360deg); } }
+@keyframes eggHaloPulse{
+  0%,100%{ transform:scale(.96); opacity:.5; }
+  50%{ transform:scale(1.05); opacity:1; }
+}
+
+.egg-particles{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.egg-particles i{
+  position:absolute; left:var(--x); top:var(--y);
+  width:var(--s); height:var(--s);
+  border-radius:var(--r, 50%);
+  background:var(--c);
+  opacity:0;
+  box-shadow:0 0 10px var(--c), 0 0 24px color-mix(in srgb, var(--c) 55%, transparent);
+  animation:eggFloat var(--dur) ease-out var(--delay) infinite;
+}
+@keyframes eggFloat{
+  0%{ opacity:0; transform:translate3d(0,30px,0) scale(.35) rotate(0deg); }
+  18%{ opacity:.95; }
+  100%{ opacity:0; transform:translate3d(var(--dx), calc(-1 * var(--rise)), 0) scale(1.15) rotate(var(--rot, 120deg)); }
+}
+
+.egg-card{
+  position:relative; z-index:2;
+  width:min(580px,100%);
+  padding:clamp(26px,4.6vw,46px) clamp(22px,4.6vw,50px);
+  text-align:center;
+  border-radius:26px;
+  border:1px solid rgba(125,211,252,.28);
+  background:linear-gradient(158deg,rgba(13,32,51,.9),rgba(7,18,31,.94));
+  box-shadow:0 30px 90px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08), inset 0 0 70px rgba(43,229,133,.08);
+  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  animation:eggCardIn .66s cubic-bezier(.18,.86,.28,1.06) both;
+}
+.egg-card::before{
+  content:""; position:absolute; inset:-1px; border-radius:26px; padding:1px; pointer-events:none;
+  background:linear-gradient(125deg,rgba(43,229,133,.75),rgba(125,211,252,.2),rgba(74,158,255,.75));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude;
+  opacity:.75;
+}
+@keyframes eggCardIn{
+  from{ opacity:0; transform:translateY(26px) scale(.94); }
+  to{ opacity:1; transform:none; }
+}
+@keyframes eggCardOut{ to{ opacity:0; transform:translateY(10px) scale(.97); } }
+
+.egg-kicker{
+  margin:0 0 16px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.66rem; letter-spacing:.36em; text-transform:uppercase;
+  color:#7dd3fc;
+}
+.egg-kicker b{ color:#2be585; font-weight:600; }
+.egg-card h2{
+  margin:0 0 18px;
+  font-size:clamp(1.35rem,3.4vw,2.02rem);
+  line-height:1.62; letter-spacing:.05em; font-weight:700;
+  background:linear-gradient(102deg,#ffffff 8%,#c8f7e4 46%,#a6d8ff 88%);
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 18px rgba(125,211,252,.22));
+}
+.egg-sub{
+  margin:0 auto 18px; max-width:30em;
+  font-size:.84rem; line-height:1.9; color:var(--dim);
+}
+.egg-sign{
+  margin:0 0 24px;
+  font-size:.7rem; letter-spacing:.22em; color:rgba(186,230,253,.7);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.egg-close{
+  appearance:none; cursor:pointer;
+  padding:11px 26px; border-radius:999px;
+  font:inherit; font-size:.84rem; font-weight:600; letter-spacing:.08em;
+  color:#04131f;
+  background:linear-gradient(100deg,#5ff0b0,#4a9eff);
+  border:0;
+  box-shadow:0 10px 30px rgba(43,229,133,.28), inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.egg-close:hover,.egg-close:focus-visible{
+  transform:translateY(-2px);
+  filter:brightness(1.06);
+  box-shadow:0 16px 36px rgba(74,158,255,.36), inset 0 1px 0 rgba(255,255,255,.55);
+  outline:none;
+}
+.egg-close:active{ transform:translateY(0) scale(.98); }
+body.egg-open{ overflow:hidden; }
+
+@media (max-width:520px){
+  .egg-card{ padding:24px 20px; border-radius:22px; }
+  .egg-card h2{ line-height:1.55; }
+  .egg-sub{ font-size:.8rem; }
+  .egg-kicker{ letter-spacing:.26em; }
+}
+@media (prefers-reduced-motion:reduce){
+  .egg-halo svg,.egg-halo::after,.egg-halo::before,.egg-particles i,.nav-mark.egg-found .nav-logo{ animation:none !important; }
+  .egg-card,.logo-egg{ animation-duration:.01s !important; }
+}
 </style>
 </head>
 <body>
@@ -3330,6 +3494,25 @@ body{padding-bottom:0}
   <div class="rpa-flash" aria-hidden="true"></div>
 </div>
 
+
+<!-- Logo 彩蛋（连续点击左上角光环 7 次） -->
+<div class="logo-egg" id="logoEgg" hidden role="dialog" aria-modal="true" aria-labelledby="eggTitle" aria-describedby="eggSub">
+  <div class="egg-halo" aria-hidden="true">
+    <svg viewBox="0 0 40 40" focusable="false">
+      <defs><linearGradient id="eggLG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2be585"/><stop offset="1" stop-color="#4a9eff"/></linearGradient></defs>
+      <circle cx="20" cy="20" r="13" fill="none" stroke="url(#eggLG)" stroke-width="1.15" stroke-linecap="round" stroke-dasharray="58 24" transform="rotate(-52 20 20)"/>
+      <circle cx="30" cy="11" r="1.7" fill="#ffffff"/>
+    </svg>
+  </div>
+  <div class="egg-particles" id="eggParticles" aria-hidden="true"></div>
+  <div class="egg-card">
+    <p class="egg-kicker">✦ <b>SECRET FOUND</b> · 隐藏彩蛋</p>
+    <h2 id="eggTitle">愿每一次相遇，<br>都是不同以往的浪漫故事。</h2>
+    <p class="egg-sub" id="eggSub">你连点了 7 下左上角的光环——它听见了，<br>并把这句话送给你。</p>
+    <p class="egg-sign">CYRENE HALO LINK · ESTABLISHED</p>
+    <button type="button" class="egg-close" id="eggClose">收下这份相遇 ✦</button>
+  </div>
+</div>
 
 <div class="progress" id="progress" aria-hidden="true"></div>
 <canvas id="stars" aria-hidden="true"></canvas>
@@ -5967,6 +6150,126 @@ body{padding-bottom:0}
     else timers.push(setTimeout(finish, 120))
   }
   raf = window.requestAnimationFrame(tick)
+})()
+</script>
+<script>
+/* ---------- 导航 Logo 彩蛋：连点光环 7 次 ---------- */
+(function () {
+  var mark = document.querySelector('.nav-mark')
+  var egg = document.getElementById('logoEgg')
+  var closeBtn = document.getElementById('eggClose')
+  var parts = document.getElementById('eggParticles')
+  if (!mark || !egg || !closeBtn || !parts) return
+
+  var STORE_KEY = 'cyrene_logo_egg'
+  var COLORS = ['#2be585', '#4a9eff', '#7dd3fc', '#ffffff', '#5ff0b0', '#93c5fd']
+  var hits = 0, lastHit = 0, resetTimer = 0, closingTimer = 0
+
+  try {
+    if (localStorage.getItem(STORE_KEY) === '1') mark.classList.add('egg-found')
+  } catch (e) {}
+
+  // 彩带/光点
+  for (var i = 0; i < 34; i++) {
+    var dot = document.createElement('i')
+    var size = (3 + Math.random() * 6).toFixed(1) + 'px'
+    dot.style.setProperty('--x', (4 + Math.random() * 92).toFixed(1) + '%')
+    dot.style.setProperty('--y', (58 + Math.random() * 40).toFixed(1) + '%')
+    dot.style.setProperty('--s', size)
+    dot.style.setProperty('--c', COLORS[i % COLORS.length])
+    dot.style.setProperty('--dx', ((Math.random() - 0.5) * 140).toFixed(0) + 'px')
+    dot.style.setProperty('--rise', (160 + Math.random() * 420).toFixed(0) + 'px')
+    dot.style.setProperty('--dur', (2.6 + Math.random() * 3.2).toFixed(2) + 's')
+    dot.style.setProperty('--delay', (Math.random() * 3.6).toFixed(2) + 's')
+    dot.style.setProperty('--rot', (Math.random() * 240 - 120).toFixed(0) + 'deg')
+    if (i % 5 === 0) dot.style.setProperty('--r', '2px')
+    parts.appendChild(dot)
+  }
+
+  // 彩蛋音效：四音上行琶音
+  function playChime() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext
+      if (!AC) return
+      var ctx = new AC()
+      if (ctx.state === 'suspended') ctx.resume().catch(function () {})
+      var master = ctx.createGain()
+      master.gain.value = 0.11
+      master.connect(ctx.destination)
+      var notes = [523.25, 659.25, 783.99, 1046.5, 1318.51]
+      var now = ctx.currentTime + 0.02
+      notes.forEach(function (freq, idx) {
+        var t = now + idx * 0.11
+        var osc = ctx.createOscillator()
+        var g = ctx.createGain()
+        osc.type = 'triangle'
+        osc.frequency.setValueAtTime(freq, t)
+        g.gain.setValueAtTime(0.0001, t)
+        g.gain.exponentialRampToValueAtTime(0.9, t + 0.02)
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72)
+        osc.connect(g); g.connect(master)
+        osc.start(t); osc.stop(t + 0.78)
+      })
+      setTimeout(function () { try { ctx.close() } catch (e) {} }, 1900)
+    } catch (e) {}
+  }
+
+  function openEgg() {
+    if (!egg.hidden) return
+    clearTimeout(closingTimer)
+    egg.classList.remove('egg-closing')
+    egg.hidden = false
+    document.body.classList.add('egg-open')
+    mark.classList.add('egg-found')
+    try { localStorage.setItem(STORE_KEY, '1') } catch (e) {}
+    playChime()
+    setTimeout(function () { try { closeBtn.focus({ preventScroll: true }) } catch (e) {} }, 60)
+  }
+
+  function closeEgg() {
+    if (egg.hidden || egg.classList.contains('egg-closing')) return
+    egg.classList.add('egg-closing')
+    document.body.classList.remove('egg-open')
+    closingTimer = setTimeout(function () {
+      egg.hidden = true
+      egg.classList.remove('egg-closing')
+    }, 320)
+    try { mark.focus({ preventScroll: true }) } catch (e) {}
+  }
+
+  mark.addEventListener('click', function (e) {
+    var now = Date.now()
+    if (now - lastHit > 1400) hits = 0
+    lastHit = now
+    hits++
+    if (hits >= 7) {
+      hits = 0
+      e.preventDefault()
+      clearTimeout(resetTimer)
+      mark.classList.remove('egg-charge')
+      mark.classList.add('egg-burst')
+      setTimeout(function () { mark.classList.remove('egg-burst') }, 1000)
+      openEgg()
+      return
+    }
+    // 轻量蓄力反馈
+    mark.classList.remove('egg-charge')
+    void mark.offsetWidth
+    mark.classList.add('egg-charge')
+    clearTimeout(resetTimer)
+    resetTimer = setTimeout(function () {
+      mark.classList.remove('egg-charge')
+      hits = 0
+    }, 1400)
+  })
+
+  closeBtn.addEventListener('click', closeEgg)
+  egg.addEventListener('click', function (e) {
+    if (e.target === egg || e.target.classList.contains('egg-particles')) closeEgg()
+  })
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !egg.hidden) closeEgg()
+  })
 })()
 </script>
 </body>
