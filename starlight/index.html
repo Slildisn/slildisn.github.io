@@ -102,6 +102,39 @@
         #fs-btn:active { transform: scale(0.96); }
         #game-stage:fullscreen { box-shadow: none; }
 
+
+        /* 进入全屏的入口层（浏览器要求用户点击才能全屏） */
+        #fs-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            background: radial-gradient(circle at center, rgba(35,24,61,.96), rgba(8,6,16,.98));
+            color: #f6d899;
+            font-family: 'Noto Serif SC', serif;
+            text-align: center;
+            padding: 24px;
+        }
+        #fs-gate.hide { display: none; }
+        #fs-gate-btn {
+            padding: 16px 36px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            border-radius: 999px;
+            border: 1.5px solid rgba(246, 216, 153, .8);
+            background: linear-gradient(135deg, #5b2856, #241638);
+            color: #f6d899;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        #fs-gate-btn:active { transform: scale(.97); }
+        #fs-gate p { margin: 0; font-size: 13px; color: #d8b98a; letter-spacing: .05em; }
+
         /* 动画关键帧 */
         @keyframes bgSlowPan {
             0%, 100% { transform: scale(1.01); }
@@ -337,6 +370,10 @@
 </div>
 
 <button id="fs-btn" type="button" title="全屏并锁定横屏">⛶ 全屏</button>
+<div id="fs-gate">
+  <button id="fs-gate-btn" type="button">⛶ 点击进入横屏全屏</button>
+  <p>手机请横过来；进入后会自动锁定横屏</p>
+</div>
 <div id="viewport-wrapper">
     <div id="game-stage">
         <!-- ==================== 1. 1280x720 高精日系动漫多层场景背景 ==================== -->
@@ -609,6 +646,23 @@ if (fsBtn) {
 document.addEventListener('pointerdown', function autoFullscreen() {
     if (!isFullscreen()) toggleFullscreen();
 }, { once: true });
+
+
+/** 全屏入口层 */
+const fsGate = document.getElementById('fs-gate');
+const fsGateBtn = document.getElementById('fs-gate-btn');
+function hideFsGate() { if (fsGate) fsGate.classList.add('hide'); }
+function showFsGate() { if (fsGate && !isFullscreen()) fsGate.classList.remove('hide'); }
+if (fsGateBtn) {
+    fsGateBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFullscreen();
+        setTimeout(hideFsGate, 350);
+    });
+}
+document.addEventListener('fullscreenchange', () => { if (isFullscreen()) hideFsGate(); setTimeout(update16x9Viewport, 80); });
+document.addEventListener('webkitfullscreenchange', () => { if (isFullscreen()) hideFsGate(); setTimeout(update16x9Viewport, 80); });
+if (fsGate) showFsGate();
 
 window.addEventListener('resize', update16x9Viewport);
 window.addEventListener('orientationchange', update16x9Viewport);
