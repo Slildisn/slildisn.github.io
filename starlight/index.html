@@ -80,6 +80,28 @@
             flex-shrink: 0;
         }
 
+
+        /* 全屏 / 横屏 控制 */
+        #fs-btn {
+            position: fixed;
+            top: 10px;
+            right: 12px;
+            z-index: 9999;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(246, 216, 153, 0.55);
+            background: rgba(20, 14, 34, 0.78);
+            color: #f6d899;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            font-family: inherit;
+        }
+        #fs-btn:active { transform: scale(0.96); }
+        #game-stage:fullscreen { box-shadow: none; }
+
         /* 动画关键帧 */
         @keyframes bgSlowPan {
             0%, 100% { transform: scale(1.01); }
@@ -314,6 +336,7 @@
     </button>
 </div>
 
+<button id="fs-btn" type="button" title="全屏并锁定横屏">⛶ 全屏</button>
 <div id="viewport-wrapper">
     <div id="game-stage">
         <!-- ==================== 1. 1280x720 高精日系动漫多层场景背景 ==================== -->
@@ -541,6 +564,51 @@ function dismissPortraitWarning() {
     portraitBannerDismissed = true;
     update16x9Viewport();
 }
+
+
+/** 全屏 + 锁定横屏 */
+function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function toggleFullscreen() {
+    const el = document.documentElement;
+    if (!isFullscreen()) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        const lockLandscape = () => {
+            try {
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(() => {});
+                }
+            } catch (e) {}
+        };
+        if (req) {
+            try {
+                const p = req.call(el);
+                if (p && p.then) p.then(lockLandscape).catch(lockLandscape);
+                else lockLandscape();
+            } catch (e) { lockLandscape(); }
+        } else {
+            lockLandscape();
+        }
+    } else {
+        try {
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } catch (e) {}
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    }
+    setTimeout(update16x9Viewport, 60);
+    setTimeout(update16x9Viewport, 300);
+}
+document.addEventListener('fullscreenchange', () => { setTimeout(update16x9Viewport, 60); });
+document.addEventListener('webkitfullscreenchange', () => { setTimeout(update16x9Viewport, 60); });
+const fsBtn = document.getElementById('fs-btn');
+if (fsBtn) {
+    fsBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
+}
+// 首次点击页面时自动尝试进入全屏（浏览器要求用户手势）
+document.addEventListener('pointerdown', function autoFullscreen() {
+    if (!isFullscreen()) toggleFullscreen();
+}, { once: true });
 
 window.addEventListener('resize', update16x9Viewport);
 window.addEventListener('orientationchange', update16x9Viewport);
