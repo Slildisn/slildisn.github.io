@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>星落街的秘密结社 ~Starlight Covenant~ | 柚子社动漫美少女16:9横版完全版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Cinzel:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold-main: #d4a359;
+            --gold-light: #f6d899;
+            --sakura-pink: #f48fb1;
+            --obsidian-bg: #0c0a14;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--obsidian-bg);
+            font-family: 'Noto Serif SC', serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 竖屏访问时的顶部横屏建议提示条（仍强制保持 16:9 横屏画布） */
+        #portrait-warning {
+            display: none;
+            width: 100%;
+            background: linear-gradient(90deg, #241638, #5b2856, #241638);
+            color: #f6d899;
+            font-size: 12px;
+            padding: 6px 14px;
+            border-bottom: 1px solid rgba(246, 216, 153, 0.45);
+            letter-spacing: 0.08em;
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        #portrait-warning.show-banner {
+            display: flex;
+        }
+
+        /* 严格 1280x720 坐标系的 16:9 宽屏缩放舞台容器 */
+        #viewport-wrapper {
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #23183d 0%, #0b0913 100%);
+            overflow: hidden;
+            position: relative;
+        }
+
+        #game-stage {
+            width: 1280px;
+            height: 720px;
+            position: relative;
+            overflow: hidden;
+            background: #171029;
+            box-shadow: 0 0 0 1.5px rgba(212, 163, 89, 0.65),
+                        0 32px 95px rgba(0, 0, 0, 0.95);
+            transform-origin: center center;
+            flex-shrink: 0;
+        }
+
+
+        /* 全屏 / 横屏 控制 */
+        #fs-btn {
+            position: fixed;
+            top: 10px;
+            right: 12px;
+            z-index: 9999;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(246, 216, 153, 0.55);
+            background: rgba(20, 14, 34, 0.78);
+            color: #f6d899;
+            font-size: 13px;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            font-family: inherit;
+        }
+        #fs-btn:active { transform: scale(0.96); }
+        #game-stage:fullscreen { box-shadow: none; }
+
+
+        /* 进入全屏的入口层（浏览器要求用户点击才能全屏） */
+        #fs-gate {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            background: radial-gradient(circle at center, rgba(35,24,61,.96), rgba(8,6,16,.98));
+            color: #f6d899;
+            font-family: 'Noto Serif SC', serif;
+            text-align: center;
+            padding: 24px;
+        }
+        #fs-gate.hide { display: none; }
+        #fs-gate-btn {
+            padding: 16px 36px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            border-radius: 999px;
+            border: 1.5px solid rgba(246, 216, 153, .8);
+            background: linear-gradient(135deg, #5b2856, #241638);
+            color: #f6d899;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        #fs-gate-btn:active { transform: scale(.97); }
+        #fs-gate p { margin: 0; font-size: 13px; color: #d8b98a; letter-spacing: .05em; }
+
+        /* 动画关键帧 */
+        @keyframes bgSlowPan {
+            0%, 100% { transform: scale(1.01); }
+            50% { transform: scale(1.036); }
+        }
+
+        @keyframes charBounce {
+            0%   { transform: translate(-50%, 0) scale(1.03); }
+            30%  { transform: translate(-50%, -22px) scale(1.045); }
+            60%  { transform: translate(-50%, 0) scale(1.025); }
+            80%  { transform: translate(-50%, -9px) scale(1.035); }
+            100% { transform: translate(-50%, 0) scale(1.03); }
+        }
+
+        @keyframes charShock {
+            0%, 100% { transform: translate(-50%, 0) scale(1.03); }
+            20% { transform: translate(calc(-50% - 14px), 0) rotate(-1.2deg) scale(1.03); }
+            40% { transform: translate(calc(-50% + 14px), 0) rotate(1.2deg) scale(1.03); }
+            60% { transform: translate(calc(-50% - 8px), 0) rotate(-0.7deg) scale(1.03); }
+            80% { transform: translate(calc(-50% + 8px), 0) rotate(0.7deg) scale(1.03); }
+        }
+
+        @keyframes charNod {
+            0%, 100% { transform: translate(-50%, 0) scale(1.03); }
+            45% { transform: translate(-50%, 12px) scale(1.03); }
+        }
+
+        @keyframes charFloat {
+            0%, 100% { transform: translate(-50%, 0) scale(1.03); }
+            50% { transform: translate(-50%, -12px) scale(1.03); }
+        }
+
+        @keyframes stageShake {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-8px, 6px); }
+            50% { transform: translate(8px, -6px); }
+            75% { transform: translate(-5px, -4px); }
+        }
+
+        @keyframes petalDrift {
+            0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.9; }
+            85% { opacity: 0.9; }
+            100% { transform: translateY(750px) translateX(120px) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.35); }
+        }
+
+        @keyframes cursorBob {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-4px) rotate(18deg); }
+        }
+
+        .bg-living { animation: bgSlowPan 18s ease-in-out infinite; }
+        .stage-shake { animation: stageShake 0.4s ease-in-out; }
+
+        /* 三人同框宽屏立绘槽位 (1280px 坐标系) */
+        .vn-sprite {
+            position: absolute;
+            bottom: -16px;
+            width: 430px;
+            height: 675px;
+            transform: translate(-50%, 0) scale(1);
+            transition: left 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.35s ease,
+                        filter 0.35s ease,
+                        transform 0.35s ease;
+            pointer-events: none;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .vn-sprite.pos-left   { left: 265px; }
+        .vn-sprite.pos-center { left: 640px; }
+        .vn-sprite.pos-right  { left: 1015px; }
+
+        .vn-sprite.is-speaking {
+            transform: translate(-50%, 0) scale(1.035);
+            filter: brightness(1.04) drop-shadow(0 12px 26px rgba(255, 224, 196, 0.42));
+            z-index: 16;
+        }
+
+        .vn-sprite.is-dimmed {
+            transform: translate(-50%, 0) scale(0.985);
+            filter: brightness(0.76) saturate(0.85);
+            z-index: 12;
+        }
+
+        .vn-sprite.anim-bounce { animation: charBounce 0.52s cubic-bezier(0.28, 0.84, 0.42, 1); }
+        .vn-sprite.anim-shock  { animation: charShock 0.42s ease-in-out; }
+        .vn-sprite.anim-nod    { animation: charNod 0.45s ease-in-out; }
+        .vn-sprite.anim-float  { animation: charFloat 2.4s ease-in-out infinite; }
+
+        /* 柚子社经典暖白/柔粉磨砂金边对话框 */
+        .yuzu-window {
+            background: linear-gradient(180deg, rgba(255, 250, 246, 0.92) 0%, rgba(252, 237, 243, 0.95) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid #d4a359;
+            box-shadow: 0 14px 40px rgba(14, 8, 24, 0.62),
+                        inset 0 0 0 3px rgba(244, 143, 177, 0.22),
+                        inset 0 1px 12px rgba(255, 255, 255, 0.92);
+            border-radius: 16px;
+            color: #2c1e2e;
+        }
+
+        /* 侧边头像框（Face Window）平滑收展 */
+        .face-window {
+            width: 152px;
+            height: 152px;
+            margin-right: 16px;
+            opacity: 1;
+            transform: scale(1);
+            transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        margin-right 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 0.25s ease,
+                        transform 0.3s ease;
+            border-radius: 14px;
+            background: radial-gradient(circle at 50% 28%, #fff7fa 0%, #f5dce8 68%, #dab5d2 100%);
+            border: 2px solid #d4a359;
+            box-shadow: 0 6px 18px rgba(44, 30, 46, 0.28),
+                        inset 0 0 0 2px rgba(255, 255, 255, 0.82);
+            overflow: hidden;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .face-window.is-collapsed {
+            width: 0px;
+            margin-right: 0px;
+            opacity: 0;
+            transform: scale(0.85);
+            border-width: 0px;
+        }
+
+        /* 名牌与快捷按钮 */
+        .name-tag-bar {
+            background: linear-gradient(90deg, rgba(212, 163, 89, 0.22) 0%, rgba(244, 143, 177, 0.16) 75%, transparent 100%);
+            border-left: 4px solid #d4a359;
+            border-radius: 4px 12px 12px 4px;
+        }
+
+        .yuzu-pill {
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: #5a3b4c;
+            background: rgba(255, 255, 255, 0.82);
+            border: 1px solid rgba(212, 163, 89, 0.65);
+            transition: all 0.18s ease;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .yuzu-pill:hover, .yuzu-pill.is-active {
+            background: linear-gradient(135deg, #f48fb1 0%, #e5b567 100%);
+            color: #ffffff;
+            border-color: #ffffff;
+            box-shadow: 0 3px 10px rgba(236, 72, 153, 0.35);
+            transform: translateY(-1px);
+        }
+
+        /* 分支选项条 */
+        .choice-ribbon {
+            background: linear-gradient(90deg, rgba(255, 249, 245, 0.94) 0%, rgba(253, 234, 241, 0.96) 50%, rgba(255, 249, 245, 0.94) 100%);
+            border: 1.5px solid #d4a359;
+            box-shadow: 0 10px 28px rgba(14, 8, 24, 0.55),
+                        inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+            color: #2c1e2e;
+            transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .choice-ribbon:hover {
+            transform: scale(1.022);
+            background: linear-gradient(90deg, #f6d899 0%, #f8a5c2 50%, #f6d899 100%);
+            color: #241226;
+            border-color: #ffffff;
+            box-shadow: 0 12px 32px rgba(248, 165, 194, 0.68);
+        }
+
+        /* 标题竖排大字与底部横向操作栏 */
+        .vertical-logo {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+        }
+
+        .title-action-btn {
+            background: linear-gradient(180deg, rgba(255, 250, 246, 0.92) 0%, rgba(251, 232, 240, 0.96) 100%);
+            border: 1.5px solid #d4a359;
+            box-shadow: 0 8px 22px rgba(16, 10, 28, 0.52), inset 0 0 0 2px rgba(255, 255, 255, 0.82);
+            color: #362238;
+            transition: all 0.2s ease;
+        }
+
+        .title-action-btn:hover {
+            transform: translateY(-4px);
+            background: linear-gradient(135deg, #f6d899 0%, #f48fb1 100%);
+            color: #1f1122;
+            border-color: #ffffff;
+            box-shadow: 0 12px 28px rgba(244, 143, 177, 0.62);
+        }
+
+        .cursor-sakura {
+            display: inline-block;
+            animation: cursorBob 1.1s ease-in-out infinite;
+        }
+
+        /* 暮色柔和光晕叠加层 */
+        .anime-bloom-overlay {
+            background: radial-gradient(circle at 50% 35%, rgba(255, 214, 170, 0.16) 0%, rgba(147, 112, 219, 0.12) 55%, rgba(24, 14, 42, 0.35) 100%);
+            mix-blend-mode: screen;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(44, 30, 46, 0.08); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb { background: rgba(212, 163, 89, 0.7); border-radius: 3px; }
+    </style>
+</head>
+<body>
+
+<!-- 竖屏访问时的顶部横屏建议提示栏 -->
+<div id="portrait-warning">
+    <span>✦ 建议横屏旋转设备以获得最佳 16:9 宽屏游玩体验（当前已锁定 16:9 横屏画布） ✦</span>
+    <button onclick="dismissPortraitWarning()" class="px-2.5 py-0.5 rounded bg-white/15 hover:bg-white/25 text-[11px] border border-[#f6d899]/40 cursor-pointer">
+        我知道了
+    </button>
+</div>
+
+<button id="fs-btn" type="button" title="全屏并锁定横屏">⛶ 全屏</button>
+<div id="fs-gate">
+  <button id="fs-gate-btn" type="button">⛶ 点击进入横屏全屏</button>
+  <p>手机请横过来；进入后会自动锁定横屏</p>
+</div>
+<div id="viewport-wrapper">
+    <div id="game-stage">
+        <!-- ==================== 1. 1280x720 高精日系动漫多层场景背景 ==================== -->
+        <div id="bg-layer" class="absolute inset-0 bg-living transition-opacity duration-700"></div>
+        <div id="bg-layer-next" class="absolute inset-0 bg-living opacity-0 transition-opacity duration-700 pointer-events-none"></div>
+        <div class="anime-bloom-overlay absolute inset-0 pointer-events-none z-[5]"></div>
+
+        <!-- 动态樱花瓣与星光粒子氛围层 -->
+        <div id="particle-layer" class="absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+        <!-- ==================== 2. 三人同框宽屏动漫立绘舞台 ==================== -->
+        <div id="sprite-stage" class="absolute inset-0 pointer-events-none z-10">
+            <div id="sprite-left" class="vn-sprite pos-left opacity-0"></div>
+            <div id="sprite-center" class="vn-sprite pos-center opacity-0"></div>
+            <div id="sprite-right" class="vn-sprite pos-right opacity-0"></div>
+        </div>
+
+        <!-- 顶部剧情进度与6女主好感度胶囊栏 -->
+        <div id="top-hud" class="hidden absolute top-4 left-7 right-7 z-30 flex items-center justify-between pointer-events-none">
+            <div class="pointer-events-auto flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/88 border border-[#d4a359] text-[#3a243b] shadow-md backdrop-blur-md text-[13px] font-bold">
+                <span class="text-[#d4a359]">❀</span>
+                <span id="hud-chapter-name">共通线 第1章：放学后的星屑契约</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#f48fb1]/20 text-[#9d2b6b] text-[11px]" id="hud-playtime-badge">总体量 50.0h 篇</span>
+            </div>
+
+            <div class="pointer-events-auto flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/88 border border-[#d4a359] text-[#3a243b] shadow-md backdrop-blur-md text-[12px] font-bold">
+                <span class="text-[#2b7bbb]">雫:<b id="aff-shizuku">0</b>♥</span>
+                <span class="text-[#d4a359]/40">|</span>
+                <span class="text-[#d63384]">玲奈:<b id="aff-reina">0</b>♥</span>
+                <span class="text-[#d4a359]/40">|</span>
+                <span class="text-[#6f42c1]">诗织:<b id="aff-shiori">0</b>♥</span>
+                <span class="text-[#d4a359]/40">|</span>
+                <span class="text-[#e63946]">凛音:<b id="aff-rinne">0</b>♥</span>
+                <span class="text-[#d4a359]/40">|</span>
+                <span class="text-[#2d8a68]">雾香:<b id="aff-kirika">0</b>♥</span>
+                <span class="text-[#d4a359]/40">|</span>
+                <span class="text-[#d97706]">露露:<b id="aff-lulu">0</b>♥</span>
+            </div>
+        </div>
+
+        <!-- 好感度提升浮动提示 -->
+        <div id="aff-toast" class="absolute top-16 right-8 z-40 pointer-events-none opacity-0 transition-all duration-500 transform -translate-y-2">
+            <div class="px-5 py-2 rounded-full bg-gradient-to-r from-[#f48fb1] to-[#f6d899] text-[#2a152b] font-black text-[13px] shadow-lg border border-white flex items-center gap-2">
+                <span>♥</span>
+                <span id="aff-toast-text">月咏 雫 好感度 +2</span>
+            </div>
+        </div>
+
+        <!-- ==================== 3. 分支选项覆盖层 ==================== -->
+        <div id="choice-overlay" class="hidden absolute inset-0 z-30 bg-[#140c24]/45 backdrop-blur-[2px] flex flex-col items-center justify-center px-44">
+            <div class="mb-3.5 px-5 py-1.5 rounded-full bg-white/92 border border-[#d4a359] text-[#4a2c40] text-[13px] font-bold tracking-widest shadow">
+                ✦ 星轨命运分歧点・请选择接下来的行动（影响6女主个人线进入条件） ✦
+            </div>
+            <div id="choice-list" class="w-full flex flex-col gap-2.5 max-h-[480px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- ==================== 4. 柚子社风磨砂对话框 + 侧边头像框 ==================== -->
+        <div id="adv-container" class="hidden absolute bottom-5 left-11 right-11 z-20">
+            <div id="adv-box" onclick="onStageClick()" class="yuzu-window w-full px-5 py-4 flex items-stretch cursor-pointer relative">
+                <span class="absolute top-1.5 left-2.5 text-[#d4a359] text-[11px] pointer-events-none">✦</span>
+                <span class="absolute top-1.5 right-2.5 text-[#d4a359] text-[11px] pointer-events-none">✦</span>
+                <span class="absolute bottom-1.5 left-2.5 text-[#d4a359] text-[11px] pointer-events-none">✦</span>
+                <span class="absolute bottom-1.5 right-2.5 text-[#d4a359] text-[11px] pointer-events-none">✦</span>
+
+                <!-- 左侧头像特写框（旁白时自动平滑收起） -->
+                <div id="face-window" class="face-window is-collapsed">
+                    <div id="face-window-svg" class="w-full h-full flex items-end justify-center"></div>
+                </div>
+
+                <!-- 右侧主文本与快捷栏 -->
+                <div class="flex-1 flex flex-col justify-between min-w-0">
+                    <div class="flex items-center justify-between gap-2 pb-2 border-b border-[#d4a359]/35">
+                        <div id="speaker-badge" class="name-tag-bar px-3.5 py-0.5 flex items-center gap-2.5">
+                            <span id="speaker-name" class="font-black text-[18px] tracking-wider text-[#3a243b]">旁白</span>
+                            <span id="speaker-aff" class="hidden text-[13px] font-bold px-2.5 py-0.2 rounded-full bg-white/85 border border-[#d4a359]/50">♥ 0</span>
+                        </div>
+
+                        <!-- 对话框右上角横向快捷栏 -->
+                        <div onclick="event.stopPropagation()" class="flex items-center gap-1.5">
+                            <button id="btn-auto" onclick="toggleAuto()" class="yuzu-pill">自动 Auto</button>
+                            <button id="btn-skip" onclick="toggleSkip()" class="yuzu-pill">快进 Skip</button>
+                            <button onclick="openModal('log')" class="yuzu-pill">历史 Log</button>
+                            <button onclick="openModal('flowchart')" class="yuzu-pill">流程图 Tree</button>
+                            <button onclick="openModal('save')" class="yuzu-pill">存档 Save</button>
+                            <button onclick="openModal('load')" class="yuzu-pill">读档 Load</button>
+                            <button onclick="toggleHideUI()" class="yuzu-pill">隐藏 Hide</button>
+                            <button onclick="returnToTitle()" class="yuzu-pill">标题 Title</button>
+                        </div>
+                    </div>
+
+                    <div class="relative flex-1 pt-2.5 pr-6 flex items-start min-h-[105px]">
+                        <p id="dialogue-text" class="text-[17px] leading-[1.72] font-medium text-[#2c1e2e] tracking-wide"></p>
+                        <span id="next-cursor" class="cursor-sakura absolute bottom-0 right-1 text-[#ec4899] text-[18px]">❀</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 隐藏 UI 后的恢复点击层 -->
+        <div id="restore-ui-mask" onclick="toggleHideUI()" class="hidden absolute inset-0 z-40 cursor-pointer flex items-end justify-center pb-5">
+            <span class="px-5 py-1.5 rounded-full bg-white/88 border border-[#d4a359] text-[#3a243b] text-[13px] font-bold shadow">
+                点击画面任意位置恢复对话框界面
+            </span>
+        </div>
+
+        <!-- ==================== 5. 16:9 宽屏正统柚子社风动漫标题界面 (Title Screen) ==================== -->
+        <div id="title-screen" class="absolute inset-0 z-30 flex flex-col justify-between px-10 py-6">
+            <!-- 顶部徽章与 BGM 控制 -->
+            <div class="flex items-center justify-between z-20">
+                <div class="flex items-center gap-3">
+                    <span class="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#f6d899] to-[#f48fb1] text-[#2b142c] text-[12px] font-black tracking-wider shadow border border-white">
+                        ★ 50小时长篇完全版 · 全6女主攻略可能 ★
+                    </span>
+                    <span class="px-3.5 py-1.5 rounded-full bg-white/88 border border-[#d4a359] text-[#3a243b] text-[12px] font-bold tracking-widest">
+                        YUZUSOFT STYLE ANIME VISUAL NOVEL
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="cycleTitleShowcase()" class="yuzu-pill px-3.5 py-1.5 text-[12px]">
+                        ↻ 切换舞台站位 (<span id="title-group-label">全员6人主视觉</span>)
+                    </button>
+                    <button onclick="audioEngine.toggleBGM()" id="title-bgm-toggle" class="yuzu-pill is-active px-3.5 py-1.5 text-[12px]">
+                        ♪ 八音盒 BGM：开启
+                    </button>
+                </div>
+            </div>
+
+            <!-- 中部横屏构图：左侧/中景六位动漫美少女同框站立在灯笼星落街，右侧竖排艺术标题 Logo -->
+            <div class="flex-1 flex items-center justify-between relative">
+                <!-- 6 女主动漫立绘主视觉舞台 -->
+                <div id="title-heroine-showcase" class="relative w-[920px] h-[535px] flex items-end justify-center pointer-events-none"></div>
+
+                <!-- 右侧正统日系竖排艺术标题 Logo -->
+                <div class="w-[310px] h-full flex items-center justify-end z-20">
+                    <div class="p-5 rounded-2xl bg-white/86 backdrop-blur-md border-2 border-[#d4a359] shadow-[0_18px_45px_rgba(16,10,32,0.58)] flex items-center gap-3.5">
+                        <div class="vertical-logo text-[12px] tracking-[0.26em] text-[#7a4b68] font-bold border-r border-[#d4a359]/55 pr-2.5 py-2">
+                            五十小时星辰物语・六重奏契约
+                        </div>
+                        <div class="vertical-logo text-[38px] font-black tracking-[0.14em] leading-none text-transparent bg-clip-text bg-gradient-to-b from-[#3b2042] via-[#8c2d68] to-[#c96a4b] py-1">
+                            星落街的秘密结社
+                        </div>
+                        <div class="flex flex-col items-center justify-between h-[315px] py-2 text-[#d4a359]">
+                            <span class="text-[20px]">✵</span>
+                            <span class="vertical-logo text-[11px] tracking-[0.22em] text-[#5e3c58] font-bold">SECRET SOCIETY OF STARFALL STREET</span>
+                            <span class="text-[20px]">❀</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部横向一字排开 6 项主菜单栏 -->
+            <div class="flex items-center justify-end gap-3 pt-1 z-20">
+                <button onclick="startNewGame()" class="title-action-btn px-5 py-2 rounded-xl flex flex-col items-center min-w-[144px] cursor-pointer">
+                    <span class="font-black text-[15px]">✦ 开始游戏</span>
+                    <span class="text-[10px] tracking-[0.2em] text-[#7a4b68] font-bold">START</span>
+                </button>
+                <button onclick="openModal('load')" class="title-action-btn px-5 py-2 rounded-xl flex flex-col items-center min-w-[144px] cursor-pointer">
+                    <span class="font-black text-[15px]">◈ 继续读取</span>
+                    <span class="text-[10px] tracking-[0.2em] text-[#7a4b68] font-bold">LOAD</span>
+                </button>
+                <button onclick="openModal('flowchart')" class="title-action-btn px-5 py-2 rounded-xl flex flex-col items-center min-w-[152px] cursor-pointer">
+                    <span class="font-black text-[15px]">❖ 章节树 (50h)</span>
+                    <span class="text-[10px] tracking-[0.2em] text-[#7a4b68] font-bold">FLOWCHART</span>
+                </button>
+                <button onclick="openModal('characters')" class="title-action-btn px-5 py-2 rounded-xl flex flex-col items-center min-w-[152px] cursor-pointer">
+                    <span class="font-black text-[15px]">♥ 角色鉴赏 (6人)</span>
+                    <span class="text-[10px] tracking-[0.2em] text-[#7a4b68] font-bold">6 HEROINES</span>
+                </button>
+                <button onclick="openModal('cg')" class="title-action-btn px-5 py-2 rounded-xl flex flex-col items-center min-w-[144px] cursor-pointer">
+                    <span class="font-black text-[15px]">❀ CG相册</span>
+                    <span class="text-[10px] tracking-[0.2em] text-[#7a4b68] font-bold">GALLERY</span>
+                </button>
+                <button onclick="openModal('config')" class="title-action-btn px-5 py-2 rounded-xl flex flex-col items-center min-w-[144px] cursor-pointer">
+                    <span class="font-black text-[15px]">⚙ 系统设置</span>
+                    <span class="text-[10px] tracking-[0.2em] text-[#7a4b68] font-bold">CONFIG</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== 6. 宽屏弹窗系统 (流程图/存档/读档/6女主鉴赏/CG/设置) ==================== -->
+        <div id="modal-overlay" class="hidden absolute inset-0 z-50 bg-[#120a20]/75 backdrop-blur-sm flex items-center justify-center p-10">
+            <div class="yuzu-window w-full h-full p-6 flex flex-col relative">
+                <div class="flex items-center justify-between pb-3 border-b border-[#d4a359]/45">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-[#d4a359] text-[18px]">✦</span>
+                        <h2 id="modal-title" class="text-[20px] font-black text-[#3a243b] tracking-wider">系统面板</h2>
+                    </div>
+                    <button onclick="closeModal()" class="yuzu-pill px-4 py-1.5 font-bold text-[13px]">✕ 关闭 ESC</button>
+                </div>
+                <div id="modal-body" class="flex-1 overflow-y-auto pt-4 pr-1"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. STRICT 16:9 VIEWPORT SCALER & PORTRAIT DETECTOR (绝不竖屏切换)
+ * ============================================================================
+ */
+let portraitBannerDismissed = false;
+
+function update16x9Viewport() {
+    const stage = document.getElementById('game-stage');
+    const warning = document.getElementById('portrait-warning');
+    const isPortrait = window.innerHeight > window.innerWidth;
+
+    if (isPortrait && !portraitBannerDismissed) {
+        warning.classList.add('show-banner');
+    } else {
+        warning.classList.remove('show-banner');
+    }
+
+    const bannerH = warning.classList.contains('show-banner') ? warning.offsetHeight : 0;
+    const availW = window.innerWidth;
+    const availH = Math.max(200, window.innerHeight - bannerH);
+    const scale = Math.min(availW / 1280, availH / 720);
+
+    stage.style.transform = `scale(${scale})`;
+}
+
+function dismissPortraitWarning() {
+    portraitBannerDismissed = true;
+    update16x9Viewport();
+}
+
+
+/** 全屏 + 锁定横屏 */
+function isFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function toggleFullscreen() {
+    const el = document.documentElement;
+    if (!isFullscreen()) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        const lockLandscape = () => {
+            try {
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(() => {});
+                }
+            } catch (e) {}
+        };
+        if (req) {
+            try {
+                const p = req.call(el);
+                if (p && p.then) p.then(lockLandscape).catch(lockLandscape);
+                else lockLandscape();
+            } catch (e) { lockLandscape(); }
+        } else {
+            lockLandscape();
+        }
+    } else {
+        try {
+            (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        } catch (e) {}
+        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+    }
+    setTimeout(update16x9Viewport, 60);
+    setTimeout(update16x9Viewport, 300);
+}
+document.addEventListener('fullscreenchange', () => { setTimeout(update16x9Viewport, 60); });
+document.addEventListener('webkitfullscreenchange', () => { setTimeout(update16x9Viewport, 60); });
+const fsBtn = document.getElementById('fs-btn');
+if (fsBtn) {
+    fsBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
+}
+// 首次点击页面时自动尝试进入全屏（浏览器要求用户手势）
+document.addEventListener('pointerdown', function autoFullscreen() {
+    if (!isFullscreen()) toggleFullscreen();
+}, { once: true });
+
+
+/** 全屏入口层 */
+const fsGate = document.getElementById('fs-gate');
+const fsGateBtn = document.getElementById('fs-gate-btn');
+function hideFsGate() { if (fsGate) fsGate.classList.add('hide'); }
+function showFsGate() { if (fsGate && !isFullscreen()) fsGate.classList.remove('hide'); }
+if (fsGateBtn) {
+    fsGateBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFullscreen();
+        setTimeout(hideFsGate, 350);
+    });
+}
+document.addEventListener('fullscreenchange', () => { if (isFullscreen()) hideFsGate(); setTimeout(update16x9Viewport, 80); });
+document.addEventListener('webkitfullscreenchange', () => { if (isFullscreen()) hideFsGate(); setTimeout(update16x9Viewport, 80); });
+if (fsGate) showFsGate();
+
+window.addEventListener('resize', update16x9Viewport);
+window.addEventListener('orientationchange', update16x9Viewport);
+
+/**
+ * ============================================================================
+ * 2. WEB AUDIO API 日式八音盒音乐与交互音效引擎
+ * ============================================================================
+ */
+class StarlightAudioEngine {
+    constructor() {
+        this.ctx = null;
+        this.bgmEnabled = true;
+        this.sfxEnabled = true;
+        this.volume = 0.04;
+        this.loopTimer = null;
+        this.step = 0;
+        this.melody = [
+            659.25, 783.99, 987.77, 1318.51, 1174.66, 987.77, 783.99, 659.25,
+            587.33, 659.25, 783.99, 1174.66, 987.77, 783.99, 659.25, 587.33,
+            523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 523.25,
+            587.33, 659.25, 783.99, 987.77, 880.00, 783.99, 659.25, 0
+        ];
+    }
+
+    init() {
+        if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+    }
+
+    note(freq, dur = 0.7, gainScale = 1, type = 'sine') {
+        if (!freq || !this.bgmEnabled) return;
+        try {
+            this.init();
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(this.volume * gainScale, t + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + dur + 0.05);
+        } catch (e) {}
+    }
+
+    startBGM() {
+        if (this.loopTimer) return;
+        this.loopTimer = setInterval(() => {
+            if (!this.bgmEnabled) return;
+            const f = this.melody[this.step % this.melody.length];
+            this.note(f, 0.85, 1.0, 'sine');
+            if (this.step % 4 === 0 && f > 0) {
+                this.note(f * 0.5, 1.25, 0.65, 'triangle');
+            }
+            this.step++;
+        }, 430);
+    }
+
+    toggleBGM() {
+        this.init();
+        this.bgmEnabled = !this.bgmEnabled;
+        if (this.bgmEnabled && !this.loopTimer) this.startBGM();
+        const btn = document.getElementById('title-bgm-toggle');
+        if (btn) {
+            btn.classList.toggle('is-active', this.bgmEnabled);
+            btn.textContent = this.bgmEnabled ? '♪ 八音盒 BGM：开启' : '♪ 八音盒 BGM：静音';
+        }
+        this.click();
+    }
+
+    click() {
+        if (!this.sfxEnabled) return;
+        try {
+            this.init();
+            const t = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(920, t);
+            osc.frequency.exponentialRampToValueAtTime(1400, t + 0.06);
+            gain.gain.setValueAtTime(this.volume * 1.1, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.08);
+        } catch (e) {}
+    }
+
+    chime() {
+        if (!this.sfxEnabled) return;
+        [783.99, 987.77, 1318.51].forEach((f, i) => {
+            setTimeout(() => this.note(f, 0.55, 1.15, 'sine'), i * 75);
+        });
+    }
+}
+
+const audioEngine = new StarlightAudioEngine();
+
+/**
+ * ============================================================================
+ * 3. 六位女主档案数据 (对齐主视觉人设与服装)
+ * ============================================================================
+ */
+const HEROINES = {
+    shizuku: {
+        id: 'shizuku',
+        name: '月咏 雫',
+        en: 'TSUKUYOMI SHIZUKU',
+        role: '学生会副会长 / 星落神社见习巫女',
+        color: '#2b7bbb',
+        accent: '#7ec8e3',
+        height: '161cm',
+        birthday: '11月18日（天蝎座）',
+        favorite: '甘味处限定宇治抹茶大福、玄米茶',
+        magic: '净灵神乐结界・白羽御币',
+        outfits: [
+            { key: 'uniform', label: '巫女白衣绯袴' },
+            { key: 'alt', label: '学生会深蓝制服' }
+        ],
+        catchphrase: '“请、请不要误会！我只是握着御币巡视花见祭，绝对不是在偷吃抹茶大福！”',
+        bio: '黑直长发温婉动人的星落学园副会长，左肩佩有星落学园纹章的神社见习巫女。举止端庄优雅，唯独遇到甜食和妖怪怪谈时会瞬间脸红结巴。'
+    },
+    reina: {
+        id: 'reina',
+        name: '七海 玲奈',
+        en: 'NANAMI REINA',
+        role: '星屑天文部部长 / 星夜大魔女',
+        color: '#d63384',
+        accent: '#ff9aa2',
+        height: '156cm',
+        birthday: '7月7日（巨蟹座）',
+        favorite: '草莓可丽饼、星星金平糖',
+        magic: '星屑炼金术・七彩星辰魔帽',
+        outfits: [
+            { key: 'uniform', label: '星夜尖顶魔女裙' },
+            { key: 'alt', label: '柔粉花边私服' }
+        ],
+        catchphrase: '“库库库……欢迎来到星落街花见祭，被星辰引力牵引而来的使魔候选人！”',
+        bio: '戴着缀满金色星星的尖顶魔女帽、拥有及腰银白双马尾与过膝白丝袜的元气少女。自称守护星落街的大魔女，关键时刻总能用炼金魔法保护同伴。'
+    },
+    shiori: {
+        id: 'shiori',
+        name: '白鸟 诗织',
+        en: 'SHIRATORI SHIORI',
+        role: '古书馆司书 / 千年魔导书精灵',
+        color: '#6f42c1',
+        accent: '#c7ceea',
+        height: '158cm',
+        birthday: '2月22日（双鱼座）',
+        favorite: '蜂蜜热牛奶、软绵绵的书垫',
+        magic: '言灵具现化・星辰编年史',
+        outfits: [
+            { key: 'uniform', label: '米色针织开衫制服' },
+            { key: 'alt', label: '紫罗兰书灵礼裙' }
+        ],
+        catchphrase: '“呼啊……怀里这本《星辰编年史》刚刚翻到了新的一页，上面写着你的名字呢……”',
+        bio: '留着柔顺薰衣草色长发、身穿温暖米色针织开衫与百褶裙、怀抱烫金古魔导书的文静学姐。真实身份是栖息在古老典籍中的书灵少女。'
+    },
+    rinne: {
+        id: 'rinne',
+        name: '绯宫 凛音',
+        en: 'HIMEMIYA RINNE',
+        role: '东门鸟居守护者 / 绯樱剑士',
+        color: '#e63946',
+        accent: '#ff6f69',
+        height: '164cm',
+        birthday: '4月9日（白羊座）',
+        favorite: '三色团子、辣味咖喱面包',
+        magic: '绯樱一刀流・断钢破邪双刀',
+        outfits: [
+            { key: 'uniform', label: '白衣深绯剑道袴' },
+            { key: 'alt', label: '绯樱祭典羽织' }
+        ],
+        catchphrase: '“哼、谁担心你了！我只是扛着佩刀顺路巡逻花见祭而已，别自作多情！”',
+        bio: '扎着爽朗绯红高马尾、肩扛太刀腰佩胁差的凛然剑道少女。性格好强又傲娇，嘴上不饶人，被温柔夸奖时却会手足无措地红透耳根。'
+    },
+    kirika: {
+        id: 'kirika',
+        name: '九条 雾香',
+        en: 'KUJO KIRIKA',
+        role: '甘味处＆咖啡厅“星屑亭”店长',
+        color: '#2d8a68',
+        accent: '#52b788',
+        height: '168cm',
+        birthday: '9月30日（天秤座）',
+        favorite: '大吉岭红茶、和风草莓芭菲',
+        magic: '幻梦茶雾・记忆调香术',
+        outfits: [
+            { key: 'uniform', label: '蕾丝女仆围裙装' },
+            { key: 'alt', label: '翡翠夜宴丝绒裙' }
+        ],
+        catchphrase: '“哎呀，花见祭逛累了吗？快到姐姐的店里坐坐，请你吃特制和风甜点哦♪”',
+        bio: '戴着精致白色蕾丝女仆头饰、拥有暖栗色蓬松卷发与温柔笑容的店长姐姐。既是秘密结社的赞助人，也是最喜欢捉弄纯情后辈的治愈系大姐姐。'
+    },
+    lulu: {
+        id: 'lulu',
+        name: '艾露薇娅 (露露)',
+        en: 'ELVIA / LULU',
+        role: '坠入星落街的彩虹星之使魔',
+        color: '#d97706',
+        accent: '#f3c623',
+        height: '142cm',
+        birthday: '12月24日（摩羯座）',
+        favorite: '焦糖布丁、发光的星星糖',
+        magic: '星核共鸣・天使光翼瞬移',
+        outfits: [
+            { key: 'uniform', label: '星光粉紫羽翼裙' },
+            { key: 'alt', label: '学园迷你水手服' }
+        ],
+        catchphrase: '“呜咪！只要分露露一块焦糖布丁，露露就扇动小翅膀带你去看最美的星星！”',
+        bio: '金发挑染粉蓝渐变双马尾、发间别着金色大星星发夹、背后长着一对纯白小翅膀的天真星灵少女，是维系七重封印的核心钥匙。'
+    }
+};
+
+/**
+ * ============================================================================
+ * 4. 商业级日系美少女动漫厚涂＋赛璐璐柔光立绘引擎 (Yuzusoft Anime Style)
+ * ============================================================================
+ */
+function renderHeroineSVG(charId, expr = 'normal', isFace = false, outfit = 'uniform') {
+    const uid = `${charId}_${expr}_${outfit}_${isFace ? 'f' : 's'}`;
+    const vb = isFace ? "96 42 208 208" : "10 6 380 544";
+    const isBlush = expr === 'blush';
+    const isSmile = expr === 'smile';
+    const isShock = expr === 'shock';
+    const isSmug  = expr === 'smug';
+
+    // 共享日系美少女空气感高光与渐变定义
+    const commonDefs = `
+        <defs>
+            <linearGradient id="skin_${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff5ef"/>
+                <stop offset="65%" stop-color="#ffe8de"/>
+                <stop offset="100%" stop-color="#f7cfc2"/>
+            </linearGradient>
+            <radialGradient id="blush_${uid}" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff6b8b" stop-opacity="${isBlush || isShock ? '0.82' : '0.45'}"/>
+                <stop offset="100%" stop-color="#ff8fa3" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="hairShine_${uid}" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+                <stop offset="30%" stop-color="#ffffff" stop-opacity="0.72"/>
+                <stop offset="50%" stop-color="#ffffff" stop-opacity="0.25"/>
+                <stop offset="70%" stop-color="#ffffff" stop-opacity="0.78"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="clothShade_${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#2c1638" stop-opacity="0.22"/>
+            </linearGradient>
+            <filter id="softGlow_${uid}" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+        </defs>
+    `;
+
+    // 柚子社风大眼渲染辅助函数（多层次渐变虹膜 + 睫毛 + 双星光高光）
+    const renderAnimeEyes = (irisTop, irisBot, browColor) => {
+        let browL = "M151 141 Q169 135 185 141";
+        let browR = "M215 141 Q231 135 249 141";
+        if (isBlush) {
+            browL = "M151 140 Q169 147 185 143";
+            browR = "M215 143 Q231 147 249 140";
+        } else if (isSmug) {
+            browL = "M151 137 Q169 145 185 141";
+            browR = "M215 141 Q231 145 249 137";
+        } else if (isShock) {
+            browL = "M151 132 Q169 124 185 134";
+            browR = "M215 134 Q231 124 249 132";
+        } else if (isSmile) {
+            browL = "M151 137 Q169 130 185 138";
+            browR = "M215 138 Q231 130 249 137";
+        }
+
+        let mouth = `<path d="M192 206 Q200 210 208 206" stroke="#b8566d" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+        if (isSmile) {
+            mouth = `<path d="M188 203 Q200 219 212 203 Q200 206 188 203 Z" fill="#ff859d" stroke="#b8566d" stroke-width="1.8"/>`;
+        } else if (isShock) {
+            mouth = `<ellipse cx="200" cy="208" rx="6.5" ry="9" fill="#ff859d" stroke="#b8566d" stroke-width="1.8"/>`;
+        } else if (isBlush) {
+            mouth = `<path d="M190 208 Q195 203 200 208 Q205 203 210 208" stroke="#b8566d" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
+        } else if (isSmug) {
+            mouth = `<path d="M189 206 Q197 210 203 203 Q208 208 213 202" stroke="#b8566d" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+        }
+
+        const eyeRy = isShock ? 14.5 : (isSmile ? 11.5 : 13);
+        return `
+            <defs>
+                <linearGradient id="iris_${uid}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="${irisTop}"/>
+                    <stop offset="55%" stop-color="${irisBot}"/>
+                    <stop offset="100%" stop-color="#fff3b0"/>
+                </linearGradient>
+            </defs>
+            <!-- 柔美腮红喷枪 -->
+            <ellipse cx="158" cy="186" rx="18" ry="9" fill="url(#blush_${uid})"/>
+            <ellipse cx="242" cy="186" rx="18" ry="9" fill="url(#blush_${uid})"/>
+            <line x1="154" y1="184" x2="150" y2="189" stroke="#ff6b8b" stroke-width="1.5" opacity="${isBlush ? '0.85' : '0.35'}"/>
+            <line x1="160" y1="184" x2="156" y2="189" stroke="#ff6b8b" stroke-width="1.5" opacity="${isBlush ? '0.85' : '0.35'}"/>
+            <line x1="240" y1="184" x2="236" y2="189" stroke="#ff6b8b" stroke-width="1.5" opacity="${isBlush ? '0.85' : '0.35'}"/>
+            <line x1="246" y1="184" x2="242" y2="189" stroke="#ff6b8b" stroke-width="1.5" opacity="${isBlush ? '0.85' : '0.35'}"/>
+            <!-- 眉毛 -->
+            <path d="${browL}" stroke="${browColor}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="${browR}" stroke="${browColor}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <!-- 左眼 -->
+            <ellipse cx="169" cy="168" rx="14" ry="${eyeRy}" fill="#ffffff"/>
+            <ellipse cx="169" cy="169" rx="11.5" ry="${eyeRy - 1}" fill="url(#iris_${uid})"/>
+            <ellipse cx="169" cy="169" rx="5.5" ry="${eyeRy * 0.48}" fill="${irisTop}"/>
+            <path d="M153 163 Q169 149 185 163" stroke="#241529" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+            <circle cx="164" cy="162" r="4.5" fill="#ffffff"/>
+            <circle cx="174" cy="174" r="2.2" fill="#ffffff" opacity="0.9"/>
+            <!-- 右眼 -->
+            <ellipse cx="231" cy="168" rx="14" ry="${eyeRy}" fill="#ffffff"/>
+            <ellipse cx="231" cy="169" rx="11.5" ry="${eyeRy - 1}" fill="url(#iris_${uid})"/>
+            <ellipse cx="231" cy="169" rx="5.5" ry="${eyeRy * 0.48}" fill="${irisTop}"/>
+            <path d="M215 163 Q231 149 247 163" stroke="#241529" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+            <circle cx="226" cy="162" r="4.5" fill="#ffffff"/>
+            <circle cx="236" cy="174" r="2.2" fill="#ffffff" opacity="0.9"/>
+            <!-- 精致鼻尖高光与小嘴 -->
+            <circle cx="200" cy="189" r="1.4" fill="#d98a7c"/>
+            ${mouth}
+        `;
+    };
+
+    // ==================== 1. 月咏 雫 (黑直长发 + 白衣红袴巫女 + 学园徽章 + 御币) ====================
+    if (charId === 'shizuku') {
+        const outfitSVG = outfit === 'alt'
+            ? `<path d="M132 268 C132 244, 268 244, 268 268 L298 545 L102 545 Z" fill="#1e293b"/>
+               <path d="M152 252 L200 318 L248 252 L228 246 L200 284 L172 246 Z" fill="#f8fafc" stroke="#d4a359" stroke-width="2"/>
+               <path d="M200 288 L178 326 L193 333 L200 304 L207 333 L222 326 Z" fill="#3b82f6"/>`
+            : `<!-- 巫女白衣与左肩星落学园徽章 -->
+               <path d="M126 266 C126 242, 274 242, 274 266 L306 415 L94 415 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+               <path d="M154 248 L200 322 L246 248 L228 244 L200 288 L172 244 Z" fill="#dc2626"/>
+               <circle cx="242" cy="285" r="11" fill="#1d4ed8" stroke="#f6d899" stroke-width="2.5"/>
+               <polygon points="242,278 244,283 249,283 245,286 246,291 242,288 238,291 239,286 235,283 240,283" fill="#f6d899"/>
+               <!-- 朱红巫女袴裙与蝴蝶结 -->
+               <path d="M122 385 L278 385 L302 545 L98 545 Z" fill="#c82333"/>
+               <line x1="168" y1="385" x2="156" y2="545" stroke="#8b1521" stroke-width="2.5"/>
+               <line x1="200" y1="385" x2="200" y2="545" stroke="#8b1521" stroke-width="2.5"/>
+               <line x1="232" y1="385" x2="244" y2="545" stroke="#8b1521" stroke-width="2.5"/>
+               <path d="M174 385 L200 402 L226 385 L218 426 L200 405 L182 426 Z" fill="#e63946" stroke="#9b1b26" stroke-width="1.5"/>
+               <!-- 手持木质御币 -->
+               <g transform="translate(132, 315) rotate(-28)">
+                   <rect x="0" y="0" width="9" height="110" rx="3" fill="#b07d4f"/>
+                   <path d="M-14 6 L4 18 L-12 30 L4 42 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                   <path d="M23 6 L5 18 L21 30 L5 42 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+               </g>`;
+        return `
+        <svg viewBox="${vb}" class="w-full h-full overflow-visible">
+            ${commonDefs}
+            <defs>
+                <linearGradient id="hair_shizuku_${uid}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2b2d42"/>
+                    <stop offset="50%" stop-color="#1a1b29"/>
+                    <stop offset="100%" stop-color="#3a3d5c"/>
+                </linearGradient>
+            </defs>
+            <!-- 丝滑黑长直后发 -->
+            <path d="M112 135 C92 245, 90 395, 114 525 L286 525 C310 395, 308 245, 288 135 Z" fill="url(#hair_shizuku_${uid})"/>
+            <path d="M112 220 Q200 202 288 220 L288 242 Q200 224 112 242 Z" fill="url(#hairShine_${uid})"/>
+            ${outfitSVG}
+            <rect x="186" y="218" width="28" height="38" rx="10" fill="url(#skin_${uid})"/>
+            <path d="M140 135 C140 88, 260 88, 260 135 C260 194, 232 228, 200 228 C168 228, 140 194, 140 135 Z" fill="url(#skin_${uid})"/>
+            ${renderAnimeEyes('#1e293b', '#64748b', '#1e293b')}
+            <!-- 齐刘海与柔顺鬓发 -->
+            <path d="M132 145 C135 72, 265 72, 268 145 C254 118, 240 148, 226 146 C214 118, 206 150, 200 150 C194 150, 186 118, 174 146 C160 148, 146 118, 132 145 Z" fill="url(#hair_shizuku_${uid})"/>
+            <path d="M132 142 C124 210, 128 280, 142 330 C145 270, 144 205, 144 150 Z" fill="url(#hair_shizuku_${uid})"/>
+            <path d="M268 142 C276 210, 272 280, 258 330 C255 270, 256 205, 256 150 Z" fill="url(#hair_shizuku_${uid})"/>
+            <path d="M145 112 Q200 98 255 112 L252 124 Q200 110 148 124 Z" fill="url(#hairShine_${uid})"/>
+        </svg>`;
+    }
+
+    // ==================== 2. 七海 玲奈 (星夜尖顶魔女帽 + 银白双马尾 + 星星荷叶裙) ====================
+    if (charId === 'reina') {
+        const outfitSVG = outfit === 'alt'
+            ? `<path d="M128 265 C128 244, 272 244, 272 265 L302 545 L98 545 Z" fill="#fff0f6"/>
+               <path d="M148 255 L200 325 L252 255 L252 545 L148 545 Z" fill="#f48fb1"/>`
+            : `<!-- 星空魔女荷叶边蓬蓬裙 + 金色大星星 -->
+               <path d="M134 265 C134 242, 266 242, 266 265 L312 435 Q200 462 88 435 Z" fill="#2b2144" stroke="#d4a359" stroke-width="2"/>
+               <path d="M155 252 L200 315 L245 252 L226 245 L200 282 L174 245 Z" fill="#ffffff"/>
+               <polygon points="200,282 206,295 220,295 209,303 213,316 200,308 187,316 191,303 180,295 194,295" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/>
+               <polygon points="152,395 158,408 172,408 161,416 165,429 152,421 139,429 143,416 132,408 146,408" fill="#fde047"/>
+               <polygon points="248,395 254,408 268,408 257,416 261,429 248,421 235,429 239,416 228,408 242,408" fill="#fde047"/>
+               <path d="M88 435 Q115 452 144 438 Q172 454 200 440 Q228 454 256 438 Q285 452 312 435 L316 448 Q200 475 84 448 Z" fill="#f8fafc"/>
+               <!-- 双腿与白色蕾丝过膝袜 -->
+               <rect x="158" y="445" width="28" height="100" fill="#ffffff"/>
+               <rect x="214" y="445" width="28" height="100" fill="#ffffff"/>`;
+        return `
+        <svg viewBox="${vb}" class="w-full h-full overflow-visible">
+            ${commonDefs}
+            <defs>
+                <linearGradient id="hair_reina_${uid}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#f1f5f9"/>
+                    <stop offset="55%" stop-color="#cbd5e1"/>
+                    <stop offset="100%" stop-color="#94a3b8"/>
+                </linearGradient>
+            </defs>
+            <!-- 飘逸银白长双马尾 -->
+            <path d="M126 138 C64 162, 52 310, 82 455 C110 395, 116 275, 138 175 Z" fill="url(#hair_reina_${uid})"/>
+            <path d="M274 138 C336 162, 348 310, 318 455 C290 395, 284 275, 262 175 Z" fill="url(#hair_reina_${uid})"/>
+            ${outfitSVG}
+            <rect x="187" y="218" width="26" height="36" rx="10" fill="url(#skin_${uid})"/>
+            <path d="M142 136 C142 90, 258 90, 258 136 C258 192, 232 226, 200 226 C168 226, 142 192, 142 136 Z" fill="url(#skin_${uid})"/>
+            ${renderAnimeEyes('#1d4ed8', '#60a5fa', '#64748b')}
+            <!-- 银白前发 -->
+            <path d="M134 144 C138 78, 262 78, 266 144 C250 120, 236 148, 222 142 C210 116, 198 148, 188 144 C174 118, 156 146, 134 144 Z" fill="url(#hair_reina_${uid})"/>
+            <!-- 标志性星夜尖顶大魔女帽 -->
+            <g transform="translate(0, -10)">
+                <ellipse cx="200" cy="108" rx="125" ry="26" fill="#31244d" stroke="#d4a359" stroke-width="2"/>
+                <path d="M132 104 L188 14 Q205 6 226 26 L268 104 Z" fill="#3b2c5e"/>
+                <path d="M144 92 Q200 106 256 92 L262 104 Q200 118 138 104 Z" fill="#a855f7"/>
+                <polygon points="222,68 228,80 242,80 231,88 235,100 222,92 209,100 213,88 202,80 216,80" fill="#fde047" stroke="#fff" stroke-width="1.5"/>
+            </g>
+            <!-- 双马尾星星发饰 -->
+            <polygon points="122,124 126,133 136,133 128,139 131,148 122,142 113,148 116,139 108,133 118,133" fill="#fde047"/>
+            <polygon points="278,124 282,133 292,133 284,139 287,148 278,142 269,148 272,139 264,133 274,133" fill="#fde047"/>
+        </svg>`;
+    }
+
+    // ==================== 3. 白鸟 诗织 (薰衣草长发 + 米色针织开衫 + 烫金古魔导书) ====================
+    if (charId === 'shiori') {
+        const outfitSVG = outfit === 'alt'
+            ? `<path d="M130 265 C130 242, 270 242, 270 265 L305 545 L95 545 Z" fill="#ede9fe"/>
+               <path d="M155 250 L200 322 L245 250 L245 545 L155 545 Z" fill="#a78bfa"/>`
+            : `<!-- 米色温暖针织开衫 + 深蓝水手领 + 百褶裙 -->
+               <path d="M132 264 C132 242, 268 242, 268 264 L294 425 L106 425 Z" fill="#e6ccb2" stroke="#b08968" stroke-width="2"/>
+               <path d="M158 248 L200 304 L242 248 L224 244 L200 278 L176 244 Z" fill="#1e293b"/>
+               <path d="M134 418 L266 418 L286 520 L114 520 Z" fill="#334155"/>
+               <rect x="164" y="518" width="24" height="32" fill="#27272a"/>
+               <rect x="212" y="518" width="24" height="32" fill="#27272a"/>
+               <!-- 双手怀抱烫金古魔导书 -->
+               <g transform="translate(152, 312) rotate(-6)">
+                   <rect x="0" y="0" width="92" height="114" rx="6" fill="#4a3525" stroke="#d4a359" stroke-width="3"/>
+                   <rect x="12" y="14" width="68" height="86" fill="none" stroke="#f6d899" stroke-width="1.8"/>
+                   <circle cx="46" cy="57" r="18" fill="none" stroke="#f6d899" stroke-width="1.5"/>
+               </g>`;
+        return `
+        <svg viewBox="${vb}" class="w-full h-full overflow-visible">
+            ${commonDefs}
+            <defs>
+                <linearGradient id="hair_shiori_${uid}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ddd6fe"/>
+                    <stop offset="55%" stop-color="#c4b5fd"/>
+                    <stop offset="100%" stop-color="#a78bfa"/>
+                </linearGradient>
+            </defs>
+            <path d="M114 140 C98 245, 102 395, 118 518 L282 518 C298 395, 302 245, 286 140 Z" fill="url(#hair_shiori_${uid})"/>
+            <path d="M116 205 Q200 188 284 205 L284 224 Q200 207 116 224 Z" fill="url(#hairShine_${uid})"/>
+            ${outfitSVG}
+            <rect x="186" y="218" width="28" height="36" rx="10" fill="url(#skin_${uid})"/>
+            <path d="M142 135 C142 90, 258 90, 258 135 C258 190, 232 226, 200 226 C168 226, 142 190, 142 135 Z" fill="url(#skin_${uid})"/>
+            ${renderAnimeEyes('#5b21b6', '#a78bfa', '#6d28d9')}
+            <path d="M134 144 C138 76, 262 76, 266 144 C250 118, 234 146, 220 144 C208 120, 192 146, 180 144 C166 146, 150 118, 134 144 Z" fill="url(#hair_shiori_${uid})"/>
+            <path d="M146 112 Q200 98 254 112 L250 124 Q200 110 150 124 Z" fill="url(#hairShine_${uid})"/>
+        </svg>`;
+    }
+
+    // ==================== 4. 绯宫 凛音 (绯红高马尾 + 剑道白衣深红袴 + 肩扛太刀与佩刀) ====================
+    if (charId === 'rinne') {
+        const outfitSVG = outfit === 'alt'
+            ? `<path d="M128 265 C128 242, 272 242, 272 265 L305 545 L95 545 Z" fill="#991b1b"/>
+               <path d="M156 250 L200 325 L244 250 L244 545 L156 545 Z" fill="#fef2f2"/>`
+            : `<!-- 肩扛黑鞘太刀 -->
+               <g transform="translate(86, 265) rotate(-18)">
+                   <rect x="0" y="0" width="245" height="9" rx="3" fill="#291d1e" stroke="#d4a359" stroke-width="1.2"/>
+                   <rect x="52" y="-7" width="6" height="23" rx="2" fill="#f6d899"/>
+                   <rect x="0" y="0" width="52" height="9" fill="#7f1d1d"/>
+               </g>
+               <!-- 剑道白衣与深绯色袴裙 -->
+               <path d="M130 264 C130 242, 270 242, 270 264 L298 395 L102 395 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+               <path d="M162 248 L200 318 L238 248 L222 244 L200 284 L178 244 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+               <path d="M124 382 L276 382 L300 545 L100 545 Z" fill="#7f1d1d"/>
+               <rect x="130" y="376" width="140" height="16" fill="#991b1b"/>
+               <!-- 腰间佩刀 -->
+               <g transform="translate(155, 368) rotate(32)">
+                   <rect x="0" y="0" width="175" height="9" rx="3" fill="#3b2628" stroke="#d4a359" stroke-width="1.2"/>
+                   <rect x="42" y="-7" width="6" height="23" rx="2" fill="#f6d899"/>
+               </g>`;
+        return `
+        <svg viewBox="${vb}" class="w-full h-full overflow-visible">
+            ${commonDefs}
+            <defs>
+                <linearGradient id="hair_rinne_${uid}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ef4444"/>
+                    <stop offset="55%" stop-color="#b91c1c"/>
+                    <stop offset="100%" stop-color="#7f1d1d"/>
+                </linearGradient>
+            </defs>
+            <!-- 飘逸绯红高马尾 -->
+            <path d="M236 86 C305 68, 345 195, 322 365 C298 292, 290 192, 246 122 Z" fill="url(#hair_rinne_${uid})"/>
+            <circle cx="244" cy="96" r="14" fill="#f6d899" stroke="#fff" stroke-width="2"/>
+            ${outfitSVG}
+            <rect x="186" y="218" width="28" height="36" rx="10" fill="url(#skin_${uid})"/>
+            <path d="M142 135 C142 90, 258 90, 258 135 C258 190, 232 226, 200 226 C168 226, 142 190, 142 135 Z" fill="url(#skin_${uid})"/>
+            ${renderAnimeEyes('#991b1b', '#f59e0b', '#7f1d1d')}
+            <path d="M134 144 C138 75, 262 75, 266 144 C250 116, 235 148, 222 142 C210 114, 198 148, 186 144 C172 116, 154 146, 134 144 Z" fill="url(#hair_rinne_${uid})"/>
+            <path d="M146 112 Q200 98 254 112 L250 124 Q200 110 150 124 Z" fill="url(#hairShine_${uid})"/>
+        </svg>`;
+    }
+
+    // ==================== 5. 九条 雾香 (暖栗色卷发 + 白色蕾丝女仆头饰 + 柔粉花边女仆装) ====================
+    if (charId === 'kirika') {
+        const outfitSVG = outfit === 'alt'
+            ? `<path d="M124 265 C124 240, 276 240, 276 265 L312 545 L88 545 Z" fill="#064e3b"/>
+               <path d="M164 252 L200 328 L236 252 L236 545 L164 545 Z" fill="#ecfdf5"/>`
+            : `<!-- 柔粉古典女仆连衣裙 + 纯白荷叶边围裙 + 红色蝴蝶结 -->
+               <path d="M130 264 C130 242, 270 242, 270 264 L314 485 Q200 510 86 485 Z" fill="#f4a29e"/>
+               <path d="M160 250 L200 315 L240 250 L225 245 L200 282 L175 245 Z" fill="#ffffff"/>
+               <path d="M200 282 L178 302 L192 312 L200 295 L208 312 L222 302 Z" fill="#e63946"/>
+               <!-- 蕾丝花边白围裙 -->
+               <path d="M150 315 L250 315 L278 480 Q200 502 122 480 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+               <rect x="166" y="490" width="22" height="55" fill="url(#skin_${uid})"/>
+               <rect x="212" y="490" width="22" height="55" fill="url(#skin_${uid})"/>`;
+        return `
+        <svg viewBox="${vb}" class="w-full h-full overflow-visible">
+            ${commonDefs}
+            <defs>
+                <linearGradient id="hair_kirika_${uid}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#c68b59"/>
+                    <stop offset="55%" stop-color="#9c6644"/>
+                    <stop offset="100%" stop-color="#7f4f24"/>
+                </linearGradient>
+            </defs>
+            <!-- 蓬松暖栗色中长卷发 -->
+            <path d="M115 135 C92 195, 96 290, 122 340 L278 340 C304 290, 308 195, 285 135 Z" fill="url(#hair_kirika_${uid})"/>
+            <!-- 白色蕾丝女仆头饰 -->
+            <path d="M136 112 Q200 72 264 112 L254 128 Q200 94 146 128 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            ${outfitSVG}
+            <rect x="186" y="218" width="28" height="38" rx="10" fill="url(#skin_${uid})"/>
+            <path d="M142 135 C142 90, 258 90, 258 135 C258 192, 232 228, 200 228 C168 228, 142 192, 142 135 Z" fill="url(#skin_${uid})"/>
+            ${renderAnimeEyes('#7f4f24', '#d97706', '#7f4f24')}
+            <path d="M134 144 C138 78, 262 78, 266 144 C248 118, 230 150, 212 142 C196 122, 172 152, 134 144 Z" fill="url(#hair_kirika_${uid})"/>
+            <path d="M146 112 Q200 98 254 112 L250 124 Q200 110 150 124 Z" fill="url(#hairShine_${uid})"/>
+        </svg>`;
+    }
+
+    // ==================== 6. 艾露薇娅 / 露露 (金发粉蓝挑染双马尾 + 大星星发夹 + 小天使羽翼) ====================
+    const luluCloth = outfit === 'alt'
+        ? `<path d="M136 272 C136 250, 264 250, 264 272 L292 545 L108 545 Z" fill="#1e3a8a"/>
+           <path d="M156 256 L200 322 L244 256 L225 250 L200 288 L175 250 Z" fill="#ffffff"/>`
+        : `<!-- 纯白天使小羽翼 -->
+           <path d="M145 290 C82 260, 72 335, 135 352 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+           <path d="M255 290 C318 260, 328 335, 265 352 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+           <!-- 粉紫梦幻星光连衣裙 + 星星点缀 -->
+           <path d="M134 270 C134 246, 266 246, 266 270 L298 455 Q200 480 102 455 Z" fill="#fce7f3" stroke="#f48fb1" stroke-width="2"/>
+           <path d="M200 278 L174 300 L188 312 L200 294 L212 312 L226 300 Z" fill="#7dd3fc"/>
+           <polygon points="154,395 160,408 174,408 163,416 167,429 154,421 141,429 145,416 134,408 148,408" fill="#fde047"/>
+           <polygon points="246,395 252,408 266,408 255,416 259,429 246,421 233,429 237,416 226,408 240,408" fill="#fde047"/>
+           <rect x="166" y="460" width="22" height="85" fill="url(#skin_${uid})"/>
+           <rect x="212" y="460" width="22" height="85" fill="url(#skin_${uid})"/>`;
+    return `
+    <svg viewBox="${vb}" class="w-full h-full overflow-visible">
+        ${commonDefs}
+        <defs>
+            <linearGradient id="hair_lulu_${uid}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="50%" stop-color="#fbcfe8"/>
+                <stop offset="100%" stop-color="#bae6fd"/>
+            </linearGradient>
+        </defs>
+        <!-- 金发粉蓝彩虹挑染双马尾 -->
+        <path d="M128 136 C70 160, 62 295, 88 425 C112 365, 118 265, 138 175 Z" fill="url(#hair_lulu_${uid})"/>
+        <path d="M272 136 C330 160, 338 295, 312 425 C288 365, 282 265, 262 175 Z" fill="url(#hair_lulu_${uid})"/>
+        ${luluCloth}
+        <rect x="187" y="220" width="26" height="36" rx="10" fill="url(#skin_${uid})"/>
+        <path d="M144 138 C144 94, 256 94, 256 138 C256 192, 230 226, 200 226 C170 226, 144 192, 144 138 Z" fill="url(#skin_${uid})"/>
+        ${renderAnimeEyes('#9333ea', '#f472b6', '#ca8a04')}
+        <path d="M136 144 C140 82, 260 82, 264 144 C248 122, 234 148, 220 144 C208 118, 196 148, 184 144 C170 120, 154 148, 136 144 Z" fill="#fef08a"/>
+        <!-- 头顶两侧标志性大星星发夹 -->
+        <polygon points="138,94 144,108 160,108 147,117 152,131 138,122 124,131 129,117 116,108 132,108" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/>
+        <polygon points="262,94 268,108 284,108 271,117 276,131 262,122 248,131 253,117 240,108 256,108" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/>
+    </svg>`;
+}
+
+/**
+ * ============================================================================
+ * 5. 高精多层日系动漫背景生成 (含主视觉暮色灯笼花见祭商店街)
+ * ============================================================================
+ */
+const SCENES = {
+    starfall_street: { name: "星落街・暮色灯笼花见祭", grad: "linear-gradient(135deg, #2b214c, #8c5383, #f3a683)" },
+    clubroom_day: { name: "天文部・午后暖阳", grad: "linear-gradient(135deg, #ffecd2, #fcb69f)" },
+    clubroom_sunset: { name: "天文部・茜色黄昏", grad: "linear-gradient(135deg, #9d4edd, #ff758f, #ffb703)" },
+    library_moon: { name: "星落古书馆・月光书架", grad: "linear-gradient(135deg, #1e1b4b, #4c1d95)" },
+    shrine_sakura: { name: "东门神社・夜樱鸟居", grad: "linear-gradient(135deg, #2b102f, #9d174d)" },
+    cafe_kirika: { name: "甘味处＆星屑亭・暖灯茶室", grad: "linear-gradient(135deg, #4a2c18, #9c6644)" }
+};
+
+function renderSceneSVG(bgId) {
+    // 1. 复刻主视觉：暮色靛紫星空＋弯月＋盛开粉樱＋满街暖黄纸灯笼（甘味处/神社/学园/花见祭）＋石板商店街
+    if (bgId === 'starfall_street') {
+        return `
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+            <defs>
+                <linearGradient id="twilightSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#2c2a59"/>
+                    <stop offset="38%" stop-color="#6b5b8e"/>
+                    <stop offset="68%" stop-color="#d49a89"/>
+                    <stop offset="100%" stop-color="#f7d1ba"/>
+                </linearGradient>
+                <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff3b0" stop-opacity="0.95"/>
+                    <stop offset="45%" stop-color="#ffb703" stop-opacity="0.55"/>
+                    <stop offset="100%" stop-color="#fb8500" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="stoneRoad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#8c7a8e"/>
+                    <stop offset="100%" stop-color="#584b63"/>
+                </linearGradient>
+            </defs>
+            <!-- 暮色柔光渐变天空 -->
+            <rect width="1280" height="720" fill="url(#twilightSky)"/>
+            <!-- 柔和晚霞云层 -->
+            <ellipse cx="320" cy="240" rx="280" ry="45" fill="#f8ad9d" opacity="0.35"/>
+            <ellipse cx="940" cy="210" rx="310" ry="50" fill="#fbc4ab" opacity="0.35"/>
+            <!-- 弯弯金色月牙 -->
+            <path d="M745 78 A24 24 0 1 0 772 106 A19 19 0 1 1 745 78 Z" fill="#fff3b0"/>
+            <!-- 右上角与远景盛开樱花树冠 -->
+            <circle cx="1060" cy="110" r="165" fill="#f9bec7" opacity="0.72"/>
+            <circle cx="1180" cy="150" r="140" fill="#ffccd5" opacity="0.78"/>
+            <circle cx="540" cy="340" r="110" fill="#f9bec7" opacity="0.55"/>
+            <!-- 远景鸟居剪影 -->
+            <g transform="translate(595, 365)" opacity="0.55">
+                <rect x="18" y="15" width="8" height="80" fill="#9e475c"/>
+                <rect x="64" y="15" width="8" height="80" fill="#9e475c"/>
+                <rect x="6" y="12" width="78" height="7" fill="#9e475c"/>
+                <rect x="12" y="28" width="66" height="5" fill="#9e475c"/>
+            </g>
+            <!-- 透视石板街道 -->
+            <polygon points="480,450 800,450 1120,720 160,720" fill="url(#stoneRoad)"/>
+            <line x1="640" y1="450" x2="640" y2="720" stroke="#42364d" stroke-width="2" opacity="0.45"/>
+            <line x1="560" y1="450" x2="400" y2="720" stroke="#42364d" stroke-width="2" opacity="0.45"/>
+            <line x1="720" y1="450" x2="880" y2="720" stroke="#42364d" stroke-width="2" opacity="0.45"/>
+            <!-- 两侧木造和风町屋建筑 -->
+            <polygon points="0,120 480,380 480,530 0,680" fill="#3d314a"/>
+            <polygon points="1280,110 800,380 800,530 1280,680" fill="#352a42"/>
+            <!-- 左侧立牌：“満開！花見祭り” -->
+            <g transform="translate(18, 345)">
+                <rect x="0" y="0" width="86" height="260" rx="6" fill="#f7cad0" stroke="#9e475c" stroke-width="3"/>
+                <text x="43" y="42" text-anchor="middle" fill="#802b40" font-size="22" font-weight="900">満</text>
+                <text x="43" y="72" text-anchor="middle" fill="#802b40" font-size="22" font-weight="900">開</text>
+                <text x="43" y="98" text-anchor="middle" fill="#802b40" font-size="20" font-weight="900">！</text>
+                <text x="43" y="132" text-anchor="middle" fill="#802b40" font-size="22" font-weight="900">花</text>
+                <text x="43" y="164" text-anchor="middle" fill="#802b40" font-size="22" font-weight="900">見</text>
+                <text x="43" y="196" text-anchor="middle" fill="#802b40" font-size="22" font-weight="900">祭</text>
+                <text x="43" y="228" text-anchor="middle" fill="#802b40" font-size="22" font-weight="900">り</text>
+            </g>
+            <!-- 暖光灯笼光晕与竖排文字灯笼（甘味处 / 神社 / 花见祭 / 学园） -->
+            <circle cx="110" cy="105" r="95" fill="url(#lanternGlow)"/>
+            <rect x="74" y="28" width="72" height="148" rx="34" fill="#ffe599" stroke="#d97706" stroke-width="3"/>
+            <text x="110" y="76" text-anchor="middle" fill="#5c2d16" font-size="24" font-weight="900">甘</text>
+            <text x="110" y="110" text-anchor="middle" fill="#5c2d16" font-size="24" font-weight="900">味</text>
+            <text x="110" y="144" text-anchor="middle" fill="#5c2d16" font-size="24" font-weight="900">処</text>
+
+            <circle cx="242" cy="195" r="78" fill="url(#lanternGlow)"/>
+            <rect x="214" y="134" width="56" height="118" rx="26" fill="#ffe599" stroke="#d97706" stroke-width="2.5"/>
+            <text x="242" y="182" text-anchor="middle" fill="#5c2d16" font-size="22" font-weight="900">神</text>
+            <text x="242" y="218" text-anchor="middle" fill="#5c2d16" font-size="22" font-weight="900">社</text>
+
+            <circle cx="1165" cy="105" r="95" fill="url(#lanternGlow)"/>
+            <rect x="1129" y="28" width="72" height="148" rx="34" fill="#ffe599" stroke="#d97706" stroke-width="3"/>
+            <text x="1165" y="86" text-anchor="middle" fill="#5c2d16" font-size="25" font-weight="900">学</text>
+            <text x="1165" y="132" text-anchor="middle" fill="#5c2d16" font-size="25" font-weight="900">園</text>
+
+            <circle cx="1038" cy="200" r="78" fill="url(#lanternGlow)"/>
+            <rect x="1010" y="140" width="56" height="118" rx="26" fill="#ffe599" stroke="#d97706" stroke-width="2.5"/>
+            <text x="1038" y="188" text-anchor="middle" fill="#5c2d16" font-size="21" font-weight="900">花</text>
+            <text x="1038" y="222" text-anchor="middle" fill="#5c2d16" font-size="21" font-weight="900">見</text>
+        </svg>`;
+    }
+
+    if (bgId === 'clubroom_day') {
+        return `
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+            <rect width="1280" height="720" fill="#f7cfa8"/>
+            <rect x="110" y="70" width="600" height="370" fill="#90e0ef"/>
+            <circle cx="580" cy="145" r="65" fill="#fff3b0" opacity="0.95"/>
+            <rect x="110" y="70" width="600" height="370" fill="none" stroke="#6f4e37" stroke-width="16"/>
+            <line x1="310" y1="70" x2="310" y2="440" stroke="#6f4e37" stroke-width="12"/>
+            <line x1="510" y1="70" x2="510" y2="440" stroke="#6f4e37" stroke-width="12"/>
+            <rect x="830" y="85" width="370" height="460" fill="#5c3a21" rx="8"/>
+            <rect x="850" y="110" width="330" height="100" fill="#3d2514"/>
+            <rect x="850" y="230" width="330" height="100" fill="#3d2514"/>
+            <rect x="850" y="350" width="330" height="100" fill="#3d2514"/>
+            <rect x="0" y="545" width="1280" height="175" fill="#8d5b4c"/>
+            <polygon points="110,70 710,70 980,720 10,720" fill="#fff3b0" opacity="0.28"/>
+        </svg>`;
+    }
+
+    if (bgId === 'library_moon') {
+        return `
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+            <defs>
+                <linearGradient id="libGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#17153b"/>
+                    <stop offset="100%" stop-color="#3b2f7a"/>
+                </linearGradient>
+            </defs>
+            <rect width="1280" height="720" fill="url(#libGrad)"/>
+            <path d="M480 460 L480 210 Q640 70 800 210 L800 460 Z" fill="#433d8b" stroke="#d4a359" stroke-width="10"/>
+            <circle cx="640" cy="210" r="65" fill="#fef08a" opacity="0.92"/>
+            <rect x="40" y="60" width="340" height="520" fill="#231942" stroke="#5e548e" stroke-width="4"/>
+            <rect x="900" y="60" width="340" height="520" fill="#231942" stroke="#5e548e" stroke-width="4"/>
+            <rect x="0" y="560" width="1280" height="160" fill="#18122b"/>
+            <ellipse cx="640" cy="610" rx="440" ry="42" fill="#e0aaff" opacity="0.2"/>
+        </svg>`;
+    }
+
+    if (bgId === 'shrine_sakura') {
+        return `
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+            <defs>
+                <linearGradient id="shrGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1a0d2e"/>
+                    <stop offset="60%" stop-color="#591854"/>
+                    <stop offset="100%" stop-color="#9d174d"/>
+                </linearGradient>
+            </defs>
+            <rect width="1280" height="720" fill="url(#shrGrad)"/>
+            <circle cx="980" cy="145" r="68" fill="#fff3b0" opacity="0.94"/>
+            <g transform="translate(480, 195)">
+                <rect x="45" y="55" width="22" height="310" fill="#dc2626"/>
+                <rect x="253" y="55" width="22" height="310" fill="#dc2626"/>
+                <path d="M0 38 Q160 62 320 38 L306 64 Q160 82 14 64 Z" fill="#ef4444"/>
+                <rect x="25" y="108" width="270" height="18" fill="#dc2626"/>
+                <rect x="148" y="64" width="24" height="46" fill="#f6d899"/>
+            </g>
+            <circle cx="130" cy="160" r="195" fill="#f9a8d4" opacity="0.62"/>
+            <circle cx="1150" cy="170" r="205" fill="#f9a8d4" opacity="0.62"/>
+            <rect x="0" y="555" width="1280" height="165" fill="#1e1026"/>
+        </svg>`;
+    }
+
+    if (bgId === 'cafe_kirika') {
+        return `
+        <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+            <rect width="1280" height="720" fill="#2b1b17"/>
+            <rect x="80" y="80" width="1120" height="460" fill="#3e2723" rx="12" stroke="#d4a359" stroke-width="4"/>
+            <circle cx="340" cy="150" r="42" fill="#fde047" opacity="0.88"/>
+            <circle cx="640" cy="130" r="48" fill="#fde047" opacity="0.92"/>
+            <circle cx="940" cy="150" r="42" fill="#fde047" opacity="0.88"/>
+            <rect x="180" y="420" width="920" height="140" fill="#5d4037" rx="8"/>
+            <rect x="0" y="550" width="1280" height="170" fill="#1e120f"/>
+        </svg>`;
+    }
+
+    // clubroom_sunset
+    return `
+    <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <defs>
+            <linearGradient id="sunWall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3b1d5e"/>
+                <stop offset="48%" stop-color="#9d4edd"/>
+                <stop offset="82%" stop-color="#ff758f"/>
+                <stop offset="100%" stop-color="#ffb703"/>
+            </linearGradient>
+        </defs>
+        <rect width="1280" height="720" fill="url(#sunWall)"/>
+        <rect x="110" y="70" width="600" height="370" fill="#4a154b"/>
+        <circle cx="450" cy="350" r="78" fill="#ffd166" opacity="0.94"/>
+        <rect x="110" y="70" width="600" height="370" fill="none" stroke="#3c1e16" stroke-width="16"/>
+        <rect x="830" y="85" width="370" height="460" fill="#361c14" rx="8"/>
+        <rect x="0" y="545" width="1280" height="175" fill="#4a251d"/>
+        <polygon points="110,70 710,70 990,720 10,720" fill="#ff9e00" opacity="0.28"/>
+    </svg>`;
+}
+
+/**
+ * ============================================================================
+ * 6. 50小时长篇史诗结构：章节树元数据 (FLOWCHART METADATA)
+ * ============================================================================
+ */
+const EPIC_FLOWCHART = {
+    common: [
+        { id: 'ch1_clubroom', code: 'COMMON CH.01', title: '放学后的星屑契约', hours: '2.5h', heroines: ['reina', 'shizuku'], desc: '旧校舍天文部的意外闯入，大魔女玲奈与巫女副会长雫的秘密暴露。' },
+        { id: 'ch3_library', code: 'COMMON CH.03', title: '古书馆的沉睡精灵', hours: '2.5h', heroines: ['shiori', 'lulu'], desc: '星落古书馆深夜异响，遇见书灵诗织与从天而降的星灵露露。' },
+        { id: 'ch4_shrine', code: 'COMMON CH.04', title: '东门鸟居的绯色剑舞', hours: '2.5h', heroines: ['rinne', 'shizuku'], desc: '夜樱飞舞的神社东门，傲娇剑士绯宫凛音拔刀斩断迷途邪祟。' },
+        { id: 'ch5_cafe', code: 'COMMON CH.05', title: '午夜星屑亭的秘密茶会', hours: '2.5h', heroines: ['kirika', 'reina', 'shiori'], desc: '甘味处店长九条雾香召集全员，正式缔结六人秘密结社契约！' },
+        { id: 'ch8_branch', code: 'COMMON CH.08', title: '花见祭灯笼与命运星轨分歧', hours: '10.0h (Ch.6~8合集)', heroines: ['shizuku', 'reina', 'shiori', 'rinne', 'kirika', 'lulu'], desc: '七重封印松动之夜，在满开花见祭的灯笼街下选择你想携手一生的少女。' }
+    ],
+    routes: [
+        { id: 'route_shizuku', char: 'shizuku', title: '月咏 雫 线《月影下的巫女之舞》', chapters: 'Ch.09 ~ Ch.13 + True End', hours: '5.0h', desc: '卸下学生会副会长的重担，在满月神乐舞与限定抹茶大福中许下永恒誓约。' },
+        { id: 'route_reina', char: 'reina', title: '七海 玲奈 线《星屑魔女的炼金情书》', chapters: 'Ch.09 ~ Ch.13 + True End', hours: '5.0h', desc: '不再只是一个人的天文部！大魔女与她的首席使魔联手改写星辰轨迹。' },
+        { id: 'route_shiori', char: 'shiori', title: '白鸟 诗织 线《未完书页里的千年约定》', chapters: 'Ch.09 ~ Ch.13 + True End', hours: '5.0h', desc: '翻开空白的魔导书终章，为沉睡千年的书灵少女写下只属于两人的幸福结局。' },
+        { id: 'route_rinne', char: 'rinne', title: '绯宫 凛音 线《樱吹雪与断钢之誓》', chapters: 'Ch.09 ~ Ch.13 + True End', hours: '5.0h', desc: '刀锋所指即心之所向，坦率直面傲娇剑士藏在剑鞘后的温柔恋心。' },
+        { id: 'route_kirika', char: 'kirika', title: '九条 雾香 线《午夜红茶与微醺告白》', chapters: 'Ch.09 ~ Ch.13 + True End', hours: '5.0h', desc: '打烊后的甘味处只为你一人亮灯，在红茶香气中揭开温柔姐姐的真实心意。' },
+        { id: 'route_lulu', char: 'lulu', title: '露露 线《跨越光年的星之摇篮曲》', chapters: 'Ch.09 ~ Ch.13 + True End', hours: '5.0h', desc: '即使跨越亿万光年与焦糖布丁的诱惑，我也会永远留在你身边的星空下。' }
+    ]
+};
+
+/**
+ * ============================================================================
+ * 7. 超长篇高密度可游玩剧本 (全6女主登场 + 三人同框演出 + 6线结局)
+ * ============================================================================
+ */
+const SCRIPT = {
+    ch1_clubroom: [
+        { chapter: "共通线 第1章：放学后的星屑契约 (2.5h篇)", bg: "clubroom_day", speaker: "旁白", color: "#8c5a3c", text: "白樱市・星落街——一条悬满和风灯笼、樱花常年飞舞，流传着“星灵与魔女传说”的古老商店街。" },
+        { speaker: "旁白", color: "#8c5a3c", text: "放学后的旧校舍三楼，午后的暖阳斜斜洒进木质窗棂，把整间天文部活动室染成了蜂蜜般的琥珀色。" },
+        { speaker: "我", color: "#4a5568", text: "“打扰了……学生会让我把社团活动场所的续签确认表送过来。”" },
+        { speaker: "七海 玲奈", char: "reina", expr: "smug", pos: "center", anim: "bounce", color: "#d63384", text: "“库库库……终于来了吗，被星辰引力牵引至此的迷途之人！”" },
+        { speaker: "我", char: "reina", expr: "smug", color: "#4a5568", text: "“……那个，我只是今天负责跑腿的值日生，不是什么迷途之人。”" },
+        { speaker: "七海 玲奈", char: "reina", expr: "smile", anim: "bounce", color: "#d63384", text: "“不要在意那种细节！我叫七海玲奈，是这间星屑天文部的支配者——兼任守护星落街的大魔女！”" },
+        { speaker: "旁白", char: "reina", expr: "smile", color: "#8c5a3c", text: "就在玲奈戴着星夜魔女帽单手叉腰的瞬间，活动室里侧的丝绒帘子被猛地拉开了。" },
+        { speaker: "月咏 雫", char: "shizuku", expr: "normal", pos: "right", moveOther: { char: "reina", pos: "left" }, color: "#2b7bbb", text: "“七海同学！我说过多少次了，不要穿着魔女装在学校里把普通同学卷进结界维护里！”" },
+        { speaker: "我", char: "shizuku", expr: "normal", color: "#4a5568", text: "“月咏副会长？！你怎么穿着巫女狩衣拿着御币在天文部里？”" },
+        { speaker: "月咏 雫", char: "shizuku", expr: "shock", anim: "shock", shake: true, color: "#2b7bbb", text: "“呜哇？！你、你怎么也在这里？！”" },
+        { speaker: "月咏 雫", char: "shizuku", expr: "blush", anim: "bounce", color: "#2b7bbb", text: "“咳咳……那个，今晚星落街要举办‘满开・花见祭’，我只是提前换好神社神乐装来检查防火安全！绝对不是在偷吃抹茶大福！”" },
+        { speaker: "七海 玲奈", char: "reina", expr: "smug", anim: "bounce", color: "#d63384", text: "“喂喂，雫，平时高岭之花的副会长大人，你嘴角还沾着绿色的抹茶粉哦？”" },
+        { speaker: "月咏 雫", char: "shizuku", expr: "blush", anim: "shock", color: "#2b7bbb", text: "“唔……！七海同学，闭嘴！！”" },
+        {
+            type: "choice",
+            choices: [
+                { text: "递给月咏雫一张手帕，温柔地替她擦掉嘴角的抹茶粉", aff: { char: "shizuku", name: "月咏 雫", val: 2 }, next: "ch1_after_choice" },
+                { text: "配合七海玲奈的中二台词，向“大魔女大人”行骑士礼", aff: { char: "reina", name: "七海 玲奈", val: 2 }, next: "ch1_after_choice" }
+            ]
+        }
+    ],
+
+    ch1_after_choice: [
+        { bg: "clubroom_sunset", speaker: "七海 玲奈", char: "reina", expr: "smile", anim: "bounce", color: "#d63384", text: "“既然秘密已经被你发现了，那你就顺理成章成为我们秘密结社的第七名观察员吧！走，下一站去古书馆！”" },
+        { speaker: "月咏 雫", char: "shizuku", expr: "blush", anim: "nod", color: "#2b7bbb", text: "“等、等一下啦！不过……如果是你的话，或许真的能帮上我们的忙也说不定……”" },
+        { jump: "ch3_library" }
+    ],
+
+    ch3_library: [
+        { chapter: "共通线 第3章：古书馆的沉睡精灵 (5.0h篇)", bg: "library_moon", clearSprites: true, speaker: "旁白", color: "#8c5a3c", text: "夜幕初降，月光透过哥特式彩绘高窗洒进旧校舍旁的“星落古书馆”，空气中弥漫着羊皮纸与淡淡的蜂蜜香气。" },
+        { speaker: "白鸟 诗织", char: "shiori", expr: "normal", pos: "left", anim: "nod", color: "#6f42c1", text: "“呼啊……欢迎光临星落古书馆。我是管理员白鸟诗织……咦？你们身后是不是跟着一位长着小翅膀的星灵？”" },
+        { speaker: "艾露薇娅 (露露)", char: "lulu", expr: "smile", pos: "right", anim: "float", color: "#d97706", text: "“呜咪！！才不是普通小星星呢，我是跨越光年坠落下来的星之使魔——艾露薇娅，叫我露露就好啦！”" },
+        { speaker: "我", char: "lulu", expr: "smile", color: "#4a5568", text: "“金色星星发夹配粉蓝渐变双马尾，背后还真的有一对小翅膀……难道刚才的流星雨把你带到这里来的？”" },
+        { speaker: "白鸟 诗织", char: "shiori", expr: "smile", anim: "bounce", color: "#6f42c1", text: "“呵呵，看来怀里这本《星辰编年史》上的预言果然应验了呢。沉睡了千年的七重星灵封印，正在星落街悄然苏醒。”" },
+        { speaker: "艾露薇娅 (露露)", char: "lulu", expr: "blush", anim: "bounce", color: "#d97706", text: "“咕噜噜……那个，封印的事情等会儿再说，刚才路过甘味处看到的焦糖布丁，能不能分露露一口呀？”" },
+        { speaker: "白鸟 诗织", char: "shiori", expr: "blush", anim: "nod", color: "#6f42c1", text: "“书页里好像也写着……‘与少年分享甜点，魔力就会成倍增长’哦？大概是我自己加上去的注解吧，呵呵。”" },
+        {
+            type: "choice",
+            choices: [
+                { text: "帮白鸟诗织抱起厚重的《星辰编年史》，陪她一起整理书架", aff: { char: "shiori", name: "白鸟 诗织", val: 2 }, next: "ch4_shrine" },
+                { text: "从书包里拿出刚买的焦糖布丁送给露露当见面礼", aff: { char: "lulu", name: "艾露薇娅 (露露)", val: 2 }, next: "ch4_shrine" }
+            ]
+        }
+    ],
+
+    ch4_shrine: [
+        { chapter: "共通线 第4章：东门鸟居的绯色剑舞 (7.5h篇)", bg: "shrine_sakura", clearSprites: true, speaker: "旁白", color: "#8c5a3c", text: "离开古书馆后，一行人来到樱花纷飞的星落神社东门。夜风骤起，朱红鸟居前一道绯色刀光凌空劈落！" },
+        { speaker: "绯宫 凛音", char: "rinne", expr: "normal", pos: "center", anim: "bounce", shake: true, color: "#e63946", text: "“——绯樱一刀流・断钢！区区迷途的影怪，也敢在吾守护的东门结界前放肆！”" },
+        { speaker: "月咏 雫", char: "shizuku", expr: "smile", pos: "left", moveOther: { char: "rinne", pos: "right" }, color: "#2b7bbb", text: "“好漂亮的剑技！不愧是守护神社东门的绯宫凛音同学。”" },
+        { speaker: "绯宫 凛音", char: "rinne", expr: "shock", anim: "shock", color: "#e63946", text: "“月、月咏？！还有那个男生怎么也在！我可不是为了保护你们才扛着佩刀巡夜的，只是例行公事罢了！”" },
+        { speaker: "我", char: "rinne", expr: "shock", color: "#4a5568", text: "“刚才收刀那一瞬间真的很帅气，谢谢你救了我们，绯宫同学。”" },
+        { speaker: "绯宫 凛音", char: "rinne", expr: "blush", anim: "shock", color: "#e63946", text: "“笨、笨蛋！突然凑这么近说什么帅气啊……快把视线移开，不然我真的要拔刀了哦！”" },
+        {
+            type: "choice",
+            choices: [
+                { text: "真诚地称赞凛音的剑术，并递上温热的罐装绿茶", aff: { char: "rinne", name: "绯宫 凛音", val: 2 }, next: "ch5_cafe" },
+                { text: "站在月咏雫身旁协助展开辅助结界，减轻两人的负担", aff: { char: "shizuku", name: "月咏 雫", val: 1 }, next: "ch5_cafe" }
+            ]
+        }
+    ],
+
+    ch5_cafe: [
+        { chapter: "共通线 第5章：午夜星屑亭的秘密茶会 (10.0h篇)", bg: "cafe_kirika", clearSprites: true, speaker: "旁白", color: "#8c5a3c", text: "暮色灯笼次第亮起，星落街挂着“甘味处”灯笼的复古茶室“星屑亭”悄然推开了雕花木门。" },
+        { speaker: "九条 雾香", char: "kirika", expr: "smug", pos: "center", anim: "nod", color: "#2d8a68", text: "“欢迎光临‘星屑亭’♪ 我是店长九条雾香——也是为你们这群可爱后辈提供秘密基地的赞助人哦。”" },
+        { speaker: "七海 玲奈", char: "reina", expr: "smile", pos: "left", moveOther: { char: "kirika", pos: "center" }, anim: "bounce", color: "#d63384", text: "“雾香学姐！今天的蕾丝女仆装也超可爱，快准备全员份的星空红茶和和风点心啦！”" },
+        { speaker: "白鸟 诗织", char: "shiori", expr: "smile", pos: "right", anim: "nod", color: "#6f42c1", text: "“雾香小姐泡的大吉岭红茶，总是带着令人安心的温柔魔力呢……”" },
+        { speaker: "九条 雾香", char: "kirika", expr: "smile", anim: "bounce", color: "#2d8a68", text: "“哎呀，唯独这位新加入的小学弟看起来有点紧张呢？要不要坐到姐姐身边来，尝尝特制的和风草莓芭菲？”" },
+        { speaker: "九条 雾香", char: "kirika", expr: "blush", color: "#2d8a68", text: "“呵呵，脸红的样子真可爱……从今晚起，‘星落街的秘密结社’六位少女就全部交给你来守护了哦。”" },
+        {
+            type: "choice",
+            choices: [
+                { text: "坐到九条雾香吧台前，请教关于七重封印与红茶调香的秘密", aff: { char: "kirika", name: "九条 雾香", val: 2 }, next: "ch8_branch" },
+                { text: "举起红茶杯，向在场的六位少女郑重许下守护星落街的誓言", aff: { char: "reina", name: "七海 玲奈", val: 1 }, next: "ch8_branch" }
+            ]
+        }
+    ],
+
+    ch8_branch: [
+        { chapter: "共通线 第8章：花见祭灯笼与命运星轨分歧 (20.0h节点)", bg: "starfall_street", clearSprites: true, speaker: "旁白", color: "#8c5a3c", text: "历经二十小时的并肩作战与学园日常，“满开・花见祭”的暖黄纸灯笼照亮了整条星落街，粉樱如雪般飘落。" },
+        { speaker: "月咏 雫", char: "shizuku", expr: "smile", pos: "left", color: "#2b7bbb", text: "“今晚的月牙与灯笼真美……那个，祭典结束后，你愿意和我一起去神社顶楼看烟火吗？”" },
+        { speaker: "七海 玲奈", char: "reina", expr: "smile", pos: "center", anim: "bounce", color: "#d63384", text: "“才不许抢跑呢！大魔女的专属使魔当然要陪我去天文部观测百年一遇的流星雨！”" },
+        { speaker: "绯宫 凛音", char: "rinne", expr: "blush", pos: "right", color: "#e63946", text: "“哼、我也顺便买了两份三色团子……你要是敢选别人的话，我可不会原谅你！”" },
+        { speaker: "旁白", speaker: "旁白", color: "#8c5a3c", text: "与此同时，怀抱魔导书的诗织、甘味处门前的雾香、以及扇动小翅膀的露露，也都在满街灯笼下微笑着等待你的答复——" },
+        {
+            type: "choice",
+            choices: [
+                { text: "【进入 月咏 雫 个人线 (5h)】牵起巫女副会长的手，前往月下神社", aff: { char: "shizuku", name: "月咏 雫", val: 3 }, next: "route_shizuku" },
+                { text: "【进入 七海 玲奈 个人线 (5h)】回应大魔女的邀请，奔向天文部天台", aff: { char: "reina", name: "七海 玲奈", val: 3 }, next: "route_reina" },
+                { text: "【进入 白鸟 诗织 个人线 (5h)】回到静谧古书馆，翻开千年前的约定书页", aff: { char: "shiori", name: "白鸟 诗织", val: 3 }, next: "route_shiori" },
+                { text: "【进入 绯宫 凛音 个人线 (5h)】接过傲娇剑士递来的团子，并肩守望东门夜樱", aff: { char: "rinne", name: "绯宫 凛音", val: 3 }, next: "route_rinne" },
+                { text: "【进入 九条 雾香 个人线 (5h)】推开甘味处星屑亭的木门，赴约姐姐的微醺茶会", aff: { char: "kirika", name: "九条 雾香", val: 3 }, next: "route_kirika" },
+                { text: "【进入 露露 个人线 (5h)】握紧小小星灵的手指，在光年星海下许下永恒誓言", aff: { char: "lulu", name: "艾露薇娅 (露露)", val: 3 }, next: "route_lulu" }
+            ]
+        }
+    ],
+
+    // ==================== 六位女主个人线 (各5章·5h体量精华结局) ====================
+    route_shizuku: [
+        { chapter: "月咏雫线 第9~13章：《月影下的巫女之舞》(5.0h)", bg: "shrine_sakura", clearSprites: true, speaker: "月咏 雫", char: "shizuku", expr: "blush", pos: "center", anim: "bounce", color: "#2b7bbb", text: "“在学校里，大家总是称呼我为‘完美的副会长’……只有和你在一起时，我才能做回普通的、喜欢吃甜食的女孩子。”" },
+        { speaker: "月咏 雫", char: "shizuku", expr: "smile", anim: "bounce", color: "#2b7bbb", text: "“今晚的神乐舞，不是为了神明，而是只为你一个人献上的祝福。我喜欢你……请永远留在我身边。”" },
+        { speaker: "旁白", char: "shizuku", expr: "smile", color: "#8c5a3c", text: "樱花瓣随夜风轻轻落在巫女发梢，两人十指相扣的身影映在皎洁月光下——【月咏 雫 True End・全篇完结】" },
+        { type: "end", hero: "月咏 雫" }
+    ],
+
+    route_reina: [
+        { chapter: "七海玲奈线 第9~13章：《星屑魔女的炼金情书》(5.0h)", bg: "clubroom_sunset", clearSprites: true, speaker: "七海 玲奈", char: "reina", expr: "blush", pos: "center", anim: "bounce", color: "#d63384", text: "“其实在遇见你之前，这间天文部一直都只有我一个人……所谓的大魔女，不过是为了不让自己害怕孤独而编织的盔甲。”" },
+        { speaker: "七海 玲奈", char: "reina", expr: "smile", anim: "bounce", color: "#d63384", text: "“但是现在不一样了！因为我有全世界最棒的搭档——最喜欢你了，我的首席使魔大人！”" },
+        { speaker: "旁白", char: "reina", expr: "smile", color: "#8c5a3c", text: "晚霞染红了天文部的望远镜，少女灿烂的笑容比夜空中的任何一颗星辰都要耀眼——【七海 玲奈 True End・全篇完结】" },
+        { type: "end", hero: "七海 玲奈" }
+    ],
+
+    route_shiori: [
+        { chapter: "白鸟诗织线 第9~13章：《未完书页里的千年约定》(5.0h)", bg: "library_moon", clearSprites: true, speaker: "白鸟 诗织", char: "shiori", expr: "blush", pos: "center", anim: "nod", color: "#6f42c1", text: "“千年以前，我只是魔导书里没有温度的文字；直到你的指尖翻开书页，我才第一次懂得了心跳加速的感觉……”" },
+        { speaker: "白鸟 诗织", char: "shiori", expr: "smile", anim: "bounce", color: "#6f42c1", text: "“以后的每一天，都让我们一起在这张空白的书页上，写满属于两人的日常吧，我最爱的人。”" },
+        { speaker: "旁白", char: "shiori", expr: "smile", color: "#8c5a3c", text: "月光温柔地笼罩着古书馆，书灵少女依偎在少年肩头，翻开了名为永恒的新篇章——【白鸟 诗织 True End・全篇完结】" },
+        { type: "end", hero: "白鸟 诗织" }
+    ],
+
+    route_rinne: [
+        { chapter: "绯宫凛音线 第9~13章：《樱吹雪与断钢之誓》(5.0h)", bg: "shrine_sakura", clearSprites: true, speaker: "绯宫 凛音", char: "rinne", expr: "blush", pos: "center", anim: "shock", color: "#e63946", text: "“听、听好了！我只说这一次——绯宫凛音的剑只为守护重要之人而挥动，而你……就是我赌上性命也想守护的人！”" },
+        { speaker: "绯宫 凛音", char: "rinne", expr: "smile", anim: "bounce", color: "#e63946", text: "“唔……别笑得那么开心啊笨蛋！手、手给我牵好，不许松开！”" },
+        { speaker: "旁白", char: "rinne", expr: "smile", color: "#8c5a3c", text: "绯色剑穗在樱吹雪中轻轻摇曳，傲娇剑士通红的脸颊比春樱更加动人——【绯宫 凛音 True End・全篇完结】" },
+        { type: "end", hero: "绯宫 凛音" }
+    ],
+
+    route_kirika: [
+        { chapter: "九条雾香线 第9~13章：《午夜红茶与微醺告白》(5.0h)", bg: "cafe_kirika", clearSprites: true, speaker: "九条 雾香", char: "kirika", expr: "blush", pos: "center", anim: "nod", color: "#2d8a68", text: "“平时总爱捉弄你，没想到最后反而是姐姐自己先沦陷了呢……今晚的‘星屑亭’已经打烊了，只为你一个人营业哦。”" },
+        { speaker: "九条 雾香", char: "kirika", expr: "smile", anim: "bounce", color: "#2d8a68", text: "“过来吧，让姐姐好好抱抱你——无论是红茶的余温，还是我的未来，全部都交给你了。”" },
+        { speaker: "旁白", char: "kirika", expr: "smile", color: "#8c5a3c", text: "琥珀色的灯光与红茶香气交织，温柔的大姐姐终于卸下从容，露出了只属于恋人的娇羞微笑——【九条 雾香 True End・全篇完结】" },
+        { type: "end", hero: "九条 雾香" }
+    ],
+
+    route_lulu: [
+        { chapter: "露露线 第9~13章：《跨越光年的星之摇篮曲》(5.0h)", bg: "starfall_street", clearSprites: true, speaker: "艾露薇娅 (露露)", char: "lulu", expr: "blush", pos: "center", anim: "float", color: "#d97706", text: "“即使不返回遥远的星海也没关系！因为露露已经找到了宇宙中最温暖的归宿——那就是你的怀抱呀！”" },
+        { speaker: "艾露薇娅 (露露)", char: "lulu", expr: "smile", anim: "bounce", color: "#d97706", text: "“拉钩钩！从今天起直到一万年以后，你都要每天陪露露看星星、吃焦糖布丁哦！”" },
+        { speaker: "旁白", char: "lulu", expr: "smile", color: "#8c5a3c", text: "金色星环在夜空划出温柔的弧线，跨越光年的星灵少女与少年许下了永不褪色的约定——【艾露薇娅 True End・全篇完结】" },
+        { type: "end", hero: "艾露薇娅 (露露)" }
+    ]
+};
+
+/**
+ * ============================================================================
+ * 8. 核心剧情状态与 1280x720 横版舞台控制器
+ * ============================================================================
+ */
+const vnState = {
+    label: 'ch1_clubroom',
+    index: 0,
+    bg: 'starfall_street',
+    chapter: '共通线 第1章：放学后的星屑契约',
+    aff: { shizuku: 0, reina: 0, shiori: 0, rinne: 0, kirika: 0, lulu: 0 },
+    slots: { left: null, center: null, right: null },
+    backlog: [],
+    typing: false,
+    fullText: '',
+    typeTimer: null,
+    textSpeed: 24,
+    autoMode: false,
+    autoTimer: null,
+    skipMode: false,
+    skipTimer: null,
+    uiHidden: false,
+    titleGroupIdx: 0
+};
+
+function spawnStageParticles() {
+    const layer = document.getElementById('particle-layer');
+    layer.innerHTML = '';
+    for (let i = 0; i < 24; i++) {
+        const petal = document.createElement('div');
+        const sz = 8 + Math.random() * 10;
+        petal.style.cssText = `
+            position: absolute;
+            left: ${Math.random() * 100}%;
+            top: -20px;
+            width: ${sz}px;
+            height: ${sz * 0.68}px;
+            background: linear-gradient(135deg, #ffe5ec, #ff8fab);
+            border-radius: 75% 25% 75% 25%;
+            box-shadow: 0 0 6px rgba(255, 182, 193, 0.5);
+            opacity: 0;
+            animation: petalDrift ${7 + Math.random() * 7}s linear ${Math.random() * 6}s infinite;
+        `;
+        layer.appendChild(petal);
+    }
+    for (let i = 0; i < 32; i++) {
+        const star = document.createElement('div');
+        const sz = 2 + Math.random() * 3.5;
+        star.style.cssText = `
+            position: absolute;
+            left: ${Math.random() * 100}%;
+            top: ${Math.random() * 70}%;
+            width: ${sz}px;
+            height: ${sz}px;
+            background: #fff3b0;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #f6d899;
+            animation: starTwinkle ${2 + Math.random() * 3}s ease-in-out ${Math.random() * 3}s infinite;
+        `;
+        layer.appendChild(star);
+    }
+}
+
+// 标题界面 6 女主主视觉同框排列（精准复刻主视觉从左到右站位顺序：雫 → 玲奈 → 诗织 → 凛音 → 雾香 → 露露）
+function renderTitleShowcase() {
+    const box = document.getElementById('title-heroine-showcase');
+    const lbl = document.getElementById('title-group-label');
+    const groups = [
+        {
+            label: '全员6人主视觉',
+            cast: [
+                { id: 'shizuku', expr: 'smile', outfit: 'uniform', left: '10%', bottom: '-12px', scale: 0.86, z: 2 },
+                { id: 'reina', expr: 'smile', outfit: 'uniform', left: '26%', bottom: '-14px', scale: 0.84, z: 3 },
+                { id: 'shiori', expr: 'smile', outfit: 'uniform', left: '42%', bottom: '-12px', scale: 0.85, z: 2 },
+                { id: 'rinne', expr: 'smug', outfit: 'uniform', left: '58%', bottom: '-12px', scale: 0.88, z: 3 },
+                { id: 'kirika', expr: 'smile', outfit: 'uniform', left: '74%', bottom: '-12px', scale: 0.86, z: 2 },
+                { id: 'lulu', expr: 'smile', outfit: 'uniform', left: '89%', bottom: '-18px', scale: 0.76, z: 4 }
+            ]
+        },
+        {
+            label: '雫・玲奈・诗织',
+            cast: [
+                { id: 'shizuku', expr: 'blush', outfit: 'uniform', left: '20%', bottom: '-12px', scale: 0.96, z: 2 },
+                { id: 'reina', expr: 'smile', outfit: 'uniform', left: '50%', bottom: '-12px', scale: 0.98, z: 3 },
+                { id: 'shiori', expr: 'smile', outfit: 'uniform', left: '80%', bottom: '-12px', scale: 0.96, z: 2 }
+            ]
+        },
+        {
+            label: '凛音・雾香・露露',
+            cast: [
+                { id: 'rinne', expr: 'blush', outfit: 'uniform', left: '20%', bottom: '-12px', scale: 0.96, z: 2 },
+                { id: 'kirika', expr: 'smile', outfit: 'uniform', left: '50%', bottom: '-12px', scale: 0.98, z: 3 },
+                { id: 'lulu', expr: 'smile', outfit: 'uniform', left: '80%', bottom: '-16px', scale: 0.90, z: 4 }
+            ]
+        }
+    ];
+
+    const cur = groups[vnState.titleGroupIdx % groups.length];
+    lbl.textContent = cur.label;
+    box.innerHTML = cur.cast.map(c => `
+        <div style="position:absolute; left:${c.left}; bottom:${c.bottom}; width:360px; height:540px; transform:translateX(-50%) scale(${c.scale}); transform-origin:bottom center; z-index:${c.z}; filter:drop-shadow(0 12px 24px rgba(24,12,42,0.48));">
+            ${renderHeroineSVG(c.id, c.expr, false, c.outfit)}
+        </div>
+    `).join('');
+}
+
+function cycleTitleShowcase() {
+    audioEngine.click();
+    vnState.titleGroupIdx++;
+    renderTitleShowcase();
+}
+
+function changeBackground(bgId) {
+    if (!bgId || vnState.bg === bgId) return;
+    vnState.bg = bgId;
+    const cur = document.getElementById('bg-layer');
+    const nxt = document.getElementById('bg-layer-next');
+    nxt.innerHTML = renderSceneSVG(bgId);
+    nxt.style.opacity = '1';
+    setTimeout(() => {
+        cur.innerHTML = nxt.innerHTML;
+        nxt.style.opacity = '0';
+    }, 680);
+}
+
+function updateStageSprites(activeChar, anim) {
+    ['left', 'center', 'right'].forEach(pos => {
+        const el = document.getElementById(`sprite-${pos}`);
+        const slot = vnState.slots[pos];
+        if (!slot) {
+            el.style.opacity = '0';
+            el.innerHTML = '';
+            return;
+        }
+        el.innerHTML = renderHeroineSVG(slot.char, slot.expr, false, slot.outfit || 'uniform');
+        el.style.opacity = '1';
+        el.classList.remove('is-speaking', 'is-dimmed', 'anim-bounce', 'anim-shock', 'anim-nod', 'anim-float');
+
+        if (activeChar && slot.char === activeChar) {
+            el.classList.add('is-speaking');
+            if (anim) {
+                void el.offsetWidth;
+                el.classList.add(`anim-${anim}`);
+            }
+        } else if (activeChar) {
+            el.classList.add('is-dimmed');
+        }
+    });
+}
+
+function updateFaceWindow(charId, expr = 'normal') {
+    const win = document.getElementById('face-window');
+    const svg = document.getElementById('face-window-svg');
+    if (HEROINES[charId]) {
+        svg.innerHTML = renderHeroineSVG(charId, expr, true, 'uniform');
+        win.classList.remove('is-collapsed');
+    } else {
+        win.classList.add('is-collapsed');
+    }
+}
+
+function showAffToast(msg) {
+    const toast = document.getElementById('aff-toast');
+    document.getElementById('aff-toast-text').textContent = msg;
+    toast.classList.remove('opacity-0', '-translate-y-2');
+    toast.classList.add('opacity-100', 'translate-y-0');
+    audioEngine.chime();
+    setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+    }, 2400);
+}
+
+function typeDialogue(text) {
+    clearInterval(vnState.typeTimer);
+    clearTimeout(vnState.autoTimer);
+    const el = document.getElementById('dialogue-text');
+    const cursor = document.getElementById('next-cursor');
+    el.textContent = '';
+    cursor.style.opacity = '0';
+    vnState.fullText = text;
+    vnState.typing = true;
+    let i = 0;
+
+    vnState.typeTimer = setInterval(() => {
+        el.textContent += text.charAt(i);
+        i++;
+        if (i >= text.length) finishTyping();
+    }, vnState.textSpeed);
+}
+
+function finishTyping() {
+    clearInterval(vnState.typeTimer);
+    document.getElementById('dialogue-text').textContent = vnState.fullText;
+    document.getElementById('next-cursor').style.opacity = '1';
+    vnState.typing = false;
+
+    if (vnState.autoMode) {
+        vnState.autoTimer = setTimeout(() => {
+            if (vnState.autoMode && !vnState.typing) advanceBeat();
+        }, 1600);
+    }
+}
+
+function renderBeat() {
+    const list = SCRIPT[vnState.label];
+    if (!list || vnState.index >= list.length) return;
+    const beat = list[vnState.index];
+
+    if (beat.jump) {
+        vnState.label = beat.jump;
+        vnState.index = 0;
+        renderBeat();
+        return;
+    }
+
+    if (beat.chapter) {
+        vnState.chapter = beat.chapter;
+        document.getElementById('hud-chapter-name').textContent = beat.chapter;
+    }
+    if (beat.bg) changeBackground(beat.bg);
+
+    if (beat.clearSprites) {
+        vnState.slots = { left: null, center: null, right: null };
+    }
+
+    if (beat.shake) {
+        const st = document.getElementById('game-stage');
+        st.classList.remove('stage-shake');
+        void st.offsetWidth;
+        st.classList.add('stage-shake');
+    }
+
+    if (beat.moveOther) {
+        ['left', 'center', 'right'].forEach(p => {
+            if (vnState.slots[p]?.char === beat.moveOther.char) {
+                const tmp = vnState.slots[p];
+                vnState.slots[p] = null;
+                vnState.slots[beat.moveOther.pos] = tmp;
+            }
+        });
+    }
+
+    if (beat.type === 'choice') {
+        stopAutoSkip();
+        renderChoices(beat.choices);
+        return;
+    }
+
+    if (beat.type === 'end') {
+        stopAutoSkip();
+        renderEndingScreen(beat.hero);
+        return;
+    }
+
+    if (beat.char) {
+        let pos = beat.pos;
+        if (!pos) {
+            for (const p of ['left', 'center', 'right']) {
+                if (vnState.slots[p]?.char === beat.char) { pos = p; break; }
+            }
+        }
+        if (!pos) pos = 'center';
+        vnState.slots[pos] = { char: beat.char, expr: beat.expr || 'normal', outfit: beat.outfit || 'uniform' };
+    }
+
+    updateStageSprites(beat.char || null, beat.anim || null);
+    updateFaceWindow(beat.char || null, beat.expr || 'normal');
+
+    const nameEl = document.getElementById('speaker-name');
+    const badgeEl = document.getElementById('speaker-badge');
+    const affEl = document.getElementById('speaker-aff');
+    nameEl.textContent = beat.speaker;
+    nameEl.style.color = beat.color || '#3a243b';
+    badgeEl.style.borderLeftColor = beat.color || '#d4a359';
+
+    if (HEROINES[beat.char]) {
+        affEl.classList.remove('hidden');
+        affEl.style.color = beat.color;
+        affEl.textContent = `♥ ${vnState.aff[beat.char]}`;
+    } else {
+        affEl.classList.add('hidden');
+    }
+
+    const last = vnState.backlog[vnState.backlog.length - 1];
+    if (!last || last.text !== beat.text) {
+        vnState.backlog.push({ speaker: beat.speaker, text: beat.text, color: beat.color || '#3a243b' });
+    }
+
+    typeDialogue(beat.text);
+}
+
+function onStageClick() {
+    if (vnState.uiHidden) return;
+    audioEngine.click();
+    if (vnState.typing) finishTyping();
+    else advanceBeat();
+}
+
+function advanceBeat() {
+    const list = SCRIPT[vnState.label];
+    const cur = list?.[vnState.index];
+    if (!cur || cur.type === 'choice' || cur.type === 'end') return;
+    vnState.index++;
+    renderBeat();
+}
+
+function renderChoices(choices) {
+    const overlay = document.getElementById('choice-overlay');
+    const list = document.getElementById('choice-list');
+    list.innerHTML = '';
+
+    choices.forEach((c, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-ribbon w-full px-6 py-3 rounded-xl font-bold text-[15px] flex items-center justify-between cursor-pointer';
+        btn.innerHTML = `
+            <span><span class="text-[#d4a359] mr-2">✦</span>${c.text}</span>
+            <span class="text-[11px] tracking-widest opacity-70">CHOICE 0${idx + 1}</span>
+        `;
+        btn.onclick = () => {
+            audioEngine.click();
+            overlay.classList.add('hidden');
+            if (c.aff) {
+                vnState.aff[c.aff.char] += c.aff.val;
+                updateAffectionHUD();
+                showAffToast(`${c.aff.name} 好感度 +${c.aff.val} ♥`);
+            }
+            vnState.label = c.next;
+            vnState.index = 0;
+            renderBeat();
+        };
+        list.appendChild(btn);
+    });
+    overlay.classList.remove('hidden');
+}
+
+function updateAffectionHUD() {
+    Object.keys(vnState.aff).forEach(k => {
+        const el = document.getElementById(`aff-${k}`);
+        if (el) el.textContent = vnState.aff[k];
+    });
+}
+
+function renderEndingScreen(heroName) {
+    const overlay = document.getElementById('choice-overlay');
+    const list = document.getElementById('choice-list');
+    list.innerHTML = `
+        <div class="yuzu-window p-7 text-center space-y-3">
+            <div class="text-[#d4a359] text-[13px] font-bold tracking-[0.25em]">✦ 50-HOUR EPIC TRUE ENDING ✦</div>
+            <h3 class="text-[26px] font-black text-[#3a243b]">${vnState.chapter}</h3>
+            <p class="text-[14px] text-[#5c3d4e]">
+                已达成 <b>${heroName}</b> 专属真结局！当前全员好感度：
+                雫 ${vnState.aff.shizuku}♥ · 玲奈 ${vnState.aff.reina}♥ · 诗织 ${vnState.aff.shiori}♥ · 凛音 ${vnState.aff.rinne}♥ · 雾香 ${vnState.aff.kirika}♥ · 露露 ${vnState.aff.lulu}♥
+            </p>
+            <div class="pt-3 flex items-center justify-center gap-4">
+                <button onclick="openModal('flowchart')" class="yuzu-pill is-active px-6 py-2.5 text-[14px]">打开 50h 剧情流程图跳转其他女主线</button>
+                <button onclick="returnToTitle()" class="yuzu-pill px-6 py-2.5 text-[14px]">返回标题画面</button>
+            </div>
+        </div>
+    `;
+    overlay.classList.remove('hidden');
+}
+
+/**
+ * ============================================================================
+ * 9. 章节跳转、存档读档、50小时流程图、6女主鉴赏与 CG 相册弹窗
+ * ============================================================================
+ */
+function jumpToChapter(chapterId) {
+    audioEngine.init();
+    audioEngine.startBGM();
+    audioEngine.chime();
+    closeModal();
+
+    vnState.label = chapterId;
+    vnState.index = 0;
+    vnState.slots = { left: null, center: null, right: null };
+
+    document.getElementById('title-screen').classList.add('hidden');
+    document.getElementById('choice-overlay').classList.add('hidden');
+    document.getElementById('top-hud').classList.remove('hidden');
+    document.getElementById('adv-container').classList.remove('hidden');
+
+    renderBeat();
+}
+
+function startNewGame() {
+    vnState.aff = { shizuku: 0, reina: 0, shiori: 0, rinne: 0, kirika: 0, lulu: 0 };
+    vnState.backlog = [];
+    updateAffectionHUD();
+    jumpToChapter('ch1_clubroom');
+}
+
+function returnToTitle() {
+    stopAutoSkip();
+    audioEngine.click();
+    changeBackground('starfall_street');
+    document.getElementById('top-hud').classList.add('hidden');
+    document.getElementById('adv-container').classList.add('hidden');
+    document.getElementById('choice-overlay').classList.add('hidden');
+    document.getElementById('title-screen').classList.remove('hidden');
+}
+
+function toggleAuto() {
+    audioEngine.click();
+    vnState.autoMode = !vnState.autoMode;
+    if (vnState.autoMode && vnState.skipMode) toggleSkip();
+    document.getElementById('btn-auto').classList.toggle('is-active', vnState.autoMode);
+    if (vnState.autoMode && !vnState.typing) advanceBeat();
+}
+
+function toggleSkip() {
+    audioEngine.click();
+    vnState.skipMode = !vnState.skipMode;
+    document.getElementById('btn-skip').classList.toggle('is-active', vnState.skipMode);
+    if (vnState.skipMode) {
+        vnState.autoMode = false;
+        document.getElementById('btn-auto').classList.remove('is-active');
+        vnState.skipTimer = setInterval(() => {
+            const list = SCRIPT[vnState.label];
+            const cur = list?.[vnState.index];
+            if (!cur || cur.type === 'choice' || cur.type === 'end') {
+                stopAutoSkip();
+                return;
+            }
+            if (vnState.typing) finishTyping();
+            else advanceBeat();
+        }, 140);
+    } else {
+        clearInterval(vnState.skipTimer);
+    }
+}
+
+function stopAutoSkip() {
+    vnState.autoMode = false;
+    vnState.skipMode = false;
+    clearTimeout(vnState.autoTimer);
+    clearInterval(vnState.skipTimer);
+    document.getElementById('btn-auto')?.classList.remove('is-active');
+    document.getElementById('btn-skip')?.classList.remove('is-active');
+}
+
+function toggleHideUI() {
+    vnState.uiHidden = !vnState.uiHidden;
+    document.getElementById('adv-container').classList.toggle('hidden', vnState.uiHidden);
+    document.getElementById('top-hud').classList.toggle('hidden', vnState.uiHidden);
+    document.getElementById('restore-ui-mask').classList.toggle('hidden', !vnState.uiHidden);
+}
+
+let selectedHeroId = 'shizuku';
+let selectedHeroExpr = 'normal';
+let selectedHeroOutfit = 'uniform';
+
+function renderCharacterGalleryHTML() {
+    const h = HEROINES[selectedHeroId];
+    const tabs = Object.values(HEROINES).map(item => `
+        <button onclick="selectGalleryHero('${item.id}')"
+                class="yuzu-pill px-4 py-1.5 text-[13px] ${item.id === selectedHeroId ? 'is-active' : ''}">
+            ${item.name}
+        </button>
+    `).join('');
+
+    return `
+        <div class="flex flex-col h-full">
+            <div class="flex items-center justify-between pb-3 mb-3 border-b border-[#d4a359]/30">
+                <div class="flex items-center gap-2">${tabs}</div>
+                <span class="text-[12px] font-bold text-[#7a4b68]">全 6 位可攻略女主角动漫立绘档案室</span>
+            </div>
+            <div class="flex-1 flex items-center gap-6 min-h-0">
+                <div class="w-[380px] h-full rounded-2xl bg-gradient-to-b from-[#fff5f8] to-[#f1d5e5] border border-[#d4a359]/60 flex items-end justify-center overflow-hidden relative">
+                    <div class="w-[340px] h-[440px]">
+                        ${renderHeroineSVG(selectedHeroId, selectedHeroExpr, false, selectedHeroOutfit)}
+                    </div>
+                </div>
+                <div class="flex-1 h-full flex flex-col justify-between py-1">
+                    <div>
+                        <div class="text-[12px] font-bold tracking-[0.2em]" style="color:${h.color}">${h.en}</div>
+                        <div class="flex items-baseline gap-3 mt-0.5">
+                            <h3 class="text-[28px] font-black text-[#2c1e2e]">${h.name}</h3>
+                            <span class="px-3 py-0.5 rounded-full bg-white/85 border border-[#d4a359]/50 text-[12px] font-bold text-[#5c3d4e]">${h.role}</span>
+                        </div>
+                        <div class="mt-2 p-3 rounded-xl bg-white/80 border-l-4 text-[13px] italic font-bold text-[#4a2c40]" style="border-left-color:${h.color}">
+                            ${h.catchphrase}
+                        </div>
+                        <p class="mt-2.5 text-[14px] leading-relaxed text-[#3a243b]">${h.bio}</p>
+
+                        <div class="grid grid-cols-2 gap-2.5 mt-3 text-[13px]">
+                            <div class="px-3 py-2 rounded-lg bg-white/75 border border-[#d4a359]/30"><b>身高：</b>${h.height}</div>
+                            <div class="px-3 py-2 rounded-lg bg-white/75 border border-[#d4a359]/30"><b>生日：</b>${h.birthday}</div>
+                            <div class="px-3 py-2 rounded-lg bg-white/75 border border-[#d4a359]/30"><b>喜好：</b>${h.favorite}</div>
+                            <div class="px-3 py-2 rounded-lg bg-white/75 border border-[#d4a359]/30"><b>星灵能力：</b>${h.magic}</div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-[#d4a359]/35">
+                        <div>
+                            <div class="text-[11px] font-bold text-[#7a5a6c] mb-1">服装造型切换 (2套)：</div>
+                            <div class="flex gap-2">
+                                ${h.outfits.map(o => `
+                                    <button onclick="selectedHeroOutfit='${o.key}'; refreshGalleryModal()"
+                                            class="yuzu-pill ${selectedHeroOutfit === o.key ? 'is-active' : ''}">${o.label}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold text-[#7a5a6c] mb-1">立绘表情差分测试 (5种)：</div>
+                            <div class="flex gap-1.5">
+                                ${[
+                                    { k: 'normal', l: '平静' },
+                                    { k: 'smile', l: '微笑' },
+                                    { k: 'blush', l: '脸红' },
+                                    { k: 'shock', l: '惊讶' },
+                                    { k: 'smug', l: '得意' }
+                                ].map(e => `
+                                    <button onclick="selectedHeroExpr='${e.k}'; refreshGalleryModal()"
+                                            class="yuzu-pill ${selectedHeroExpr === e.k ? 'is-active' : ''}">${e.l}</button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function selectGalleryHero(id) {
+    audioEngine.click();
+    selectedHeroId = id;
+    selectedHeroExpr = 'normal';
+    selectedHeroOutfit = 'uniform';
+    refreshGalleryModal();
+}
+
+function refreshGalleryModal() {
+    audioEngine.click();
+    document.getElementById('modal-body').innerHTML = renderCharacterGalleryHTML();
+}
+
+function openModal(mode) {
+    stopAutoSkip();
+    audioEngine.click();
+    const overlay = document.getElementById('modal-overlay');
+    const title = document.getElementById('modal-title');
+    const body = document.getElementById('modal-body');
+    body.innerHTML = '';
+
+    if (mode === 'flowchart') {
+        title.textContent = '50小时长篇史诗・剧情树与章节直达导航 (50-HOUR EPIC FLOWCHART)';
+        body.innerHTML = `
+            <div class="space-y-4">
+                <div class="p-3.5 rounded-xl bg-white/85 border border-[#d4a359]/60 flex items-center justify-between">
+                    <div>
+                        <span class="font-black text-[15px] text-[#3a243b]">全篇总计预计游玩时长：50.0 小时</span>
+                        <span class="ml-3 text-[13px] text-[#6b4c5e]">共通线 Ch.01~Ch.08（约 20 小时） ＋ 六位女主角个人线各 5 章（6 × 5 小时 ＝ 30 小时）</span>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-[#f48fb1]/20 text-[#9d2b6b] text-[12px] font-bold">点击任意节点即可直接跳转游玩</span>
+                </div>
+
+                <div>
+                    <div class="text-[13px] font-black text-[#5c3d4e] mb-2">【第一部】共通线篇・星落街的秘密结社（Ch.01 ~ Ch.08 · 20.0h）</div>
+                    <div class="grid grid-cols-5 gap-2.5">
+                        ${EPIC_FLOWCHART.common.map(node => `
+                            <div onclick="jumpToChapter('${node.id}')"
+                                 class="p-3 rounded-xl bg-white/85 border border-[#d4a359]/60 hover:border-[#ec4899] hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between text-[11px] font-bold text-[#d63384]">
+                                        <span>${node.code}</span>
+                                        <span>⏱ ${node.hours}</span>
+                                    </div>
+                                    <div class="font-black text-[14px] text-[#2c1e2e] mt-1">${node.title}</div>
+                                    <p class="text-[11px] text-[#6b4c5e] mt-1 leading-snug">${node.desc}</p>
+                                </div>
+                                <div class="mt-2 pt-1.5 border-t border-[#d4a359]/25 text-right text-[11px] font-bold text-[#2b7bbb]">
+                                    立即跳转进入 ▸
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div>
+                    <div class="text-[13px] font-black text-[#5c3d4e] mb-2">【第二部】六大女主角专属个人线（各 5 章 · 每线 5.0h · 共 30.0h）</div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        ${EPIC_FLOWCHART.routes.map(rt => {
+                            const h = HEROINES[rt.char];
+                            return `
+                            <div onclick="jumpToChapter('${rt.id}')"
+                                 class="p-3.5 rounded-xl bg-white/85 border border-[#d4a359]/60 hover:border-[#ec4899] hover:shadow-md transition cursor-pointer flex flex-col justify-between">
+                                <div>
+                                    <div class="flex items-center justify-between text-[11px] font-bold" style="color:${h.color}">
+                                        <span>${rt.chapters}</span>
+                                        <span>⏱ ${rt.hours}</span>
+                                    </div>
+                                    <div class="font-black text-[14px] text-[#2c1e2e] mt-1">${rt.title}</div>
+                                    <p class="text-[12px] text-[#5c3d4e] mt-1 leading-snug">${rt.desc}</p>
+                                </div>
+                                <div class="mt-2 pt-1.5 border-t border-[#d4a359]/25 flex items-center justify-between text-[11px]">
+                                    <span class="font-bold" style="color:${h.color}">当前好感度：${vnState.aff[rt.char]} ♥</span>
+                                    <span class="font-bold text-[#d63384]">进入个人线 ▸</span>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    } else if (mode === 'save' || mode === 'load') {
+        title.textContent = mode === 'save' ? '保存游戏进度 (SAVE DATA - 6 SLOTS)' : '读取游戏进度 (LOAD DATA - 6 SLOTS)';
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-3 gap-4 h-full';
+
+        for (let i = 1; i <= 6; i++) {
+            const raw = localStorage.getItem(`starlight_anime_slot_${i}`);
+            const data = raw ? JSON.parse(raw) : null;
+            const sc = data ? (SCENES[data.bg] || SCENES.starfall_street) : null;
+
+            const card = document.createElement('div');
+            card.className = 'p-3.5 rounded-xl bg-white/85 border border-[#d4a359]/60 flex flex-col justify-between hover:border-[#ec4899] transition cursor-pointer';
+            card.innerHTML = `
+                <div>
+                    <div class="w-full h-[112px] rounded-lg mb-2 flex items-end p-2.5 border border-[#d4a359]/40"
+                         style="background:${sc ? sc.grad : 'linear-gradient(135deg, #e5dce8, #d1c4d9)'};">
+                        <span class="px-2.5 py-0.5 rounded bg-black/60 text-white text-[11px] font-bold">
+                            SLOT 0${i} ${sc ? '・ ' + sc.name : '・ NO DATA'}
+                        </span>
+                    </div>
+                    <div class="font-black text-[14px] text-[#3a243b] truncate">${data ? data.chapter : '空白存档槽位'}</div>
+                    <div class="text-[12px] text-[#6b4c5e] truncate mt-0.5">${data ? data.snippet : '点击此槽位保存或读取冒险记录'}</div>
+                </div>
+                <div class="flex items-center justify-between pt-2 mt-1 border-t border-[#d4a359]/30 text-[11px] text-[#7a5a6c]">
+                    <span>${data ? data.time : '--/-- --:--'}</span>
+                    <span class="font-bold text-[#d63384]">${mode === 'save' ? '写入存档 ▸' : '读取存档 ▸'}</span>
+                </div>
+            `;
+            card.onclick = () => {
+                if (mode === 'save') {
+                    const snap = {
+                        label: vnState.label,
+                        index: vnState.index,
+                        bg: vnState.bg,
+                        chapter: vnState.chapter,
+                        aff: vnState.aff,
+                        slots: vnState.slots,
+                        backlog: vnState.backlog.slice(-30),
+                        snippet: vnState.fullText.slice(0, 24) + '...',
+                        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    };
+                    localStorage.setItem(`starlight_anime_slot_${i}`, JSON.stringify(snap));
+                    audioEngine.chime();
+                    openModal('save');
+                } else if (data) {
+                    Object.assign(vnState, data);
+                    updateAffectionHUD();
+                    changeBackground(data.bg);
+                    closeModal();
+                    document.getElementById('title-screen').classList.add('hidden');
+                    document.getElementById('choice-overlay').classList.add('hidden');
+                    document.getElementById('top-hud').classList.remove('hidden');
+                    document.getElementById('adv-container').classList.remove('hidden');
+                    renderBeat();
+                    audioEngine.chime();
+                }
+            };
+            grid.appendChild(card);
+        }
+        body.appendChild(grid);
+    } else if (mode === 'characters') {
+        title.textContent = '全6位可攻略女主角・角色档案与换装鉴赏 (6 HEROINES GALLERY)';
+        body.innerHTML = renderCharacterGalleryHTML();
+    } else if (mode === 'cg') {
+        title.textContent = '事件 CG 纪念相册 (EVENT CG GALLERY - 6 HEROINES)';
+        const cgs = [
+            { hero: '月咏 雫', title: 'CG 01：午后天文部的巫女与抹茶大福', bg: SCENES.clubroom_day.grad, char: 'shizuku', expr: 'blush', outfit: 'uniform' },
+            { hero: '七海 玲奈', title: 'CG 02：夕阳下的大魔女星辰契约', bg: SCENES.clubroom_sunset.grad, char: 'reina', expr: 'smile', outfit: 'uniform' },
+            { hero: '白鸟 诗织', title: 'CG 03：月光古书馆的千年书灵', bg: SCENES.library_moon.grad, char: 'shiori', expr: 'smile', outfit: 'uniform' },
+            { hero: '绯宫 凛音', title: 'CG 04：夜樱鸟居前的绯色一刀流', bg: SCENES.shrine_sakura.grad, char: 'rinne', expr: 'blush', outfit: 'uniform' },
+            { hero: '九条 雾香', title: 'CG 05：甘味处星屑亭的温柔茶会', bg: SCENES.cafe_kirika.grad, char: 'kirika', expr: 'smug', outfit: 'uniform' },
+            { hero: '艾露薇娅 (露露)', title: 'CG 06：满开花见祭灯笼街的星之使魔', bg: SCENES.starfall_street.grad, char: 'lulu', expr: 'smile', outfit: 'uniform' }
+        ];
+        body.innerHTML = `
+            <div class="grid grid-cols-3 gap-4 h-full">
+                ${cgs.map(cg => `
+                    <div class="rounded-2xl border border-[#d4a359]/60 overflow-hidden flex flex-col bg-white/85 shadow-sm">
+                        <div class="flex-1 relative overflow-hidden flex items-end justify-center" style="background:${cg.bg};">
+                            <div class="w-[210px] h-[210px] transform translate-y-3">
+                                ${renderHeroineSVG(cg.char, cg.expr, false, cg.outfit)}
+                            </div>
+                            <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/55 text-white text-[11px] font-bold">
+                                ${cg.hero}
+                            </span>
+                        </div>
+                        <div class="px-3.5 py-2 font-black text-[13px] text-[#3a243b] border-t border-[#d4a359]/30">
+                            ${cg.title}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    } else if (mode === 'log') {
+        title.textContent = '对话历史回看 (BACKLOG)';
+        if (vnState.backlog.length === 0) {
+            body.innerHTML = `<div class="h-full flex items-center justify-center text-[#7a5a6c]">暂无历史对话记录</div>`;
+        } else {
+            body.innerHTML = `<div class="space-y-2">${vnState.backlog.map(b => `
+                <div class="px-4 py-2 rounded-xl bg-white/85 border border-[#d4a359]/35 flex items-baseline gap-3">
+                    <span class="font-black text-[14px] shrink-0 w-32" style="color:${b.color}">${b.speaker}</span>
+                    <span class="text-[14px] text-[#2c1e2e]">${b.text}</span>
+                </div>
+            `).join('')}</div>`;
+            setTimeout(() => body.scrollTop = body.scrollHeight, 10);
+        }
+    } else if (mode === 'config') {
+        title.textContent = '系统环境设置 (SYSTEM CONFIG)';
+        body.innerHTML = `
+            <div class="grid grid-cols-2 gap-5">
+                <div class="p-5 rounded-2xl bg-white/85 border border-[#d4a359]/50 space-y-3">
+                    <div class="flex justify-between font-bold text-[15px] text-[#3a243b]">
+                        <span>文字打字机显示速度</span>
+                        <span id="cfg-spd-lbl" class="text-[#d63384]">${vnState.textSpeed} ms/字</span>
+                    </div>
+                    <input type="range" min="8" max="60" value="${vnState.textSpeed}" class="w-full accent-[#ec4899] cursor-pointer"
+                        oninput="vnState.textSpeed=Number(this.value); document.getElementById('cfg-spd-lbl').textContent=this.value+' ms/字'">
+                </div>
+                <div class="p-5 rounded-2xl bg-white/85 border border-[#d4a359]/50 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-[15px] text-[#3a243b]">日式八音盒背景音乐 (BGM)</span>
+                        <button onclick="audioEngine.toggleBGM(); this.textContent=audioEngine.bgmEnabled?'已开启':'已静音'" class="yuzu-pill is-active px-4 py-1">${audioEngine.bgmEnabled ? '已开启' : '已静音'}</button>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-[15px] text-[#3a243b]">界面点击与好感度音效 (SFX)</span>
+                        <button onclick="audioEngine.sfxEnabled=!audioEngine.sfxEnabled; this.textContent=audioEngine.sfxEnabled?'已开启':'已静音'" class="yuzu-pill is-active px-4 py-1">${audioEngine.sfxEnabled ? '已开启' : '已静音'}</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    overlay.classList.remove('hidden');
+}
+
+function closeModal() {
+    audioEngine.click();
+    document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        if (!document.getElementById('modal-overlay').classList.contains('hidden')) closeModal();
+        else if (vnState.uiHidden) toggleHideUI();
+    } else if (e.key === ' ' || e.key === 'Enter') {
+        if (!document.getElementById('title-screen').classList.contains('hidden')) return;
+        if (!document.getElementById('modal-overlay').classList.contains('hidden')) return;
+        if (!document.getElementById('choice-overlay').classList.contains('hidden')) return;
+        e.preventDefault();
+        onStageClick();
+    }
+});
+
+window.onload = () => {
+    update16x9Viewport();
+    document.getElementById('bg-layer').innerHTML = renderSceneSVG('starfall_street');
+    renderTitleShowcase();
+    spawnStageParticles();
+};
+</script>
+
+<div id="dbg" style="position:fixed;left:0;top:0;z-index:99999;background:rgba(0,0,0,.82);color:#7CFC00;font:11px/1.5 monospace;padding:4px 6px;white-space:pre-wrap;max-width:100%;pointer-events:none"></div>
+<script>
+window.addEventListener('error',function(e){
+  var d=document.getElementById('dbg');
+  if(d) d.textContent=('ERR '+e.message+' @'+e.lineno+':'+e.colno+'\n')+d.textContent;
+});
+setInterval(function(){
+  var a=document.getElementById('adv-container'), h=document.getElementById('top-hud'), d=document.getElementById('dbg');
+  if(!a||!d) return;
+  try{
+    var cs=getComputedStyle(a), r=a.getBoundingClientRect();
+    var matched=[];
+    for(var i=0;i<document.styleSheets.length;i++){
+      try{
+        var rules=document.styleSheets[i].cssRules;
+        for(var j=0;j<rules.length;j++){
+          var rule=rules[j];
+          try{
+            if(rule.selectorText && a.matches(rule.selectorText) && rule.style && rule.style.display){
+              matched.push(rule.selectorText+'=>'+rule.style.display);
+            }
+          }catch(e2){}
+        }
+      }catch(e1){}
+    }
+    d.textContent=
+      'advClass='+a.className+'\n'+
+      'disp='+cs.display+' style="'+(a.getAttribute('style')||'')+'" hiddenProp='+a.hidden+'\n'+
+      'advRect=['+[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]+']\n'+
+      'rules=['+matched.join(' | ')+']\n'+
+      'sheetCount='+document.styleSheets.length+' tailwind='+(typeof tailwind!=='undefined')+'\n'+
+      'uiHidden='+(typeof vnState!=='undefined'?vnState.uiHidden:'?')+' label='+(typeof vnState!=='undefined'?vnState.label:'?')+'\n'+
+      'win='+window.innerWidth+'x'+window.innerHeight;
+  }catch(e){ d.textContent='dbgErr '+e; }
+},800);
+</script>
+
+</body>
+</html>
